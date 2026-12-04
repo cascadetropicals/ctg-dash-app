@@ -1556,7 +1556,7 @@ function deleteTimeBlock(id, by) {
 // ---------- Feedback popup (anonymous, about once a month) ----------
 // All texts, questions and limits are here. The FEEDBACK tab only receives the answers (no names, no devices, no exact times).
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v87', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v88', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   scale: 5, maxText: 500, maxPerRound: 300,
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
   scores: [
