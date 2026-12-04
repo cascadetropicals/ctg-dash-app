@@ -749,6 +749,16 @@
   .tb-wd { display: flex; flex-wrap: wrap; gap: 8px; }
   .tb-wd .chip { min-width: 54px; min-height: 40px; border-radius: 10px; }
   @media (max-width: 640px) { .tb-row { flex-wrap: wrap; } .tb-why { order: 3; width: 100%; } }
+  /* ---- v88 Start: compact 'Most important' cards (same look as the Home quick links) ---- */
+  .ln-fw .ln-feat { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 0; align-items: center; min-height: 0; padding: 12px 14px; }
+  .ln-fw .ln-feat .ln-fi { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; }
+  .ln-fw .ln-feat .ln-fi .dsi { width: 22px; height: 22px; margin: 0; vertical-align: 0; }
+  .ln-fw .ln-feat > div:not(.ln-go) { display: contents; }
+  .ln-fw .ln-feat b { grid-column: 2; align-self: end; font-size: 16px; line-height: 1.2; }
+  .ln-fw .ln-feat span.ln-fd { grid-column: 2; align-self: start; font-size: 13px; color: var(--ink-3); line-height: 1.35; }
+  .ln-fw .ln-feat .ln-go { position: static; grid-column: 3; grid-row: 1 / span 2; margin: 0; right: auto; bottom: auto; }
+  @media (max-width: 520px) { .ln-fgrid { grid-template-columns: 1fr; } }
+  @media (min-width: 1100px) { .ln-fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -2595,7 +2605,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       if (feats.length || LN_EDIT) {
         h += '<div class="ln-h">' + esc(t('lnTop')) + '</div><div class="ln-fgrid">';
         feats.forEach(function (l, i) {
-          var dst = lnDest(l.link); h += '<div class="ln-fw"' + (LN_EDIT ? ' data-dg="f" data-row="' + l.row + '"' : '') + '><a class="ln-feat" href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer"><div><b>' + esc(l.title) + '</b>' + (lnDescOf(l) ? '<span>' + esc(lnDescOf(l)) + '</span>' : '') + '</div><div class="ln-dst">' + dst.svg + '<small>' + esc(dst.name) + '</small></div><div class="ln-go">›</div></a>' +
+          var dst = lnDest(l.link); h += '<div class="ln-fw"' + (LN_EDIT ? ' data-dg="f" data-row="' + l.row + '"' : '') + '><a class="ln-feat" href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer"><span class="ln-fi">' + dst.svg + '</span><div><b>' + esc(l.title) + '</b><span class="ln-fd">' + esc(lnDescOf(l) || dst.name) + '</span></div><div class="ln-go">›</div></a>' +
             (LN_EDIT ? lnEditBar(l, 'f' + l.row, i, feats.length, true) : '') + '</div>';
         });
         h += '</div>';
