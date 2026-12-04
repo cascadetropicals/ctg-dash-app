@@ -159,6 +159,16 @@
   .ww-bar { position: relative; width: 44px; height: 14px; background: var(--surface-2); border-radius: 7px; overflow: hidden; }
   .ww-fill { height: 100%; background: #ea8600; }
   .ww-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+  .ww-st { display: flex; align-items: center; gap: 8px; } .ww-st small { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .ww-done { display: inline-flex; align-items: center; gap: 6px; background: var(--leaf); color: #fff; font-weight: 800; font-size: 13px; border-radius: 14px; padding: 4px 11px 4px 8px; }
+  .ww-done svg, .ww-tdone svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+  .ww-none { font-size: 12.5px; color: var(--ink-3); }
+  .ww-tot { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .ww-tot > div { background: var(--surface-2); border-radius: 12px; padding: 8px 12px; font-size: 13px; color: var(--ink-3); }
+  .ww-tot b { font-size: 20px; color: var(--ink); margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .ww-tot .ww-tdone { display: inline-flex; align-items: center; gap: 6px; background: var(--leaf); color: #fff; font-weight: 800; }
+  .ww-fl { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-left: 6px; vertical-align: 1px; }
+  .ww-fl.ok { background: var(--leaf); color: #fff; } .ww-fl.no { background: var(--surface-2); color: var(--ink-3); border: 1px solid var(--line); }
   .ww-rem { border: 0; background: var(--surface-2); border-radius: 8px; padding: 6px 10px; font: inherit; font-weight: 800; color: var(--leaf-dark); cursor: pointer; }
   .ww-top { margin: 2px 2px 14px; }
   .ww-top h1 { margin: 0; font-size: 34px; line-height: 1.1; }
@@ -956,6 +966,13 @@ landSearchPh: 'Buscar páginas y enlaces…', landSearchNone: 'No se encontró n
       raceTab: 'La carrera', milTab: 'Millas', perfTab: 'Rendimiento', scoreTab: 'Puntos',
       askTab: 'Preguntar', landAskD: 'Pregunta por plantas, el plan y los pedidos', askTitle: 'Pregunta a los datos', askSub: 'Escribe una pregunta, por ejemplo una planta y un mes. Busca en el plan de producción y en los pedidos (sin IA por ahora).', askPh: 'Escribe tu pregunta…', askSend: 'Preguntar', askEx1: 'Aeonium noviembre', askEx2: 'Cuántos 4in en diciembre', askEx3: 'Pedidos que llegan esta semana', askBusy: 'Buscando en los datos…', askErr: 'No se pudo buscar: ', askHelp: 'No entendí qué buscar. Escribe el nombre de la planta y, si quieres, un mes (noviembre), una semana (esta semana) o un tamaño (4in).', askNone: 'Sin resultados', askSrc: 'Fuentes de datos', askSrcTitle: 'Datos conectados', askSrcSub: 'De aquí lee la pestaña Preguntar. Cada fuente abre su hoja.', askSrcOpen: 'Abrir hoja', askSrcTab: 'Pestaña', askSrcX: 'Cerrar', askS1: 'Plan de producción: qué se debe sembrar, por fecha de siembra.', askS2: 'Pedidos URC: pedidos de esquejes sin enraizar.', askS3: 'Siembra terminada: lo ya sembrado, con fecha lista.', askS4: 'Siembra de plugs: plugs ya sembrados, con fecha lista.', askS5: 'Llegadas: lo que llega, solo la semana actual.',
 askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar menos', askCut: '{n} filas más no se muestran (afina la pregunta)', askFooter: 'Modo búsqueda en los datos (sin IA) · {s} s', askLines: 'filas', wwTab: 'Semana', wwTitle: 'Semana de trabajo {w}', wwSub: 'La misma lista que la app CTG Planting: los pedidos incoming de la semana, con su meta y fecha de plantado. Se marcan al plantarse.', wwOpen: 'Abrir la hoja', wwStatus: 'Estado', wwArea: 'Entrada', wwPeriod: 'Periodo', wwRem: 'Pendiente', wwPlanted: 'Plantado', wwPlanned: 'Unidades planeadas', wwPct: '% pendiente', wwHours: 'Horas pendientes', wwWorkers: 'Personas necesarias', wwHint: 'Toca el número de Pendiente para ver cuánto falta por proveedor y por artículo.', wwErr: 'No se pudo cargar la semana de trabajo: ', wwMissing: 'Falta la pestaña IMPORT work week en la hoja.', wwImport: 'La pestaña IMPORT work week no tiene datos (revisa que la importación tenga acceso).', wwLeftTip: '{l}% pendiente · meta {g}%', wwNone: 'No falta plantar nada.', wwLeftItems: 'Artículos por plantar', wwOvRem: 'Pendiente en el resumen', wwDiff: 'El resumen resta todo lo plantado, también artículos fuera del plan, por eso puede ser menor que esta lista.', wwByVendor: 'Por proveedor', wwItems: 'Artículos', wwSortPrio: 'Por prioridad', wwSortVend: 'Por proveedor', wwPrioTip: 'Prioridad {n} (1 = la más alta), según el # de planta', wwPrioNone: 'Sin prioridad', wwPrioErr: 'No se pudieron leer las prioridades ahora.', wwItem1: '{n} artículo', wwItemN: '{n} artículos', wwPlanTitle: 'Semanas de siembra {p}', wwPlanSub: 'Siembra de plugs y de macetas terminadas que falta en las semanas después de la semana incoming, a las tasas meta.', wwPlanCol: 'Área', wwPlHint: 'Toca Pendiente o Plantado para ver las líneas del plan detrás del número.', wwPlLines: 'Total de estas líneas', wwPlTable: 'En la tabla', wwPlNone: 'No hay líneas.', wwPlDone: 'Plantado {d}', wwPlQty: 'cant. {n}', wwIncTitle: 'Incoming de la semana {w}',
+      wwLabTitle: 'Etiquetado', wwLabSub: 'Etiquetas de lo plantado en los últimos 28 días (macetas terminadas; sin canastas HB).', wwLabArea: 'Etiquetas', wwLabPeriod: 'Últimos 28 días', wwLabelled: 'Etiquetado', wwLabTotal: 'Etiquetas del periodo', wwLabBy: 'etiquetado por {n}',
+      wwDone: 'Listo', wwNothing: 'Nada planeado', wwDonePct: '{p}% listo', wwTotH: 'h necesarias', wwTotLeft: 'unidades pendientes', wwTotLabLeft: 'etiquetas pendientes', wwAllDone: 'Todo plantado', wwAllDoneLab: 'Todo etiquetado',
+      wwFlagged: 'Marcado como plantado', wwNotFlagged: 'Sin marcar', wwLabelledB: 'Etiquetado', wwNotLabelled: 'Sin etiquetar', wwFlagSum: '{a} de {n} líneas marcadas como plantadas', wwFlagSumLab: '{a} de {n} líneas ya tienen etiqueta', wwFlagSumInc: '{a} de {n} artículos incoming marcados como plantados',
+      wwSrcInc: 'Origen: pestaña Incoming_arrived de la hoja Plug / Finished Planting (incoming de esta semana). Plantado = marcado como plantado en la app CTG Planting (Planted on App).',
+      wwSrcPlug: 'Origen: pestaña Plug_poner bandera de la hoja Plug / Finished Planting, solo líneas que aún necesitan insumos. Plantado = marcado como plantado en la app CTG Planting (pestaña Plug_puse bandera).',
+      wwSrcFin: 'Origen: pestaña Planting Plan de la hoja Plug / Finished Planting, solo líneas que aún necesitan insumos. Plantado = marcado como plantado en la app CTG Planting (pestaña Puse bandera).',
+      wwSrcLab: 'Origen: pestaña Puse bandera de la hoja Plug / Finished Planting: líneas marcadas como plantadas en los últimos 28 días, sin HB ni Primera Plantation. Etiquetado = la línea tiene Label added (lo marca la pestaña Add Labels de la app).',
       startTab: 'Empezar', navBack: 'Atrás', lgWelcome: 'Bienvenido a CTG App', lgSub: 'Cascade Tropicals · herramientas del equipo', lgLabel: 'Tu nombre', lgGo: 'Entrar', lgHint: 'Escribe tu nombre como lo conoce el equipo. Por ahora no hace falta contraseña.', lgOut: 'Cambiar de usuario', thLbl: 'Apariencia', thAuto: 'Automático', thLight: 'Claro', thDark: 'Oscuro', tbTab: 'Bloques de tiempo', tbNote: 'Tiempo que no es de siembra (una reuni\u00f3n, una capacitaci\u00f3n ...). Los minutos dentro de un bloque se quitan de las horas de la persona, para que su velocidad no se vea afectada.', tbPerson: 'Persona', tbEveryone: 'Todos', tbDay: 'D\u00eda', tbFrom: 'Desde', tbTo: 'Hasta', tbReason: 'Motivo', tbMeeting: 'Reuni\u00f3n', tbTraining: 'Capacitaci\u00f3n', tbOther: 'Otro', tbAdd: 'Agregar bloque', tbDel: 'Borrar', tbSure: 'Toca otra vez para borrar', tbNone: 'No hay bloques de tiempo de un solo d\u00eda en los \u00faltimos 90 d\u00edas.',
       tbLean: 'Lean', tbNote2: 'El almuerzo siempre se descuenta de las horas. Un bloque que se repite sigue cada semana hasta que se detenga.', tbRepeat: 'Repetir cada semana', tbStart: 'Desde el', tbDays: 'Repetir el', tbNeedDays: 'Elige al menos un d\u00eda de la semana.',
       tbEveryDay: 'Todos los d\u00edas', tbLunchName: 'Almuerzo', tbBuiltIn: 'incluido', tbSeries: 'Se repite cada semana', tbEvery: 'Cada {d}', tbStop: 'Detener', tbStopSure: 'Toca otra vez para detener desde hoy',
@@ -1023,6 +1040,13 @@ landSearchPh: 'Search pages and links…', landSearchNone: 'Nothing found', land
       raceTab: 'The race', milTab: 'Millas', perfTab: 'Performance', scoreTab: 'Scores',
       askTab: 'Ask', landAskD: 'Ask about plants, the plan and orders', askTitle: 'Ask the data', askSub: 'Type a question, for example a plant and a month. It looks in the production plan and the orders (no AI yet).', askPh: 'Type your question…', askSend: 'Ask', askEx1: 'Aeonium November', askEx2: 'How many 4in in December', askEx3: 'Orders arriving this week', askBusy: 'Looking in the data…', askErr: 'Could not search: ', askHelp: 'I did not understand what to look for. Type the plant name and, if you like, a month (November), a week (this week) or a size (4in).', askNone: 'No results', askSrc: 'Data sources', askSrcTitle: 'Connected data', askSrcSub: 'This is what the Ask tab reads. Each source opens its sheet.', askSrcOpen: 'Open sheet', askSrcTab: 'Tab', askSrcX: 'Close', askS1: 'Production Plan: what has to be planted, by plant date.', askS2: 'URC orders: orders for unrooted cuttings.', askS3: 'Finished planting: what was already planted, with ready date.', askS4: 'Plug planting: plugs already planted, with ready date.', askS5: 'Incoming: what is arriving, current week only.',
 askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', askCut: '{n} more rows not shown (narrow the question)', askFooter: 'Data lookup mode (no AI) · {s} s', askLines: 'rows', wwTab: 'Work week', wwTitle: 'Work week {w}', wwSub: 'Same list as the CTG Planting app: this week\'s incoming orders, with goal and plant date for each. Items are ticked off as they get planted.', wwOpen: 'Open the sheet', wwStatus: 'Status', wwArea: 'Incoming', wwPeriod: 'Period', wwRem: 'Remaining', wwPlanted: 'Planted', wwPlanned: 'Units planned', wwPct: '% left', wwHours: 'Hours remaining', wwWorkers: 'Workers needed', wwHint: 'Tap the Remaining number to see what is left by vendor and by item.', wwErr: 'Could not load the work week: ', wwMissing: 'The IMPORT work week tab is missing in the sheet.', wwImport: 'The IMPORT work week tab has no data (check that the import has access).', wwLeftTip: '{l}% left · target {g}%', wwNone: 'Nothing left to plant.', wwLeftItems: 'Items not yet planted', wwOvRem: 'Remaining in the overview', wwDiff: 'The overview subtracts everything planted, including items outside the plan, so it can be lower than this list.', wwByVendor: 'By vendor', wwItems: 'Items', wwSortPrio: 'By priority', wwSortVend: 'By vendor', wwPrioTip: 'Priority {n} (1 = highest), based on plant #', wwPrioNone: 'No priority', wwPrioErr: 'Could not read the priorities right now.', wwItem1: '{n} item', wwItemN: '{n} items', wwPlanTitle: 'Planting weeks {p}', wwPlanSub: 'Plug and finished planting still to do in the weeks after the incoming week, at goal rates.', wwPlanCol: 'Area', wwPlHint: 'Tap Remaining or Planted to see the plan lines behind the number.', wwPlLines: 'Total of these lines', wwPlTable: 'In the table', wwPlNone: 'No lines here.', wwPlDone: 'Planted {d}', wwPlQty: 'qty {n}', wwIncTitle: 'Incoming week {w}',
+      wwLabTitle: 'Labeling', wwLabSub: 'Labels for everything planted in the last 28 days (finished pots; HBs left out).', wwLabArea: 'Labels', wwLabPeriod: 'Last 28 days', wwLabelled: 'Labelled', wwLabTotal: 'Labels in period', wwLabBy: 'labelled by {n}',
+      wwDone: 'Done', wwNothing: 'Nothing planned', wwDonePct: '{p}% done', wwTotH: 'h needed', wwTotLeft: 'units left', wwTotLabLeft: 'labels left', wwAllDone: 'Everything planted', wwAllDoneLab: 'Everything labelled',
+      wwFlagged: 'Flagged planted', wwNotFlagged: 'Not flagged', wwLabelledB: 'Labelled', wwNotLabelled: 'Not labelled', wwFlagSum: '{a} of {n} lines flagged planted', wwFlagSumLab: '{a} of {n} lines already have a label', wwFlagSumInc: '{a} of {n} incoming items flagged planted',
+      wwSrcInc: 'Source: tab Incoming_arrived of the Plug / Finished Planting sheet (this week\'s incoming). Planted = flagged as planted in the CTG Planting app (Planted on App).',
+      wwSrcPlug: 'Source: tab Plug_poner bandera of the Plug / Finished Planting sheet, only lines that still need inputs. Planted = flagged as planted in the CTG Planting app (tab Plug_puse bandera).',
+      wwSrcFin: 'Source: tab Planting Plan of the Plug / Finished Planting sheet, only lines that still need inputs. Planted = flagged as planted in the CTG Planting app (tab Puse bandera).',
+      wwSrcLab: 'Source: tab Puse bandera of the Plug / Finished Planting sheet: lines flagged as planted in the last 28 days, without HBs and Primera Plantation. Labelled = the line has Label added (set by the Add Labels tab of the app).',
       startTab: 'Start', navBack: 'Back', lgWelcome: 'Welcome to CTG App', lgSub: 'Cascade Tropicals · team tools', lgLabel: 'Your name', lgGo: 'Enter', lgHint: 'Type your name as the team knows it. No password needed for now.', lgOut: 'Switch user', thLbl: 'Appearance', thAuto: 'Auto', thLight: 'Light', thDark: 'Dark', tbTab: 'Time blocks', tbNote: 'Time that is not planting time (a meeting, training ...). The minutes inside a block are taken out of the person\'s hours, so their speed is not hurt.', tbPerson: 'Person', tbEveryone: 'Everyone', tbDay: 'Day', tbFrom: 'From', tbTo: 'To', tbReason: 'Reason', tbMeeting: 'Meeting', tbTraining: 'Training', tbOther: 'Other', tbAdd: 'Add time block', tbDel: 'Delete', tbSure: 'Tap again to delete', tbNone: 'No one-day time blocks in the last 90 days.',
       tbLean: 'Lean', tbNote2: 'Lunch is always taken out of the hours. A repeating block runs every week until it is stopped.', tbRepeat: 'Repeat every week', tbStart: 'Starting on', tbDays: 'Repeat on', tbNeedDays: 'Choose at least one weekday.',
       tbEveryDay: 'Every day', tbLunchName: 'Lunch', tbBuiltIn: 'built in', tbSeries: 'Repeating every week', tbEvery: 'Every {d}', tbStop: 'Stop', tbStopSure: 'Tap again to stop from today',
@@ -2362,33 +2386,66 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var tip = t('wwLeftTip', { l: Math.round(o.left * 100), g: Math.round(tg * 100) });
     return '<div class="ww-bar" title="' + esc(tip) + '" aria-label="' + esc(tip) + '"><div class="ww-fill" style="width:' + (o.left * 100) + '%"></div><div class="ww-tick" style="left:calc(' + (tg * 100) + '% - 1px)"></div></div>';
   }
+  function wwN(s) { var n = parseFloat(String(s).replace(/,/g, '')); return isNaN(n) ? 0 : n; }
+  function wwThumb() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h4V9H2v12zm20-11c0-1.1-.9-2-2-2h-6.3l1-4.6v-.3c0-.4-.2-.8-.4-1.1L13.2 1 6.6 7.6C6.2 8 6 8.5 6 9v10c0 1.1.9 2 2 2h9c.8 0 1.5-.5 1.8-1.2l3-7c.1-.2.2-.5.2-.8v-2z"/></svg>'; }
+  function wwIsDone(o) { return wwN(o.remaining) === 0 && (wwN(o.planned) > 0 || wwN(o.planted) > 0); }
+  function wwSt(o, tgv) {
+    if (wwIsDone(o)) return '<span class="ww-done">' + wwThumb() + esc(t('wwDone')) + '</span>';
+    if (!(wwN(o.planned) > 0)) return '<span class="ww-none">' + esc(t('wwNothing')) + '</span>';
+    var b = wwBar(o, tgv);
+    return b ? '<div class="ww-st">' + b + '<small>' + esc(t('wwDonePct', { p: Math.round((1 - o.left) * 100) })) + '</small></div>' : '';
+  }
+  function wwTotalsHtml(rows, lab) {
+    var hrs = 0, units = 0, anyDone = false, allOk = true;
+    rows.forEach(function (o) { hrs += wwN(o.hours); units += wwN(o.remaining); var d = wwIsDone(o); if (d) anyDone = true; else if (wwN(o.planned) > 0) allOk = false; });
+    var h = '<div class="ww-tot"><div><b>' + esc(hrs.toLocaleString('en-US', { maximumFractionDigits: 1 })) + '</b>' + esc(t('wwTotH')) + '</div><div><b>' + esc(wwNum(units)) + '</b>' + esc(t(lab ? 'wwTotLabLeft' : 'wwTotLeft')) + '</div>';
+    if (anyDone && allOk) h += '<div class="ww-tdone">' + wwThumb() + esc(t(lab ? 'wwAllDoneLab' : 'wwAllDone')) + '</div>';
+    return h + '</div>';
+  }
+  function wwBadge(done, lab) { return '<span class="ww-fl ' + (done ? 'ok' : 'no') + '">' + esc(t(lab ? (done ? 'wwLabelledB' : 'wwNotLabelled') : (done ? 'wwFlagged' : 'wwNotFlagged'))) + '</span>'; }
+  // Labeling section (data: getWorkWeek().labels, read live from the tab 'Puse bandera')
+  function wwLabHtml() {
+    var L = WW.labels;
+    if (!L || !L.ok) return '';
+    var o = { key: 'labels', area: t('wwLabArea'), period: t('wwLabPeriod'), remaining: wwNum(L.remQty), planted: wwNum(L.doneQty), planned: wwNum(L.total), pct: L.total > 0 ? Math.round(L.remQty / L.total * 100) + '%' : '–', hours: L.total > 0 ? L.hours.toFixed(1) : '–', left: L.total > 0 ? L.remQty / L.total : null };
+    WW.labRows = [o]; WW.labLines = L.lines;
+    var h = '<div class="ww-head" style="margin-top:26px"><div><h2>' + esc(t('wwLabTitle')) + '</h2><small>' + esc(t('wwLabSub')) + '</small></div>' + (L.url ? '<a class="ww-open" href="' + esc(L.url) + '" target="_blank" rel="noopener noreferrer">' + lnDest(L.url).svg + esc(t('wwOpen')) + ' ↗</a>' : '') + '</div>';
+    h += wwTotalsHtml([o], true);
+    h += '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th class="r">' + esc(t('wwPct')) + '</th><th>' + esc(t('wwLabArea')) + '</th><th>' + esc(t('wwPeriod')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwLabelled')) + '</th><th class="r">' + esc(t('wwLabTotal')) + '</th><th class="r">' + esc(t('wwHours')) + '</th></tr></thead><tbody>';
+    h += '<tr><td class="st">' + wwSt(o, 1) + '</td><td class="r" data-l="' + esc(t('wwPct')) + '">' + esc(o.pct) + '</td><td class="ar" data-l="' + esc(t('wwPlanCol')) + '"><b>' + esc(o.area) + '</b></td><td data-l="' + esc(t('wwPeriod')) + '">' + esc(o.period) + '</td><td class="r" data-l="' + esc(t('wwRem')) + '"><button class="ww-rem" onclick="openWwLab(\'rem\')">' + esc(o.remaining) + ' ›</button></td><td class="r" data-l="' + esc(t('wwLabelled')) + '"><button class="ww-rem" onclick="openWwLab(\'done\')">' + esc(o.planted) + ' ›</button></td><td class="r" data-l="' + esc(t('wwLabTotal')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td></tr>';
+    return h + '</tbody></table></div><div class="ww-hint">' + esc(t('wwPlHint')) + '</div>';
+  }
   function wwPlanHtml() {
     var P = WW.plan;
     if (!P || !P.rows || !P.rows.length) return '';
     var per = String(P.rows[0].period).replace(/^[^0-9]+/, '');
     var h = '<div class="ww-head" style="margin-top:26px"><div><h2>' + esc(t('wwPlanTitle', { p: per })) + '</h2><small>' + esc(t('wwPlanSub')) + '</small></div>' + (WW.planSheetUrl ? '<a class="ww-open" href="' + esc(WW.planSheetUrl) + '" target="_blank" rel="noopener noreferrer">' + lnDest(WW.planSheetUrl).svg + esc(t('wwOpen')) + ' ↗</a>' : '') + '</div>';
-    h += '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th class="r">' + esc(t('wwPct')) + '</th><th>' + esc(t('wwPlanCol')) + '</th><th>' + esc(t('wwPeriod')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwPlanted')) + '</th><th class="r">' + esc(t('wwPlanned')) + '</th><th class="r">' + esc(t('wwHours')) + '</th><th class="r">' + esc(t('wwWorkers')) + '</th></tr></thead><tbody>';
+    h += wwTotalsHtml(P.rows, false) + '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th class="r">' + esc(t('wwPct')) + '</th><th>' + esc(t('wwPlanCol')) + '</th><th>' + esc(t('wwPeriod')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwPlanted')) + '</th><th class="r">' + esc(t('wwPlanned')) + '</th><th class="r">' + esc(t('wwHours')) + '</th></tr></thead><tbody>';
     P.rows.forEach(function (o, i) {
       var nm = LANG === 'es' ? (o.key === 'plug' ? 'Siembra de plugs' : (o.key === 'hb' ? 'Siembra de canastas (HB)' : 'Siembra de terminadas')) : o.area;
-      h += '<tr><td class="st">' + wwBar(o, P.target) + '</td><td class="r" data-l="' + esc(t('wwPct')) + '">' + esc(o.pct) + '</td><td class="ar" data-l="' + esc(t('wwPlanCol')) + '"><b>' + esc(nm) + '</b></td><td data-l="' + esc(t('wwPeriod')) + '">' + esc(wwPeriod(o.period)) + '</td><td class="r" data-l="' + esc(t('wwRem')) + '"><button class="ww-rem" onclick="openWwPl(' + i + ',\'rem\')">' + esc(o.remaining) + ' ›</button></td><td class="r" data-l="' + esc(t('wwPlanted')) + '"><button class="ww-rem" onclick="openWwPl(' + i + ',\'done\')">' + esc(o.planted) + ' ›</button></td><td class="r" data-l="' + esc(t('wwPlanned')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td><td class="r" data-l="' + esc(t('wwWorkers')) + '">' + esc(o.workers) + '</td></tr>';
+      h += '<tr><td class="st">' + wwSt(o, P.target) + '</td><td class="r" data-l="' + esc(t('wwPct')) + '">' + esc(o.pct) + '</td><td class="ar" data-l="' + esc(t('wwPlanCol')) + '"><b>' + esc(nm) + '</b></td><td data-l="' + esc(t('wwPeriod')) + '">' + esc(wwPeriod(o.period)) + '</td><td class="r" data-l="' + esc(t('wwRem')) + '"><button class="ww-rem" onclick="openWwPl(' + i + ',\'rem\')">' + esc(o.remaining) + ' ›</button></td><td class="r" data-l="' + esc(t('wwPlanted')) + '"><button class="ww-rem" onclick="openWwPl(' + i + ',\'done\')">' + esc(o.planted) + ' ›</button></td><td class="r" data-l="' + esc(t('wwPlanned')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td></tr>';
     });
     return h + '</tbody></table></div><div class="ww-hint">' + esc(t('wwPlHint')) + '</div>';
   }
-  var WW_PL = { i: 0, m: 'rem' };
-  function wwPlMode(m) { openWwPl(WW_PL.i, m); }
+  var WW_PL = { i: 0, m: 'rem', lab: false };
+  function wwPlMode(m) { wwPop(WW_PL.lab, WW_PL.i, m); }
   // Popup with the plan lines behind Remaining or Planted of the Planting weeks table
-  function openWwPl(i, mode) {
-    WW_PL = { i: i, m: mode };
-    var o = WW.plan.rows[i], all = ((WW.planLines || {})[o.key]) || [], rem = mode !== 'done';
+  function openWwPl(i, mode) { wwPop(false, i, mode); }
+  function openWwLab(mode) { wwPop(true, 0, mode); }
+  function wwPop(lab, i, mode) {
+    WW_PL = { i: i, m: mode, lab: lab };
+    var o = lab ? WW.labRows[0] : WW.plan.rows[i], all = lab ? (WW.labLines || []) : (((WW.planLines || {})[o.key]) || []), rem = mode !== 'done';
     var set = all.filter(function (x) { return rem ? !x.planted : x.planted; });
     var gs = {}, order = [], sum = 0;
     set.forEach(function (x) { var k = x.item || '—'; if (!gs[k]) { gs[k] = { name: k, qty: 0, rows: [] }; order.push(gs[k]); } gs[k].qty += x.units; gs[k].rows.push(x); sum += x.units; });
     order.sort(function (a, b) { return (parseFloat(a.name) || 0) - (parseFloat(b.name) || 0) || a.name.localeCompare(b.name); });
     closeWw();
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
-    var nm = LANG === 'es' ? (o.key === 'plug' ? 'Siembra de plugs' : (o.key === 'hb' ? 'Siembra de canastas (HB)' : 'Siembra de terminadas')) : o.area;
+    var nm = lab ? t('wwLabTitle') : (LANG === 'es' ? (o.key === 'plug' ? 'Siembra de plugs' : (o.key === 'hb' ? 'Siembra de canastas (HB)' : 'Siembra de terminadas')) : o.area);
     var body = '<div class="ww-sum"><div>' + esc(t('wwPlLines')) + '<b>' + wwNum(sum) + '</b></div><div>' + esc(t('wwPlTable')) + '<b>' + esc(rem ? o.remaining : o.planted) + '</b></div></div>';
-    body += '<div class="ww-tg"><button class="' + (rem ? 'on' : '') + '" onclick="wwPlMode(\'rem\')">' + esc(t('wwRem')) + '</button><button class="' + (rem ? '' : 'on') + '" onclick="wwPlMode(\'done\')">' + esc(t('wwPlanted')) + '</button></div>';
+    var nFl = all.filter(function (x) { return x.planted; }).length;
+    body += '<div class="ww-note"><b>' + esc(t(lab ? 'wwFlagSumLab' : 'wwFlagSum', { a: nFl, n: all.length })) + '</b></div><div class="ww-note">' + esc(t(lab ? 'wwSrcLab' : (o.key === 'plug' ? 'wwSrcPlug' : 'wwSrcFin'))) + '</div>';
+    body += '<div class="ww-tg"><button class="' + (rem ? 'on' : '') + '" onclick="wwPlMode(\'rem\')">' + esc(t('wwRem')) + '</button><button class="' + (rem ? '' : 'on') + '" onclick="wwPlMode(\'done\')">' + esc(t(lab ? 'wwLabelled' : 'wwPlanted')) + '</button></div>';
     if (!set.length) body += '<div class="empty">' + esc(t('wwPlNone')) + '</div>';
     order.forEach(function (g) {
       g.rows.sort(function (a, b) { return b.units - a.units; });
@@ -2397,14 +2454,15 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
         var meta = [x.date, x.loc];
         if (!rem) {
           meta.push(t('wwPlDone', { d: x.actual }));
+          if (lab && x.by) meta.push(t('wwLabBy', { n: x.by }));
           if (x.locP && x.locP !== x.loc) meta.push(x.locP);
           if (x.qty && Number(String(x.qty).replace(/,/g, '')) !== x.units) meta.push(t('wwPlQty', { n: x.qty }));
         } else if (x.why) meta.push(x.why);
-        body += '<div class="ww-ir"><div><div class="ww-in">' + esc((x.genus + ' ' + x.variety).trim()) + '</div><div class="ww-im">' + esc(meta.filter(function (z) { return z; }).join(' · ')) + '</div></div><b>' + wwNum(x.units) + '</b></div>';
+        body += '<div class="ww-ir"><div><div class="ww-in">' + esc((x.genus + ' ' + x.variety).trim()) + wwBadge(x.planted, lab) + '</div><div class="ww-im">' + esc(meta.filter(function (z) { return z; }).join(' · ')) + '</div></div><b>' + wwNum(x.units) + '</b></div>';
       });
     });
     var h = '<div class="det-back" id="wwBack" onclick="if(event.target===this)closeWw()"><div class="det">' +
-      '<div class="det-h"><div><h3>' + esc(nm) + '</h3><small>' + esc(t(rem ? 'wwRem' : 'wwPlanted')) + ' · ' + esc(wwPeriod(o.period)) + '</small></div><button class="det-x" aria-label="' + esc(t('lnCancel')) + '" onclick="closeWw()">×</button></div>' +
+      '<div class="det-h"><div><h3>' + esc(nm) + '</h3><small>' + esc(t(rem ? 'wwRem' : (lab ? 'wwLabelled' : 'wwPlanted'))) + ' · ' + esc(wwPeriod(o.period)) + '</small></div><button class="det-x" aria-label="' + esc(t('lnCancel')) + '" onclick="closeWw()">×</button></div>' +
       '<div class="ww-body">' + body + '</div></div></div>';
     document.body.insertAdjacentHTML('beforeend', h);
   }
@@ -2414,11 +2472,11 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     if (WW.error) { el.innerHTML = '<div class="err">' + esc(t('wwImport')) + '</div>'; return; }
     var h = '<div class="ww-top"><h1>' + esc(t('wwTitle', { w: WW.week })) + '</h1></div>';
     h += '<div class="ww-head"><div><h2>' + esc(t('wwIncTitle', { w: WW.week })) + '</h2><small>' + esc(t('wwSub')) + '</small></div><a class="ww-open" href="' + esc(WW.sheetUrl) + '" target="_blank" rel="noopener noreferrer">' + lnDest(WW.sheetUrl).svg + esc(t('wwOpen')) + ' ↗</a></div>';
-    h += '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th class="r">' + esc(t('wwPct')) + '</th><th>' + esc(t('wwArea')) + '</th><th>' + esc(t('wwPeriod')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwPlanted')) + '</th><th class="r">' + esc(t('wwPlanned')) + '</th><th class="r">' + esc(t('wwHours')) + '</th><th class="r">' + esc(t('wwWorkers')) + '</th></tr></thead><tbody>';
+    h += wwTotalsHtml(WW.overview, false) + '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th class="r">' + esc(t('wwPct')) + '</th><th>' + esc(t('wwArea')) + '</th><th>' + esc(t('wwPeriod')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwPlanted')) + '</th><th class="r">' + esc(t('wwPlanned')) + '</th><th class="r">' + esc(t('wwHours')) + '</th></tr></thead><tbody>';
     WW.overview.forEach(function (o, i) {
-      h += '<tr><td class="st">' + wwBar(o) + '</td><td class="r" data-l="' + esc(t('wwPct')) + '">' + esc(o.pct) + '</td><td class="ar" data-l="' + esc(t('wwArea')) + '"><b>' + esc(wwArea(o)) + '</b></td><td data-l="' + esc(t('wwPeriod')) + '">' + esc(wwPeriod(o.period)) + '</td><td class="r" data-l="' + esc(t('wwRem')) + '"><button class="ww-rem" onclick="openWw(' + i + ')">' + esc(o.remaining) + ' \u203A</button></td><td class="r" data-l="' + esc(t('wwPlanted')) + '">' + esc(o.planted) + '</td><td class="r" data-l="' + esc(t('wwPlanned')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td><td class="r" data-l="' + esc(t('wwWorkers')) + '">' + esc(o.workers) + '</td></tr>';
+      h += '<tr><td class="st">' + wwSt(o) + '</td><td class="r" data-l="' + esc(t('wwPct')) + '">' + esc(o.pct) + '</td><td class="ar" data-l="' + esc(t('wwArea')) + '"><b>' + esc(wwArea(o)) + '</b></td><td data-l="' + esc(t('wwPeriod')) + '">' + esc(wwPeriod(o.period)) + '</td><td class="r" data-l="' + esc(t('wwRem')) + '"><button class="ww-rem" onclick="openWw(' + i + ')">' + esc(o.remaining) + ' \u203A</button></td><td class="r" data-l="' + esc(t('wwPlanted')) + '">' + esc(o.planted) + '</td><td class="r" data-l="' + esc(t('wwPlanned')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td></tr>';
     });
-    h += '</tbody></table></div>' + wwPlanHtml() + ageHtml(WW.readAt, 'ageSrcWork') + '<div class="ww-hint">' + esc(t('wwHint')) + '</div>';
+    h += '</tbody></table></div>' + wwPlanHtml() + wwLabHtml() + ageHtml(WW.readAt, 'ageSrcWork') + '<div class="ww-hint">' + esc(t('wwHint')) + '</div>';
     el.innerHTML = h;
     tickAge();
   }
@@ -2436,8 +2494,9 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     else left.sort(function (a, b) { return (a.vendor || '—').localeCompare(b.vendor || '—') || b.goal - a.goal; });
     closeWw();
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
-    var body = '';
-    if (!left.length) body = '<div class="empty">' + esc(t('wwNone')) + '</div>';
+    var allI = WW.items.filter(function (x) { return x.area === o.key; }), nPl = allI.filter(function (x) { return x.planted; }).length;
+    var body = '<div class="ww-note"><b>' + esc(t('wwFlagSumInc', { a: nPl, n: allI.length })) + '</b></div><div class="ww-note">' + esc(t('wwSrcInc')) + '</div>';
+    if (!left.length) body += '<div class="empty">' + esc(t('wwNone')) + '</div>';
     else {
       body += '<div class="ww-sum"><div>' + esc(t('wwLeftItems')) + '<b>' + wwNum(sum) + '</b></div><div>' + esc(t('wwOvRem')) + '<b>' + esc(o.remaining) + '</b></div></div>';
       if (o.remainingNum !== null && o.remainingNum !== sum) body += '<div class="ww-note">' + esc(t('wwDiff')) + '</div>';
@@ -2448,7 +2507,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       if (WW.prioOk === false) body += '<div class="ww-note">' + esc(t('wwPrioErr')) + '</div>';
       left.forEach(function (x) {
         var pb = x.prio ? '<span class="ww-pr p' + x.prio + '" title="' + esc(t('wwPrioTip', { n: x.prio })) + '">P' + x.prio + '</span>' : '';
-        body += '<div class="ww-ir"><div><div class="ww-in">' + pb + esc((x.genus + ' ' + x.variety).trim()) + '</div><div class="ww-im">' + esc([x.vendor || '—', x.from, x.size, x.to, x.plug].filter(function (z) { return z; }).join(' · ')) + '</div></div><b>' + wwNum(x.goal) + '</b></div>';
+        body += '<div class="ww-ir"><div><div class="ww-in">' + pb + esc((x.genus + ' ' + x.variety).trim()) + wwBadge(false, false) + '</div><div class="ww-im">' + esc([x.vendor || '—', x.from, x.size, x.to, x.plug].filter(function (z) { return z; }).join(' · ')) + '</div></div><b>' + wwNum(x.goal) + '</b></div>';
       });
     }
     var h = '<div class="det-back" id="wwBack" onclick="if(event.target===this)closeWw()"><div class="det">' +
