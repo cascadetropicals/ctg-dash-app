@@ -1182,7 +1182,7 @@ function getWorkWeek() {
     }
   }
   var labels = null;
-  try { labels = getWorkLabels_(); } catch (eLab) { labels = { ok: false }; } // the rest of the Work week still works without Labeling
+  if (WW_LABELS_ON) { try { labels = getWorkLabels_(); } catch (eLab) { labels = { ok: false }; } } // the rest of the Work week still works without Labeling
   var prioOk = true;
   try {
     var pm = getPrioByItemId_(items.map(function (x) { return x.id; }));
@@ -1555,8 +1555,11 @@ function deleteTimeBlock(id, by) {
 
 // ---------- Feedback popup (anonymous, about once a month) ----------
 // All texts, questions and limits are here. The FEEDBACK tab only receives the answers (no names, no devices, no exact times).
+// Labeling section of the Work week: false = hidden and not read (set true to show it again, together with WW_SHOW_LAB in Index.html)
+var WW_LABELS_ON = false;
+
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v88', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v89', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   scale: 5, maxText: 500, maxPerRound: 300,
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
   scores: [
