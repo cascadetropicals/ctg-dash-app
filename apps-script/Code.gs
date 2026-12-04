@@ -1181,19 +1181,59 @@ function getWorkWeek() {
       });
     }
   }
+  var labels = null;
+  try { labels = getWorkLabels_(); } catch (eLab) { labels = { ok: false }; } // the rest of the Work week still works without Labeling
   var prioOk = true;
   try {
     var pm = getPrioByItemId_(items.map(function (x) { return x.id; }));
     items.forEach(function (x) { var q = pm[x.id]; if (q) { x.plant = q.plant; x.prio = q.prio; } });
   } catch (e) { prioOk = false; } // the Work week still works without priorities
   return {
-    prioOk: prioOk, plan: plan, planLines: planLines, missing: false, week: String(week), target: Number(target) || 0, overview: overview, items: items,
+    prioOk: prioOk, plan: plan, planLines: planLines, labels: labels, missing: false, week: String(week), target: Number(target) || 0, overview: overview, items: items,
     readAt: { ms: Date.now(), txt: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'M/d h:mm a z') },
     planSheetUrl: 'https://docs.google.com/spreadsheets/d/1OK8tZaGvYjAKAPHNaqFfOqk0U9WfCxOTJscKKHY9LO4/edit?gid=969584319#gid=969584319&range=B14',
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1CD6mirTQD70kw1Y1oR37-gbTuUoezTGtK5dwTH3XqVA/edit?gid=1205559600#gid=1205559600&range=A1'
   };
 }
 
+
+// ---------- Work week: Labeling ----------
+// Lines of the tab 'Puse bandera' (Plug / Finished Planting sheet; columns A:V) that the CTG Planting app labels view lists:
+// Planted on App = TRUE (Q), Actual Plant Date (V) in the last 28 days, not Primera Plantation, no HB in the variety. Label added = column R.
+// Remaining = qty planted of lines without a label. Hours = remaining / goal labels per hour of the size (tab IMPORT labels, E4:G4). Cached 5 minutes.
+function getWorkLabels_() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('wwLab1');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  var sh = SpreadsheetApp.openById('1OK8tZaGvYjAKAPHNaqFfOqk0U9WfCxOTJscKKHY9LO4').getSheetByName('Puse bandera');
+  if (!sh) return { ok: false };
+  var tz = 'America/Los_Angeles', last = sh.getLastRow();
+  var from = Utilities.formatDate(new Date(Date.now() - 28 * 86400000), tz, 'yyyy-MM-dd');
+  var goal = {};
+  try {
+    var gv = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('IMPORT labels').getRange(4, 5, 1, 3).getValues()[0];
+    goal['2in'] = Number(gv[0]) || 0; goal['4in'] = Number(gv[1]) || 0; goal['6in'] = Number(gv[2]) || 0;
+  } catch (eG) {}
+  var lines = [], done = 0, rem = 0, hours = 0;
+  if (last >= 3) {
+    sh.getRange(3, 1, last - 2, 22).getValues().forEach(function (r) {
+      if (!(r[16] === true || String(r[16]).toUpperCase() === 'TRUE')) return;
+      var d = r[21];
+      if (!(d instanceof Date)) return;
+      var ds = Utilities.formatDate(d, tz, 'yyyy-MM-dd');
+      if (ds < from) return;
+      var genus = String(r[1]).trim(), variety = String(r[2]).trim(), size = String(r[0]).trim();
+      if (!genus && !variety) return;
+      if (genus === 'Primera' && variety === 'Plantation') return;
+      if (variety.indexOf('HB') >= 0) return;
+      var q = Number(r[19]) || 0, lb = (r[17] === true || String(r[17]).toUpperCase() === 'TRUE');
+      lines.push({ item: size || '—', genus: genus, variety: variety, units: q, planted: lb, actual: Utilities.formatDate(d, tz, 'M/d/yyyy'), loc: String(r[20]).trim(), by: String(r[18]).trim(), date: '', locP: '', qty: '', why: '' });
+      if (lb) done += q; else { rem += q; if (goal[size] > 0) hours += q / goal[size]; }
+    });
+  }
+  var out = { ok: true, lines: lines, doneQty: done, remQty: rem, total: done + rem, hours: hours, url: 'https://docs.google.com/spreadsheets/d/1OK8tZaGvYjAKAPHNaqFfOqk0U9WfCxOTJscKKHY9LO4/edit?gid=' + sh.getSheetId() + '#gid=' + sh.getSheetId() };
+  try { cache.put('wwLab1', JSON.stringify(out), 300); } catch (eC) {} // cache limit 100 KB: skip silently if too large
+  return out;
+}
 
 // ---------- Ask tab (chat-style data lookup, no AI yet) ----------
 // Reads the CG Production Management sheet: 'Production Plan' (header row 4, data from row 5), 'URC Orders' (header row 2, data from row 3)
@@ -1516,7 +1556,7 @@ function deleteTimeBlock(id, by) {
 // ---------- Feedback popup (anonymous, about once a month) ----------
 // All texts, questions and limits are here. The FEEDBACK tab only receives the answers (no names, no devices, no exact times).
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v85', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v87', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   scale: 5, maxText: 500, maxPerRound: 300,
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
   scores: [
