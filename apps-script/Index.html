@@ -2359,6 +2359,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     });
     return h + '</tbody></table></div><div class="ww-hint">' + esc(t('wwPlHint')) + '</div>';
   }
+  var WW_SHOW_LAB = false; // Labeling section of the Work week: hidden until G has checked the numbers (set true to show it again)
   var WW_PL = { i: 0, m: 'rem', lab: false };
   function wwPlMode(m) { wwPop(WW_PL.lab, WW_PL.i, m); }
   // Popup with the plan lines behind Remaining or Planted of the Planting weeks table
@@ -2408,7 +2409,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     WW.overview.forEach(function (o, i) {
       h += '<tr><td class="st">' + wwSt(o) + '</td><td class="r" data-l="' + esc(t('wwPct')) + '">' + esc(o.pct) + '</td><td class="ar" data-l="' + esc(t('wwArea')) + '"><b>' + esc(wwArea(o)) + '</b></td><td data-l="' + esc(t('wwPeriod')) + '">' + esc(wwPeriod(o.period)) + '</td><td class="r" data-l="' + esc(t('wwRem')) + '"><button class="ww-rem" onclick="openWw(' + i + ')">' + esc(o.remaining) + ' \u203A</button></td><td class="r" data-l="' + esc(t('wwPlanted')) + '">' + esc(o.planted) + '</td><td class="r" data-l="' + esc(t('wwPlanned')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td></tr>';
     });
-    h += '</tbody></table></div>' + wwPlanHtml() + wwLabHtml() + ageHtml(WW.readAt, 'ageSrcWork') + '<div class="ww-hint">' + esc(t('wwHint')) + '</div>';
+    h += '</tbody></table></div>' + wwPlanHtml() + (WW_SHOW_LAB ? wwLabHtml() : '') + ageHtml(WW.readAt, 'ageSrcWork') + '<div class="ww-hint">' + esc(t('wwHint')) + '</div>';
     el.innerHTML = h;
     tickAge();
   }
