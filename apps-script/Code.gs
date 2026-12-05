@@ -1559,8 +1559,9 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = false;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v89', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
-  scale: 5, maxText: 500, maxPerRound: 300,
+  app: 'CTG App', version: 'v90', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
+  scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
   scores: [
     { id: 'ease', en: 'The app is easy to use.', es: 'La app es fácil de usar.' },
@@ -1576,56 +1577,110 @@ function fbRound_() { return Utilities.formatDate(new Date(), 'America/Los_Angel
 function getFeedbackConfig(language) {
   var C = FEEDBACK_CONFIG, L = fbLang_(language);
   return {
-    round: fbRound_(), scale: C.scale, maxText: C.maxText, low: C.low[L], high: C.high[L],
+    round: fbRound_(), scale: C.scale, maxText: C.maxText, maxPhotos: C.maxPhotos, low: C.low[L], high: C.high[L],
     scores: C.scores.map(function (q) { return { id: q.id, text: q[L] }; }),
     segment: { id: C.segment.id, text: C.segment[L], options: C.segment.options.map(function (o) { return { id: o.id, text: o[L] }; }) },
     open: { id: C.open.id, text: C.open[L], note: L === 'es' ? C.open.noteEs : C.open.noteEn }
   };
 }
-// payload = { language, scores: { ease: 1-5, trust: 1-5 }, segment, note }. Nothing about the person is sent or saved.
+// payload = { language, scores: { ease: 1-5, trust: 1-5 }, segment, note, photos: [base64 JPEG, up to 3] }. Nothing about the person is sent or saved.
+// A photo alone (no scores, no note) is a valid answer. Answers go to the ONE central FEEDBACK tab (Tech Projects workbook); if that cannot be opened they are kept in this app's own FEEDBACK tab so nothing is lost.
+function fbPhotoBytes_(list) {
+  var C = FEEDBACK_CONFIG, out = [];
+  (list || []).slice(0, C.maxPhotos).forEach(function (s) {
+    try {
+      var str = String(s || '').replace(/^data:image\/[a-z]+;base64,/, '');
+      if (!str || str.length > C.maxPhotoChars) return;
+      var b = Utilities.base64Decode(str);
+      if (b.length > 8 && (b[0] & 255) === 0xFF && (b[1] & 255) === 0xD8) out.push(b);
+    } catch (e) {}
+  });
+  return out;
+}
+function fbFolder_() {
+  var C = FEEDBACK_CONFIG, props = PropertiesService.getScriptProperties(), id = props.getProperty('FB_PHOTO_FOLDER'), f = null;
+  if (id) { try { f = DriveApp.getFolderById(id); } catch (e) { f = null; } }
+  if (!f) {
+    var it = DriveApp.getFoldersByName(C.photoFolder);
+    f = it.hasNext() ? it.next() : DriveApp.createFolder(C.photoFolder);
+    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e2) {}
+    props.setProperty('FB_PHOTO_FOLDER', f.getId());
+  }
+  return f;
+}
+function fbSavePhotos_(bytesList, day) {
+  var C = FEEDBACK_CONFIG, links = [];
+  if (!bytesList.length) return links;
+  var folder = fbFolder_(), id = Utilities.getUuid().slice(0, 8);
+  bytesList.forEach(function (b, i) {
+    var f = folder.createFile(Utilities.newBlob(b, 'image/jpeg', C.app.replace(/\s+/g, '') + '_' + day + '_' + id + '_' + (i + 1) + '.jpg'));
+    links.push(f.getUrl());
+  });
+  return links;
+}
 function submitFeedback(payload) {
   var C = FEEDBACK_CONFIG, p = payload || {}, L = fbLang_(p.language);
+  var given = C.scores.filter(function (q) { var v = p.scores && p.scores[q.id]; return v !== undefined && v !== null && v !== ''; }).length;
+  if (given && given < C.scores.length) throw new Error('Check the answers.');
   var scores = C.scores.map(function (q) {
-    var v = Number(p.scores && p.scores[q.id]);
+    if (!given) return '';
+    var v = Number(p.scores[q.id]);
     if (!(v >= 1 && v <= C.scale) || v !== Math.floor(v)) throw new Error('Check the answers.');
     return v;
   });
   var seg = String(p.segment || ''), segOk = '';
   C.segment.options.forEach(function (o) { if (o.id === seg) segOk = o.id; });
   var note = String(p.note || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, C.maxText);
-  var key = 'fb' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [L, scores.join(), segOk, note].join('|')));
+  var photoBytes = fbPhotoBytes_(p.photos);
+  if (!given && !photoBytes.length && !note) throw new Error('Check the answers.');
+  var key = 'fb' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [L, scores.join(), segOk, note, photoBytes.length, photoBytes.length ? photoBytes[0].length : 0].join('|')));
   var cache = CacheService.getScriptCache();
   if (cache.get(key)) return { ok: true, duplicate: true };
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
-  var round = fbRound_(), day = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd');
+  var round = fbRound_(), day = Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd'), links = [];
+  var cellNote = /^[=+\-@]/.test(note) ? "'" + note : note; // a leading apostrophe keeps = + - @ from turning into a formula
   try {
-    var ss = SpreadsheetApp.openById(SPREADSHEET_ID), sh = ss.getSheetByName(C.tab);
+    var sh = null, central = false;
+    try { sh = SpreadsheetApp.openById(C.centralId).getSheetByName(C.tab); central = !!sh; } catch (eC) { sh = null; central = false; }
     if (!sh) {
-      sh = ss.insertSheet(C.tab);
-      sh.getRange(1, 1, 3, 1).setValues([['Anonymous feedback from the popup in the app (about once a month per person). One row per answer.'], ['Scores: 1 = ' + C.low.en + ', ' + C.scale + ' = ' + C.high.en + '. No names, devices or exact times are saved.'], ['Rows are added by the app. Do not type above row 4.']]);
-      var head = ['Date', 'App', 'Version', 'Language', 'Round'].concat(['Segment'], C.scores.map(function (q) { return q.id; }), ['Note']);
-      sh.getRange(4, 1, 1, head.length).setValues([head]).setFontWeight('bold').setFontColor('#000000').setBackground(null);
-      sh.setFrozenRows(4);
+      var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+      sh = ss.getSheetByName(C.tab);
+      if (!sh) {
+        sh = ss.insertSheet(C.tab);
+        sh.getRange(1, 1, 3, 1).setValues([['Anonymous feedback from the popup in the app (about once a month per person). One row per answer. This is the fallback tab: answers normally go to the central FEEDBACK tab in the Tech Projects workbook.'], ['Scores: 1 = ' + C.low.en + ', ' + C.scale + ' = ' + C.high.en + '. No names, devices or exact times are saved. Photos are saved in a Drive folder and linked in the last column.'], ['Rows are added by the app. Do not type above row 4.']]);
+        var head = ['Date', 'App', 'Version', 'Language', 'Round'].concat(['Segment'], C.scores.map(function (q) { return q.id; }), ['Note', 'Photos']);
+        sh.getRange(4, 1, 1, head.length).setValues([head]).setFontWeight('bold').setFontColor('#000000').setBackground(null);
+        sh.setFrozenRows(4);
+      } else if (!String(sh.getRange(4, 10).getValue() || '')) {
+        sh.getRange(4, 10).setValue('Photos').setFontWeight('bold').setFontColor('#000000').setBackground(null);
+      }
     }
-    var last = Math.max(sh.getLastRow(), 4);
+    var last = Math.max(sh.getLastRow(), 4), n = 0, nPh = 0;
     if (last > 4) {
-      var rounds = sh.getRange(5, 5, last - 4, 1).getValues(), n = 0;
-      rounds.forEach(function (r) { if (String(r[0]) === round) n++; });
-      if (n >= C.maxPerRound) throw new Error('Feedback is full for this month.');
+      var rows = sh.getRange(5, 1, last - 4, central ? 18 : 10).getValues();
+      rows.forEach(function (r) {
+        if (String(r[4]) === round && (!central || String(r[1]) === C.app)) { n++; if (String(central ? r[17] : r[9])) nPh++; }
+      });
     }
-    var cellNote = /^[=+\-@]/.test(note) ? "'" + note : note; // a leading apostrophe keeps = + - @ from turning into a formula
-    var row = [day, C.app, C.version, L, round, segOk].concat(scores, [cellNote]);
+    if (n >= C.maxPerRound) throw new Error('Feedback is full for this month.');
+    if (nPh >= C.maxPhotosPerRound) photoBytes = [];
+    if (!given && !photoBytes.length && !note) throw new Error('Check the answers.');
+    links = fbSavePhotos_(photoBytes, day);
+    var row = central
+      ? [day, C.app, C.version, L, round, segOk, C.scores[0].id, scores[0], '', C.scores[1].id, scores[1], '', cellNote, '', 'New', '', '', links.join('\n')]
+      : [day, C.app, C.version, L, round, segOk].concat(scores, [cellNote, links.join('\n')]);
     sh.getRange(last + 1, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
     cache.put(key, '1', 60);
   } finally { lock.releaseLock(); }
   try {
-    var low = scores.some(function (v) { return v <= 2; }), avg = scores.reduce(function (a, b) { return a + b; }, 0) / scores.length;
+    var low = given && scores.some(function (v) { return v <= 2; }), avg = given ? scores.reduce(function (a, b) { return a + b; }, 0) / scores.length : 0;
     var lines = [C.app + ' ' + C.version + ' - anonymous feedback', 'Date (Pacific): ' + day, 'Language: ' + L, 'Round: ' + round, 'Use: ' + (segOk || '(skipped)'), ''];
-    C.scores.forEach(function (q, i) { lines.push(q.en + ' ' + scores[i] + '/' + C.scale); });
+    C.scores.forEach(function (q, i) { lines.push(q.en + ' ' + (scores[i] === '' ? '(skipped)' : scores[i] + '/' + C.scale)); });
     lines.push('', 'Note: ' + (note || '(none)'));
-    MailApp.sendEmail(C.mailTo, '[' + C.app + '] Feedback: ' + (Math.round(avg * 10) / 10) + '/' + C.scale + (low ? ' - LOW SCORE' : ''), lines.join('\n'));
+    if (links.length) { lines.push('', 'Photos:'); links.forEach(function (u) { lines.push(u); }); }
+    MailApp.sendEmail(C.mailTo, '[' + C.app + '] Feedback: ' + (given ? (Math.round(avg * 10) / 10) + '/' + C.scale : 'no score') + (low ? ' - LOW SCORE' : '') + (links.length ? ' + ' + links.length + ' photo' + (links.length > 1 ? 's' : '') : ''), lines.join('\n'));
   } catch (e) { Logger.log('Feedback mail failed: ' + e); }
   return { ok: true };
 }
