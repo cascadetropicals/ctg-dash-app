@@ -731,6 +731,14 @@
   .fb-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
   .fb-link { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--leaf-dark); cursor: pointer; padding: 10px 4px; min-height: 44px; }
   .fb-nav .tb-add { min-width: 0; flex: 1; }
+  .fb-ph { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 56px; margin: 12px 0 0; border: 2px dashed var(--leaf); border-radius: 12px; background: transparent; font: inherit; font-size: 15px; font-weight: 700; color: var(--leaf-dark); cursor: pointer; padding: 10px 12px; }
+  .fb-ph.sm { min-height: 44px; font-size: 14px; border-width: 1.5px; }
+  .fb-ph svg { width: 22px; height: 22px; flex: none; }
+  .fb-th { display: flex; gap: 8px; margin: 12px 0 0; }
+  .fb-th span { position: relative; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+  .fb-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .fb-th button { position: absolute; top: 2px; right: 2px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; padding: 0; }
+  .fb-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-3); }
   .fb-done { text-align: center; padding: 10px 0 0; }
   .fb-done b { display: block; font-size: 18px; margin-bottom: 4px; }
   .fb-done span { color: var(--ink-3); font-size: 14px; }
@@ -1040,7 +1048,7 @@ askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar m
       save: 'Guardar', saving: 'Guardando…', savedOne: 'Guardada {n} calificación en DASH', savedMany: 'Guardadas {n} calificaciones en DASH',
       notSaved: 'No se guardó: ',
       fbMenu: 'Dar tu opinión', fbTitle: 'Tu opinión', fbStep: 'Pregunta {a} de {b}', fbAnon: 'Anónimo', fbClose: 'Cerrar', fbBack: 'Atrás', fbNext: 'Siguiente', fbSkip: 'Omitir', fbSend: 'Enviar', fbSending: 'Enviando…',
-      fbThanks: '¡Gracias!', fbThanksSub: 'Tus respuestas son anónimas y nos ayudan a mejorar la app.', fbErr: 'No se pudo enviar. Tus respuestas siguen aquí, intenta de nuevo.', fbLoadErr: 'No se pudo abrir las preguntas. Intenta de nuevo.', fbScale: 'Del 1 al 5'
+      fbThanks: '¡Gracias!', fbThanksSub: 'Tus respuestas son anónimas y nos ayudan a mejorar la app.', fbErr: 'No se pudo enviar. Tus respuestas siguen aquí, intenta de nuevo.', fbLoadErr: 'No se pudo abrir las preguntas. Intenta de nuevo.', fbScale: 'Del 1 al 5', fbAddPhoto: 'Añadir foto o captura de pantalla', fbPhotos: 'Fotos', fbRmPhoto: 'Quitar foto', fbPasteHint: 'También puedes pegar o soltar aquí una captura de pantalla.', fbPhBad: 'No se pudo leer esta imagen.', fbMaxPh: 'Máximo 3 fotos.'
     },
     en: {
       scoring: 'Scoring', home: 'Home',
@@ -1114,7 +1122,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       save: 'Save', saving: 'Saving…', savedOne: 'Saved {n} score to DASH', savedMany: 'Saved {n} scores to DASH',
       notSaved: 'Not saved: ',
       fbMenu: 'Give feedback', fbTitle: 'Your feedback', fbStep: 'Question {a} of {b}', fbAnon: 'Anonymous', fbClose: 'Close', fbBack: 'Back', fbNext: 'Next', fbSkip: 'Skip', fbSend: 'Send', fbSending: 'Sending…',
-      fbThanks: 'Thank you!', fbThanksSub: 'Your answers are anonymous and help us improve the app.', fbErr: 'Could not send. Your answers are still here, please try again.', fbLoadErr: 'Could not open the questions. Please try again.', fbScale: 'From 1 to 5'
+      fbThanks: 'Thank you!', fbThanksSub: 'Your answers are anonymous and help us improve the app.', fbErr: 'Could not send. Your answers are still here, please try again.', fbLoadErr: 'Could not open the questions. Please try again.', fbScale: 'From 1 to 5', fbAddPhoto: 'Add photo or screenshot', fbPhotos: 'Photos', fbRmPhoto: 'Remove photo', fbPasteHint: 'You can also paste or drop a screenshot here.', fbPhBad: 'Could not read this picture.', fbMaxPh: 'Maximum 3 photos.'
     }
   };
   var TAB_HIST = [], CUR_TAB = 'land', PM_SEC = 'perf'; // PM_SEC: which part of the Performance tab shows (perf or mil) // tabs visited before (the Back button goes to the last one)
@@ -1254,7 +1262,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
 
   // ---------- Feedback popup (anonymous, about once a month) ----------
   // Questions and texts come from FEEDBACK_CONFIG in Code.gs. Nothing about who answers is sent. Rules: 3+ days of use, 30 days after an answer, snooze 7 days, 2 dismissals = skip the month, once per visit, never over another popup.
-  var FB = { open: false, auto: false, cfg: null, step: 0, sc: {}, use: '', note: '', busy: false, err: '', timer: 0, shown: false, tries: 0 };
+  var FB = { open: false, auto: false, cfg: null, step: 0, sc: {}, use: '', note: '', ph: [], busy: false, err: '', timer: 0, shown: false, tries: 0 };
   var FB_K = { last: 'ctgFbLast', snooze: 'ctgFbSnooze', dis: 'ctgFbDismiss', round: 'ctgFbRound', skip: 'ctgFbSkip', days: 'ctgFbDays' };
   function fbGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function fbSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
@@ -1287,7 +1295,8 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function fbOpenMenu() { document.getElementById('uMenu').classList.add('hidden'); fbOpen(false); }
   function fbOpen(auto) {
     if (FB.open) return;
-    FB.open = true; FB.auto = !!auto; FB.cfg = null; FB.step = 0; FB.sc = {}; FB.use = ''; FB.note = ''; FB.busy = false; FB.err = '';
+    FB.open = true; FB.auto = !!auto; FB.cfg = null; FB.step = 0; FB.sc = {}; FB.use = ''; FB.note = ''; FB.ph = []; FB.busy = false; FB.err = '';
+    document.addEventListener('paste', fbPaste);
     fbLoad(function () { fbRender(); if (!auto) { var f = document.querySelector('#fbBox .chip'); if (f) f.focus(); } });
   }
   function fbLoad(cb) {
@@ -1295,7 +1304,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       .withFailureHandler(function () { if (!FB.cfg) { FB.open = false; if (!FB.auto) toast(t('fbLoadErr')); } }).getFeedbackConfig(LANG);
   }
   function fbReload() { fbLoad(fbRender); }
-  function fbClose() { var b = document.getElementById('fbBox'); if (b) b.remove(); FB.open = false; }
+  function fbClose() { var b = document.getElementById('fbBox'); if (b) b.remove(); var fi = document.getElementById('fbFile'); if (fi) fi.remove(); document.removeEventListener('paste', fbPaste); FB.open = false; FB.ph = []; }
   function fbDismiss() {
     if (FB.open && FB.step < 4 && FB.auto) {
       var n = (Number(fbGet(FB_K.dis)) || 0) + 1;
@@ -1313,24 +1322,81 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   function fbOpt(id) { FB.use = FB.use === id ? '' : id; FB.step = 3; fbRender(); }
   function fbGo(d) { FB.step += d; FB.err = ''; fbRender(); }
+  // Photos and screenshots: up to 3, shrunk to JPEG here (longest side 1,400 px). A photo alone is a valid answer.
+  var FB_MAXPH = 3, FB_EDGE = 1400;
+  function fbFileInput() {
+    var i = document.getElementById('fbFile');
+    if (!i) { i = document.createElement('input'); i.type = 'file'; i.id = 'fbFile'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none'; i.onchange = function () { fbAddFiles(i.files); i.value = ''; }; document.body.appendChild(i); }
+    return i;
+  }
+  function fbPickPhoto() { fbFileInput().click(); }
+  function fbCompress(file, cb) {
+    var rd = new FileReader();
+    rd.onerror = function () { cb(null); };
+    rd.onload = function () {
+      var im = new Image();
+      im.onerror = function () { cb(null); };
+      im.onload = function () {
+        try {
+          var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, FB_EDGE / Math.max(w, h));
+          var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+          var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+          var u = cv.toDataURL('image/jpeg', 0.78);
+          if (u.length > 1000000) u = cv.toDataURL('image/jpeg', 0.55);
+          cb(u.length > 1000000 ? null : u);
+        } catch (e) { cb(null); }
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  }
+  function fbAddFiles(files) {
+    var list = Array.prototype.slice.call(files || []).filter(function (f) { return /^image\//.test(f.type); });
+    if (!list.length || !FB.open || FB.step > 3) return;
+    var room = FB_MAXPH - FB.ph.length;
+    FB.err = list.length > room ? t('fbMaxPh') : '';
+    list = list.slice(0, Math.max(room, 0));
+    if (!list.length) { fbRender(); return; }
+    var left = list.length;
+    list.forEach(function (f) {
+      fbCompress(f, function (u) {
+        if (u && FB.ph.length < FB_MAXPH) FB.ph.push(u); else if (!u) FB.err = t('fbPhBad');
+        if (--left === 0 && FB.open) { if (FB.ph.length) FB.step = 3; fbRender(); }
+      });
+    });
+  }
+  function fbRmPh(i) { FB.ph.splice(i, 1); FB.err = ''; fbRender(); }
+  function fbPaste(e) {
+    if (!FB.open || FB.step > 3 || !e.clipboardData) return;
+    var fs = [];
+    Array.prototype.forEach.call(e.clipboardData.items || [], function (it) { if (it.kind === 'file' && /^image\//.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); } });
+    if (fs.length) { e.preventDefault(); fbAddFiles(fs); }
+  }
+  function fbPhHtml(big) {
+    var h = '';
+    if (FB.ph.length) { h += '<div class="fb-th" aria-label="' + esc(t('fbPhotos')) + '">'; FB.ph.forEach(function (u, i) { h += '<span><img alt="' + esc(t('fbPhotos')) + ' ' + (i + 1) + '" src="' + u + '"><button type="button" aria-label="' + esc(t('fbRmPhoto')) + '" onclick="fbRmPh(' + i + ')">\u00d7</button></span>'; }); h += '</div>'; }
+    if (FB.ph.length < FB_MAXPH) h += '<button type="button" class="fb-ph' + (big ? '' : ' sm') + '" onclick="fbPickPhoto()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(t('fbAddPhoto')) + '</button>';
+    if (big && window.matchMedia && matchMedia('(pointer:fine)').matches) h += '<p class="fb-hint">' + esc(t('fbPasteHint')) + '</p>';
+    return h;
+  }
   function fbRender() {
     var c = FB.cfg; if (!c || !FB.open) return;
     var box = document.getElementById('fbBox');
-    if (!box) { box = document.createElement('div'); box.id = 'fbBox'; box.className = 'fb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'fbT'); document.body.appendChild(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'fbBox'; box.className = 'fb'; box.addEventListener('dragover', function (e) { e.preventDefault(); }); box.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files) fbAddFiles(e.dataTransfer.files); }); box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'fbT'); document.body.appendChild(box); }
     var s = FB.step, h = '<div class="det-h"><div><h3 id="fbT">' + esc(t('fbTitle')) + '</h3><small>' + esc(s < 4 ? t('fbStep', { a: s + 1, b: 4 }) + ' · ' + t('fbAnon') : t('fbAnon')) + '</small></div><button class="det-x" aria-label="' + esc(t('fbClose')) + '" onclick="fbDismiss()">\u00d7</button></div><div class="det-body">';
     if (s < 4) { h += '<div class="fb-dots">'; for (var i = 0; i < 4; i++) h += '<i' + (i <= s ? ' class="on"' : '') + '></i>'; h += '</div>'; }
     var q = s < 4 ? fbQ() : null;
     if (s < 2) {
       h += '<p class="fb-q">' + esc(q.text) + '</p><div class="fb-sc" role="group" aria-label="' + esc(t('fbScale')) + '">';
       for (var n = 1; n <= c.scale; n++) h += '<button type="button" class="chip' + (FB.sc[q.id] === n ? ' on' : '') + '" aria-pressed="' + (FB.sc[q.id] === n) + '" onclick="fbPick(' + n + ')">' + n + '</button>';
-      h += '</div><div class="fb-ends"><span>1 · ' + esc(c.low) + '</span><span>' + c.scale + ' · ' + esc(c.high) + '</span></div>';
+      h += '</div><div class="fb-ends"><span>1 · ' + esc(c.low) + '</span><span>' + c.scale + ' · ' + esc(c.high) + '</span></div>' + fbPhHtml(false);
       h += '<div class="fb-nav"><button type="button" class="fb-link" onclick="fbGo(-1)"' + (s ? '' : ' style="visibility:hidden"') + '>' + esc(t('fbBack')) + '</button>' + (FB.sc[q.id] ? '<button type="button" class="tb-add" onclick="fbGo(1)">' + esc(t('fbNext')) + '</button>' : '') + '</div>';
     } else if (s === 2) {
       h += '<p class="fb-q">' + esc(q.text) + '</p>';
       q.options.forEach(function (o) { h += '<button type="button" class="chip fb-opt' + (FB.use === o.id ? ' on' : '') + '" aria-pressed="' + (FB.use === o.id) + '" onclick="fbOpt(\'' + o.id + '\')">' + esc(o.text) + '</button>'; });
-      h += '<div class="fb-nav"><button type="button" class="fb-link" onclick="fbGo(-1)">' + esc(t('fbBack')) + '</button><button type="button" class="fb-link" onclick="fbGo(1)">' + esc(t('fbSkip')) + '</button></div>';
+      h += fbPhHtml(false) + '<div class="fb-nav"><button type="button" class="fb-link" onclick="fbGo(-1)">' + esc(t('fbBack')) + '</button>' + (FB.ph.length ? '' : '<button type="button" class="fb-link" onclick="fbGo(1)">' + esc(t('fbSkip')) + '</button>') + '</div>';
     } else if (s === 3) {
-      h += '<label class="fb-q" for="fbTa" style="display:block">' + esc(q.text) + '</label><textarea class="fb-ta" id="fbTa" maxlength="' + c.maxText + '" oninput="FB.note=this.value">' + esc(FB.note) + '</textarea><p class="fb-note">' + esc(q.note) + '</p>';
+      h += '<label class="fb-q" for="fbTa" style="display:block">' + esc(q.text) + '</label><textarea class="fb-ta" id="fbTa" maxlength="' + c.maxText + '" oninput="FB.note=this.value">' + esc(FB.note) + '</textarea><p class="fb-note">' + esc(q.note) + '</p>' + fbPhHtml(true);
       if (FB.err) h += '<p class="fb-err" role="alert">' + esc(FB.err) + '</p>';
       h += '<div class="fb-nav"><button type="button" class="fb-link" onclick="fbGo(-1)">' + esc(t('fbBack')) + '</button><button type="button" class="tb-add"' + (FB.busy ? ' disabled' : '') + ' onclick="fbSend()">' + esc(t(FB.busy ? 'fbSending' : 'fbSend')) + '</button></div>';
     } else {
@@ -1341,7 +1407,8 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function fbSend() {
     if (FB.busy) return;
     var c = FB.cfg, ids = c.scores.map(function (q) { return q.id; });
-    for (var i = 0; i < ids.length; i++) if (!FB.sc[ids[i]]) { FB.step = i; FB.err = ''; fbRender(); return; }
+    var anySc = ids.some(function (k) { return !!FB.sc[k]; });
+    if (anySc || !FB.ph.length) for (var i = 0; i < ids.length; i++) if (!FB.sc[ids[i]]) { FB.step = i; FB.err = ''; fbRender(); return; }
     var ta = document.getElementById('fbTa'); if (ta) FB.note = ta.value;
     FB.busy = true; FB.err = ''; fbRender();
     google.script.run.withSuccessHandler(function (r) {
@@ -1349,7 +1416,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       if (r && r.ok) { fbSet(FB_K.last, Date.now()); fbSet(FB_K.dis, 0); FB.step = 4; } else FB.err = t('fbErr');
       if (FB.open) fbRender();
     }).withFailureHandler(function () { FB.busy = false; FB.err = t('fbErr'); if (FB.open) fbRender(); })
-      .submitFeedback({ language: LANG, scores: FB.sc, segment: FB.use, note: FB.note });
+      .submitFeedback({ language: LANG, scores: FB.sc, segment: FB.use, note: FB.note, photos: FB.ph.map(function (u) { return u.split(',')[1]; }) });
   }
   setTimeout(function () { if (ME) fbSchedule(); }, 0); // after the name is read
 
