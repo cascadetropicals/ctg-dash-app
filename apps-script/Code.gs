@@ -1555,11 +1555,11 @@ function deleteTimeBlock(id, by) {
 
 // ---------- Feedback popup (anonymous, about once a month) ----------
 // All texts, questions and limits are here. The FEEDBACK tab only receives the answers (no names, no devices, no exact times).
-// Labeling section of the Work week: false = hidden and not read (set true to show it again, together with WW_SHOW_LAB in Index.html)
-var WW_LABELS_ON = false;
+// Labeling section of the Work week: true = shown (set false to hide it and stop reading 'Puse bandera' for labels, together with WW_SHOW_LAB in Index.html)
+var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v90', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v93', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
