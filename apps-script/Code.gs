@@ -1202,7 +1202,7 @@ function getWorkWeek() {
 // Planted on App = TRUE (Q), Actual Plant Date (V) in the last 28 days, not Primera Plantation, no HB in the variety. Labelled = Label added (R), exactly what the planting app's Add Labels tab shows. (Checked 2026-12-07: 18 of 126 such lines have no record on GF_Add_Labels, because the app sets the flag when the button is tapped, before the form is sent.)
 // Remaining = qty planted of lines without a label. Hours = remaining / goal labels per hour of the size (tab IMPORT labels, E4:G4). Cached 5 minutes.
 function getWorkLabels_() {
-  var cache = CacheService.getScriptCache(), hit = cache.get('wwLab3');
+  var cache = CacheService.getScriptCache(), hit = cache.get('wwLab4');
   if (hit) { try { return JSON.parse(hit); } catch (e) {} }
   var sh = SpreadsheetApp.openById('1OK8tZaGvYjAKAPHNaqFfOqk0U9WfCxOTJscKKHY9LO4').getSheetByName('Puse bandera');
   if (!sh) return { ok: false };
@@ -1224,14 +1224,14 @@ function getWorkLabels_() {
       var genus = String(r[1]).trim(), variety = String(r[2]).trim(), size = String(r[0]).trim();
       if (!genus && !variety) return;
       if (genus === 'Primera' && variety === 'Plantation') return;
-      if (/hb/i.test(variety)) return; // same rule as the planting app (case-insensitive)
+      if (/hb/i.test(variety) || /^hb/i.test(size)) return; // HBs left out: the planting app only checks the variety (case-insensitive); v97 also leaves out lines whose Size starts with HB (2 lines, 325 plants on 2026-12-07)
       var q = Number(r[19]) || 0, lb = (r[17] === true || String(r[17]).toUpperCase() === 'TRUE');
       lines.push({ item: size || '—', genus: genus, variety: variety, units: q, planted: lb, actual: Utilities.formatDate(d, tz, 'M/d/yyyy'), loc: String(r[20]).trim(), by: String(r[18]).trim(), date: '', locP: '', qty: '', why: '' });
       if (lb) done += q; else { rem += q; if (goal[size] > 0) hours += q / goal[size]; }
     });
   }
   var out = { ok: true, lines: lines, doneQty: done, remQty: rem, total: done + rem, hours: hours, url: 'https://docs.google.com/spreadsheets/d/1OK8tZaGvYjAKAPHNaqFfOqk0U9WfCxOTJscKKHY9LO4/edit?gid=' + sh.getSheetId() + '#gid=' + sh.getSheetId() };
-  try { cache.put('wwLab3', JSON.stringify(out), 300); } catch (eC) {} // cache limit 100 KB: skip silently if too large
+  try { cache.put('wwLab4', JSON.stringify(out), 300); } catch (eC) {} // cache limit 100 KB: skip silently if too large
   return out;
 }
 
@@ -1559,7 +1559,7 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v96', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v97', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
