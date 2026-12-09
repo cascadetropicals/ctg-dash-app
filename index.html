@@ -770,6 +770,8 @@
   .ln-fw .ln-feat { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 0; align-items: center; min-height: 0; padding: 12px 14px; }
   .ln-fw .ln-feat .ln-fi { grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; }
   .ln-fw .ln-feat .ln-fi .dsi { width: 22px; height: 22px; margin: 0; vertical-align: 0; }
+  .dsi-app { border-radius: 5px; object-fit: cover; }
+  .ln-fw .ln-feat .ln-fi .dsi-app { width: 34px; height: 34px; border-radius: 9px; }
   .ln-fw .ln-feat > div:not(.ln-go) { display: contents; }
   .ln-fw .ln-feat b { grid-column: 2; align-self: end; font-size: 16px; line-height: 1.2; }
   .ln-fw .ln-feat span.ln-fd { grid-column: 2; align-self: start; font-size: 13px; color: var(--ink-3); line-height: 1.35; }
@@ -2520,7 +2522,9 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function wwPlanHtml() {
     var P = WW.plan;
     if (!P || !P.rows || !P.rows.length) return '';
-    var per = String(P.rows[0].period).replace(/^[^0-9]+/, '');
+    var nums = []; // title = whole window of all rows (min to max week); the Plug row can cover fewer weeks (e.g. 'Weeks 52-52' while the window is 51-52)
+    P.rows.forEach(function (r) { (String(r.period).match(/\d+/g) || []).forEach(function (x) { nums.push(Number(x)); }); });
+    var per = nums.length ? (Math.min.apply(null, nums) === Math.max.apply(null, nums) ? String(nums[0]) : Math.min.apply(null, nums) + '-' + Math.max.apply(null, nums)) : String(P.rows[0].period).replace(/^[^0-9]+/, '');
     var h = '<div class="ww-head" style="margin-top:26px"><div><h2>' + esc(t('wwPlanTitle', { p: per })) + '</h2><small>' + esc(t('wwPlanSub')) + '</small></div>' + (WW.planSheetUrl ? '<a class="ww-open" href="' + esc(WW.planSheetUrl) + '" target="_blank" rel="noopener noreferrer">' + lnDest(WW.planSheetUrl).svg + esc(t('wwOpen')) + ' ↗</a>' : '') + '</div>';
     h += wwTotalsHtml(P.rows, false, P.target) + '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th class="r">' + esc(t('wwPct')) + '</th><th>' + esc(t('wwPlanCol')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwPlanted')) + '</th><th class="r">' + esc(t('wwPlanned')) + '</th><th class="r">' + esc(t('wwHours')) + '</th></tr></thead><tbody>';
     P.rows.forEach(function (o, i) {
@@ -2699,7 +2703,10 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     if (host === 'drive.google.com') return DEST.drive;
     if (host === 'script.google.com') return DEST.app;
     if (host === 'appsheet.com' || /\.appsheet\.com$/.test(host)) return DEST.appsheet;
-    if (/.github.io$/.test(host)) return { name: 'GitHub Pages', svg: DEST_SITE };
+    if (/\.github\.io$/.test(host)) { // our own GitHub Pages apps: show the app's own icon (icon-192.png in its folder), no 'GitHub Pages' label
+      var seg = path.split('/')[1];
+      return { name: '', svg: seg ? '<img class="dsi dsi-app" src="https://' + host + '/' + seg + '/icon-192.png" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : DEST_SITE };
+    }
     return { name: host || 'Link', svg: DEST_SITE };
   }
   function lnIconOf(l) {
