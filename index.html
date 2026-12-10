@@ -1475,10 +1475,11 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     document.getElementById('uName').textContent = ME;
   }
   // v103: one-line status on Home (Work week data) and Performance (last 4 weeks)
-  var LAND_T = 0, LAND_BUSY = false;
+  var LAND_T = 0, LAND_BUSY = false, LAND_FAIL = 0;
   function landStatus() {
     var el = document.getElementById('landStatus'); if (!el) return;
     var P = WW && WW.plan;
+    if (!WW && ME) { el.innerHTML = '<div class="skel" style="margin-top:14px"></div>'; return; }
     if (!P || !P.rows || !P.rows.length) { el.innerHTML = ''; return; }
     var hrs = 0, units = 0, pl = 0, rm = 0;
     P.rows.forEach(function (o) { hrs += wwN(o.hours); units += wwN(o.remaining); if (wwN(o.planned) > 0) { pl += wwN(o.planned); rm += wwN(o.remaining); } });
@@ -1492,7 +1493,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function landStatusLoad() {
     if (!ME || LAND_BUSY || Date.now() - LAND_T < 60000) return;
     LAND_BUSY = true;
-    google.script.run.withSuccessHandler(function (d) { LAND_BUSY = false; LAND_T = Date.now(); WW = d; landStatus(); }).withFailureHandler(function () { LAND_BUSY = false; }).getWorkWeek();
+    google.script.run.withSuccessHandler(function (d) { LAND_BUSY = false; LAND_FAIL = 0; LAND_T = Date.now(); WW = d; landStatus(); }).withFailureHandler(function () { LAND_BUSY = false; if (++LAND_FAIL <= 3) setTimeout(landStatusLoad, 4000 * LAND_FAIL); else { var e = document.getElementById('landStatus'); if (e && !WW) e.innerHTML = ''; } }).getWorkWeek();
   }
   function perfStatus(d) {
     function avg(rows) { var s = 0, h = 0; (rows || []).forEach(function (r) { var w = r.avg ? wwN(r.avg.hrs) : 0; if (w > 0) { s += r.avg.pct * w; h += w; } }); return h > 0 ? Math.round(s / h) : null; }
@@ -1502,7 +1503,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     return '<div class="stat-card perf"><div class="stat-k">' + esc(t('psTitle')) + '</div><div class="stat-v">' + esc(main) + '</div></div>';
   }
   function renderLanding() {
-    landStatus();
+    landStatus(); landStatusLoad();
     document.getElementById('landHi').textContent = ME ? t('landHi', { n: ME }) : t('landHi0');
     var d = '';
     try { d = new Date().toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) {}
