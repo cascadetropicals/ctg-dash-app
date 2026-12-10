@@ -1559,7 +1559,7 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v104', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v105', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
