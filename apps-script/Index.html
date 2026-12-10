@@ -777,6 +777,13 @@
   @media (max-width: 520px) { .ln-fgrid { grid-template-columns: 1fr; } }
   @media (min-width: 1100px) { .ln-fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 560px) { table.ww .ww-rem { min-height: 44px; min-width: 72px; padding: 0 14px; } } /* v100: tap target at least 44 px */
+  /* v101: tap targets at least 44 px (Apple HIG): top bar, Start links, Performance cells on phones */
+  .nb { height: 44px; min-width: 44px; }
+  .me-chip { min-height: 44px; min-width: 44px; justify-content: center; }
+  .lang button { min-height: 40px; min-width: 44px; }
+  .ln-me button, .ln-eb { min-height: 44px; }
+  .ln-me button { padding: 0 8px; }
+  @media (max-width: 560px) { .heat td { height: 44px; } }
 </style>
 </head>
 <body>
