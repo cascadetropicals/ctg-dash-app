@@ -801,6 +801,9 @@
   .land-grid:not(.quick) .land-card:nth-child(3) { grid-column: 1 / -1; }
   @media (min-width: 1100px) { .land-grid:not(.quick) .land-card:nth-child(3) { grid-column: auto; } }
   #landPerf .stat-card { margin: 14px 0 0; }
+  .stat-blk { margin-top: 12px; }
+  .stat-blk + .stat-blk { padding-top: 12px; border-top: 1px solid var(--line); }
+  .stat-card .stat-wk { color: var(--ink); }
 </style>
 </head>
 <body>
@@ -924,7 +927,7 @@ landSearchPh: 'Buscar páginas y enlaces…', landSearchNone: 'No se encontró n
       askTab: 'Preguntar', landAskD: 'Pregunta por plantas, el plan y los pedidos', askTitle: 'Pregunta a los datos', askSub: 'Escribe una pregunta, por ejemplo una planta y un mes. Busca en el plan de producción y en los pedidos (sin IA por ahora).', askPh: 'Escribe tu pregunta…', askSend: 'Preguntar', askEx1: 'Aeonium noviembre', askEx2: 'Cuántos 4in en diciembre', askEx3: 'Pedidos que llegan esta semana', askBusy: 'Buscando en los datos…', askErr: 'No se pudo buscar: ', askHelp: 'No entendí qué buscar. Escribe el nombre de la planta y, si quieres, un mes (noviembre), una semana (esta semana) o un tamaño (4in).', askNone: 'Sin resultados', askSrc: 'Fuentes de datos', askSrcTitle: 'Datos conectados', askSrcSub: 'De aquí lee la pestaña Preguntar. Cada fuente abre su hoja.', askSrcOpen: 'Abrir hoja', askSrcTab: 'Pestaña', askSrcX: 'Cerrar', askS1: 'Plan de producción: qué se debe sembrar, por fecha de siembra.', askS2: 'Pedidos URC: pedidos de esquejes sin enraizar.', askS3: 'Siembra terminada: lo ya sembrado, con fecha lista.', askS4: 'Siembra de plugs: plugs ya sembrados, con fecha lista.', askS5: 'Llegadas: lo que llega, solo la semana actual.',
 askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar menos', askCut: '{n} filas más no se muestran (afina la pregunta)', askFooter: 'Modo búsqueda en los datos (sin IA) · {s} s', askLines: 'filas', wwTab: 'Semana', wwTitle: 'Semana de trabajo {w}', wwSub: 'La misma lista que la app CTG Planting: los pedidos incoming de la semana, con su meta y fecha de plantado. Se marcan al plantarse.', wwOpen: 'Abrir la hoja', wwStatus: 'Estado', wwArea: 'Entrada', wwPeriod: 'Periodo', wwRem: 'Pendiente', wwPlanted: 'Plantado', wwPlanned: 'Unidades planeadas', wwPct: '% pendiente', wwHours: 'Horas pendientes', wwWorkers: 'Personas necesarias', wwHint: 'Toca el número de Pendiente para ver cuánto falta por proveedor y por artículo.', wwErr: 'No se pudo cargar la semana de trabajo: ', wwMissing: 'Falta la pestaña IMPORT work week en la hoja.', wwImport: 'La pestaña IMPORT work week no tiene datos (revisa que la importación tenga acceso).', wwLeftTip: '{l}% pendiente · meta {g}%', wwNone: 'No falta plantar nada.', wwLeftItems: 'Artículos por plantar', wwOvRem: 'Pendiente en el resumen', wwDiff: 'El resumen resta todo lo plantado, también artículos fuera del plan, por eso puede ser menor que esta lista.', wwByVendor: 'Por proveedor', wwItems: 'Artículos', wwSortPrio: 'Por prioridad', wwSortVend: 'Por proveedor', wwPrioTip: 'Prioridad {n} (1 = la más alta), según el # de planta', wwPrioNone: 'Sin prioridad', wwPrioErr: 'No se pudieron leer las prioridades ahora.', wwItem1: '{n} artículo', wwItemN: '{n} artículos', wwPlanTitle: 'Semanas de siembra {p}', wwPlanSub: 'Siembra de plugs y de macetas terminadas que falta en las semanas después de la semana incoming, a las tasas meta.', wwPlanCol: 'Área', wwPlHint: 'Toca Pendiente o Plantado para ver las líneas del plan detrás del número.', wwPlLines: 'Total de estas líneas', wwPlTable: 'En la tabla', wwPlNone: 'No hay líneas.', wwPlDone: 'Plantado {d}', wwPlQty: 'cant. {n}', wwIncTitle: 'Incoming de la semana {w}',
       wwLabTitle: 'Etiquetado · últimos 28 días', wwLabSub: 'Etiquetas de lo plantado en los últimos 28 días (macetas terminadas; sin canastas HB).', wwLabArea: 'Etiquetas', wwLabPeriod: 'Últimos 28 días', wwLabelled: 'Etiquetado', wwLabTotal: 'Etiquetas del periodo', wwLabBy: 'etiquetado por {n}',
-      wwDone: 'Listo', wwNothing: 'Nada planeado', wwDonePct: '{p}% listo', wwLeftN: 'faltan {n}', stWeek: 'Esta semana', stPl: 'Plantación al {p}%. Faltan {n} unidades, unas {h} horas.', stAllPl: 'Todo está plantado esta semana.', stOpenWw: 'Abrir Semana', stOpenPerf: 'Abrir Rendimiento', psTitle: 'Últimas 4 semanas', psFirst: '{n} va al {p}% de la velocidad meta.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wwTotH: 'h necesarias', wwTotLeft: 'unidades pendientes', wwTotLabLeft: 'etiquetas pendientes', wwAllDone: 'Todo plantado', wwAllDoneLab: 'Todo etiquetado',
+      wwDone: 'Listo', wwNothing: 'Nada planeado', wwDonePct: '{p}% listo', wwLeftN: 'faltan {n}', stWeek: 'Esta semana', stWkN: 'semana {w}', stInc: 'Siembra entrante (lo que llega)', stIncV: 'Lo que llegó está plantado al {p}%. Faltan {n} unidades, unas {h} horas.', stAllInc: 'Todo lo que llegó está plantado.', stPlan: 'Siembra semanas {p}', stPl: 'Plantación al {p}%. Faltan {n} unidades, unas {h} horas.', stAllPl: 'Todo está plantado esta semana.', stOpenWw: 'Abrir Semana', stOpenPerf: 'Abrir Rendimiento', psTitle: 'Últimas 4 semanas', psFirst: '{n} va al {p}% de la velocidad meta.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wwTotH: 'h necesarias', wwTotLeft: 'unidades pendientes', wwTotLabLeft: 'etiquetas pendientes', wwAllDone: 'Todo plantado', wwAllDoneLab: 'Todo etiquetado',
       wwFlagged: 'Registrado como plantado', wwNotFlagged: 'Aún sin plantar', wwLabelledB: 'Etiquetado', wwNotLabelled: 'Sin etiquetar', wwFlagSum: '{a} de {n} líneas registradas como plantadas', wwFlagSumLab: '{a} de {n} líneas ya tienen etiqueta', wwFlagSumInc: '{a} de {n} artículos incoming registrados como plantados', wwLnPlan: 'Plan', wwLnRec: 'Plantado registrado', wwLnLab: 'Registros de etiquetas', wwLnInc: 'Incoming',
       wwSrcInc: 'Origen: pestaña Incoming_arrived de la hoja Plug / Finished Planting (incoming de esta semana). Una línea cuenta como plantada cuando el equipo la registró en la app CTG Planting (Planted on App).',
       wwSrcPlug: 'Origen: pestaña Plug_poner bandera de la hoja Plug / Finished Planting, solo líneas que aún necesitan insumos. Una línea cuenta como plantada cuando el equipo la registró en la app CTG Planting; ese registro aparece en la pestaña Plug_puse bandera.',
@@ -998,7 +1001,7 @@ landSearchPh: 'Search pages and links…', landSearchNone: 'Nothing found', land
       askTab: 'Ask', landAskD: 'Ask about plants, the plan and orders', askTitle: 'Ask the data', askSub: 'Type a question, for example a plant and a month. It looks in the production plan and the orders (no AI yet).', askPh: 'Type your question…', askSend: 'Ask', askEx1: 'Aeonium November', askEx2: 'How many 4in in December', askEx3: 'Orders arriving this week', askBusy: 'Looking in the data…', askErr: 'Could not search: ', askHelp: 'I did not understand what to look for. Type the plant name and, if you like, a month (November), a week (this week) or a size (4in).', askNone: 'No results', askSrc: 'Data sources', askSrcTitle: 'Connected data', askSrcSub: 'This is what the Ask tab reads. Each source opens its sheet.', askSrcOpen: 'Open sheet', askSrcTab: 'Tab', askSrcX: 'Close', askS1: 'Production Plan: what has to be planted, by plant date.', askS2: 'URC orders: orders for unrooted cuttings.', askS3: 'Finished planting: what was already planted, with ready date.', askS4: 'Plug planting: plugs already planted, with ready date.', askS5: 'Incoming: what is arriving, current week only.',
 askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', askCut: '{n} more rows not shown (narrow the question)', askFooter: 'Data lookup mode (no AI) · {s} s', askLines: 'rows', wwTab: 'Work week', wwTitle: 'Work week {w}', wwSub: 'Same list as the CTG Planting app: this week\'s incoming orders, with goal and plant date for each. Items are ticked off as they get planted.', wwOpen: 'Open the sheet', wwStatus: 'Status', wwArea: 'Incoming', wwPeriod: 'Period', wwRem: 'Remaining', wwPlanted: 'Planted', wwPlanned: 'Units planned', wwPct: '% left', wwHours: 'Hours remaining', wwWorkers: 'Workers needed', wwHint: 'Tap the Remaining number to see what is left by vendor and by item.', wwErr: 'Could not load the work week: ', wwMissing: 'The IMPORT work week tab is missing in the sheet.', wwImport: 'The IMPORT work week tab has no data (check that the import has access).', wwLeftTip: '{l}% left · target {g}%', wwNone: 'Nothing left to plant.', wwLeftItems: 'Items not yet planted', wwOvRem: 'Remaining in the overview', wwDiff: 'The overview subtracts everything planted, including items outside the plan, so it can be lower than this list.', wwByVendor: 'By vendor', wwItems: 'Items', wwSortPrio: 'By priority', wwSortVend: 'By vendor', wwPrioTip: 'Priority {n} (1 = highest), based on plant #', wwPrioNone: 'No priority', wwPrioErr: 'Could not read the priorities right now.', wwItem1: '{n} item', wwItemN: '{n} items', wwPlanTitle: 'Planting weeks {p}', wwPlanSub: 'Plug and finished planting still to do in the weeks after the incoming week, at goal rates.', wwPlanCol: 'Area', wwPlHint: 'Tap Remaining or Planted to see the plan lines behind the number.', wwPlLines: 'Total of these lines', wwPlTable: 'In the table', wwPlNone: 'No lines here.', wwPlDone: 'Planted {d}', wwPlQty: 'qty {n}', wwIncTitle: 'Incoming week {w}',
       wwLabTitle: 'Labeling · last 28 days', wwLabSub: 'Labels for everything planted in the last 28 days (finished pots; HBs left out).', wwLabArea: 'Labels', wwLabPeriod: 'Last 28 days', wwLabelled: 'Labelled', wwLabTotal: 'Labels in period', wwLabBy: 'labelled by {n}',
-      wwDone: 'Done', wwNothing: 'Nothing planned', wwDonePct: '{p}% done', wwLeftN: '{n} left', stWeek: 'This week', stPl: 'Planting is {p}% done. {n} units left, about {h} hours.', stAllPl: 'Everything is planted this week.', stOpenWw: 'Open Work week', stOpenPerf: 'Open Performance', psTitle: 'Last 4 weeks', psFirst: '{n} is at {p}% of goal speed.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wwTotH: 'h needed', wwTotLeft: 'units left', wwTotLabLeft: 'labels left', wwAllDone: 'Everything planted', wwAllDoneLab: 'Everything labelled',
+      wwDone: 'Done', wwNothing: 'Nothing planned', wwDonePct: '{p}% done', wwLeftN: '{n} left', stWeek: 'This week', stWkN: 'week {w}', stInc: 'Incoming planting (what arrives)', stIncV: 'Incoming is {p}% planted. {n} units left, about {h} hours.', stAllInc: 'All incoming is planted.', stPlan: 'Planting weeks {p}', stPl: 'Planting is {p}% done. {n} units left, about {h} hours.', stAllPl: 'Everything is planted this week.', stOpenWw: 'Open Work week', stOpenPerf: 'Open Performance', psTitle: 'Last 4 weeks', psFirst: '{n} is at {p}% of goal speed.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wwTotH: 'h needed', wwTotLeft: 'units left', wwTotLabLeft: 'labels left', wwAllDone: 'Everything planted', wwAllDoneLab: 'Everything labelled',
       wwFlagged: 'Recorded as planted', wwNotFlagged: 'Not planted yet', wwLabelledB: 'Labelled', wwNotLabelled: 'Not labelled', wwFlagSum: '{a} of {n} lines recorded as planted', wwFlagSumLab: '{a} of {n} lines already have a label', wwFlagSumInc: '{a} of {n} incoming items recorded as planted', wwLnPlan: 'Plan', wwLnRec: 'Recorded planted', wwLnLab: 'Label records', wwLnInc: 'Incoming',
       wwSrcInc: 'Source: tab Incoming_arrived of the Plug / Finished Planting sheet (this week\'s incoming). A line counts as planted when the team recorded it in the CTG Planting app (Planted on App).',
       wwSrcPlug: 'Source: tab Plug_poner bandera of the Plug / Finished Planting sheet, only lines that still need inputs. A line counts as planted when the team recorded it in the CTG Planting app; that record shows in tab Plug_puse bandera.',
@@ -1400,24 +1403,45 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   // v103: one-line status on Home (Work week data) and Performance (last 4 weeks)
   var LAND_T = 0, LAND_BUSY = false, LAND_FAIL = 0;
+  function landBlock(k, rows, tgv, kPl, kAll) {
+    var nums = []; rows.forEach(function (r) { (String(r.period).match(/\d+/g) || []).forEach(function (x) { nums.push(Number(x)); }); });
+    var per = nums.length ? (Math.min.apply(null, nums) === Math.max.apply(null, nums) ? String(nums[0]) : Math.min.apply(null, nums) + '-' + Math.max.apply(null, nums)) : '';
+    var hrs = 0, units = 0, pl = 0, rm = 0;
+    rows.forEach(function (o) { hrs += wwN(o.hours); units += wwN(o.remaining); if (wwN(o.planned) > 0) { pl += wwN(o.planned); rm += wwN(o.remaining); } });
+    if (!(pl > 0)) return '';
+    var lf = Math.max(0, Math.min(1, rm / pl)), pc = Math.round((1 - lf) * 100);
+    var main = units > 0 ? t(kPl, { p: pc, n: wwNum(units), h: hrs.toLocaleString('en-US', { maximumFractionDigits: 0 }) }) : t(kAll);
+    return '<div class="stat-blk"><div class="stat-k">' + esc(t(k, { p: per })) + '</div><div class="stat-v">' + esc(main) + '</div>' +
+      (units > 0 ? '<div class="sb">' + wwBar({ left: lf, planned: pl }, tgv) + '<small>' + esc(t('wwDonePct', { p: pc })) + '</small></div>' : '') + '</div>';
+  }
   function landStatus() {
     var el = document.getElementById('landStatus'); if (!el) return;
-    var P = WW && WW.plan;
     if (!WW && ME) { el.innerHTML = '<div class="skel" style="margin-top:14px"></div>'; return; }
-    if (!P || !P.rows || !P.rows.length) { el.innerHTML = ''; return; }
-    var hrs = 0, units = 0, pl = 0, rm = 0;
-    P.rows.forEach(function (o) { hrs += wwN(o.hours); units += wwN(o.remaining); if (wwN(o.planned) > 0) { pl += wwN(o.planned); rm += wwN(o.remaining); } });
-    if (!(pl > 0)) { el.innerHTML = ''; return; }
-    var lf = Math.max(0, Math.min(1, rm / pl)), pc = Math.round((1 - lf) * 100);
-    var main = units > 0 ? t('stPl', { p: pc, n: wwNum(units), h: hrs.toLocaleString('en-US', { maximumFractionDigits: 0 }) }) : t('stAllPl');
-    el.innerHTML = '<div class="stat-card"><div class="stat-k">' + esc(t('stWeek')) + '</div><div class="stat-v">' + esc(main) + '</div>' +
-      (units > 0 ? '<div class="sb">' + wwBar({ left: lf, planned: pl }, P.target) + '<small>' + esc(t('wwDonePct', { p: pc })) + '</small></div>' : '') +
-      '<button class="stat-go" onclick="showTab(\'work\')">' + esc(t('stOpenWw')) + ' \u203A</button></div>';
+    if (!WW) { el.innerHTML = ''; return; }
+    var P = WW.plan;
+    var h = landBlock('stInc', WW.overview || [], WW.target, 'stIncV', 'stAllInc') + (P && P.rows ? landBlock('stPlan', P.rows, P.target, 'stPl', 'stAllPl') : '');
+    if (!h) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="stat-card"><div class="stat-k stat-wk">' + esc(t('stWeek')) + (WW.week ? ' · ' + esc(t('stWkN', { w: WW.week })) : '') + '</div>' + h +
+      '<button class="stat-go" onclick="showTab(\'work\')">' + esc(t('stOpenWw')) + ' ›</button></div>';
+  }
+  // v107: ONE shared Work week loader: Home and the Work week tab reuse the same data and the same running request
+    function wwS() { return window.WWS = window.WWS || { t: 0, busy: false, cbs: [] }; } // v107: state lives on window so it exists whenever Home calls it
+  function wwFetch(force, onOk, onErr) {
+    var S0 = wwS();
+    if (WW && !force && Date.now() - S0.t < 120000) { if (onOk) onOk(WW, false); return; }
+    S0.cbs.push([onOk, onErr]);
+    if (S0.busy) return;
+    S0.busy = true;
+    google.script.run.withSuccessHandler(function (d) {
+      S0.busy = false; LAND_FAIL = 0; S0.t = Date.now(); LAND_T = S0.t; WW = d;
+      var c = S0.cbs; S0.cbs = []; c.forEach(function (x) { if (x[0]) x[0](d, true); });
+    }).withFailureHandler(function (e) {
+      S0.busy = false; var c = S0.cbs; S0.cbs = []; c.forEach(function (x) { if (x[1]) x[1](e); });
+    }).getWorkWeek();
   }
   function landStatusLoad() {
-    if (!ME || LAND_BUSY || Date.now() - LAND_T < 60000) return;
-    LAND_BUSY = true;
-    google.script.run.withSuccessHandler(function (d) { LAND_BUSY = false; LAND_FAIL = 0; LAND_T = Date.now(); WW = d; landStatus(); }).withFailureHandler(function () { LAND_BUSY = false; if (++LAND_FAIL <= 3) setTimeout(landStatusLoad, 4000 * LAND_FAIL); else { var e = document.getElementById('landStatus'); if (e && !WW) e.innerHTML = ''; } }).getWorkWeek();
+    if (!ME) return;
+    wwFetch(false, function () { landStatus(); }, function () { if (++LAND_FAIL <= 3) setTimeout(landStatusLoad, 4000 * LAND_FAIL); else { var e = document.getElementById('landStatus'); if (e && !WW) e.innerHTML = ''; } });
   }
   // v106: the same 'Last 4 weeks' sentence on Home (own data call, Performance tab is not touched)
   var LAND_PD = null, LAND_PT = 0, LAND_PBUSY = false, LAND_PFAIL = 0;
@@ -2430,10 +2454,11 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   function loadWork() {
     var el = document.getElementById('workView');
+    if (WW && el.innerHTML && el.querySelector('.ww-top')) { if (Date.now() - wwS().t > 120000) wwFetch(true, function () { if (CUR_TAB === 'work') renderWork(); }, function () {}); return; } // v107: data already shown, no skeleton, quiet refresh at most every 2 minutes
     if (!WW || !el.innerHTML) el.innerHTML = '<div class="skel"></div><div class="skel"></div>';
-    google.script.run.withSuccessHandler(function (d) { WW = d; renderWork(); }).withFailureHandler(function (e) {
-      el.innerHTML = '<div class="err">' + esc(t('wwErr') + errMsg(e)) + '</div>';
-    }).getWorkWeek();
+    wwFetch(false, function () { renderWork(); }, function (e) {
+      if (!WW) el.innerHTML = '<div class="err">' + esc(t('wwErr') + errMsg(e)) + '</div>';
+    });
   }
   function wwArea(o) {
     if (LANG === 'es') { var m = { plug: 'Charolas de plug', finished: 'Macetas terminadas', hb: 'Canastas (HB)' }; return m[o.key] || String(o.area).replace(/^Incoming:\s*/i, ''); }
