@@ -1177,19 +1177,25 @@ function getWorkWeek() {
         size: size, genus: genus, variety: variety, goal: Number(v[r][3]) || 0, flats: String(d[r][4]), plug: String(d[r][5]).trim(),
         loc: String(d[r][6]).trim(), plantDate: String(d[r][7]), to: String(d[r][9]).trim(), vendor: String(d[r][10]).trim(),
         planted: v[r][13] === true || String(d[r][13]).toUpperCase() === 'TRUE', qtyPlanted: String(d[r][14]),
-        area: isHB ? 'hb' : (hasIn ? 'finished' : 'plug'), id: String(d[r][12]).trim(), from: String(d[r][8]).trim(), plant: '', prio: 0
+        area: isHB ? 'hb' : (hasIn ? 'finished' : 'plug'), id: String(d[r][12]).trim(), from: String(d[r][8]).trim(), plant: '', prio: 0, wk: String(d[r][11]).trim()
       });
     }
   }
+  // v110: the table holds this week AND last week; the column 'Incoming week' splits them (last week = week - 1)
+  var wkN = parseInt(week, 10), lastWk = String(wkN > 1 ? wkN - 1 : 52), litems = [];
+  var thisItems = [];
+  items.forEach(function (x) { if (x.wk === lastWk) litems.push(x); else thisItems.push(x); });
+  items = thisItems;
+  var lastWeek = { week: lastWk, items: litems };
   var labels = null;
   if (WW_LABELS_ON) { try { labels = getWorkLabels_(); } catch (eLab) { labels = { ok: false }; } } // the rest of the Work week still works without Labeling
   var prioOk = true;
   try {
-    var pm = getPrioByItemId_(items.map(function (x) { return x.id; }));
-    items.forEach(function (x) { var q = pm[x.id]; if (q) { x.plant = q.plant; x.prio = q.prio; } });
+    var pm = getPrioByItemId_(items.concat(litems).map(function (x) { return x.id; }));
+    items.concat(litems).forEach(function (x) { var q = pm[x.id]; if (q) { x.plant = q.plant; x.prio = q.prio; } });
   } catch (e) { prioOk = false; } // the Work week still works without priorities
   return {
-    prioOk: prioOk, plan: plan, planLines: planLines, labels: labels, missing: false, week: String(week), target: Number(target) || 0, overview: overview, items: items,
+    prioOk: prioOk, last: lastWeek, plan: plan, planLines: planLines, labels: labels, missing: false, week: String(week), target: Number(target) || 0, overview: overview, items: items,
     readAt: { ms: Date.now(), txt: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'M/d h:mm a z') },
     planSheetUrl: 'https://docs.google.com/spreadsheets/d/1OK8tZaGvYjAKAPHNaqFfOqk0U9WfCxOTJscKKHY9LO4/edit?gid=969584319#gid=969584319&range=B14',
     sheetUrl: 'https://docs.google.com/spreadsheets/d/1CD6mirTQD70kw1Y1oR37-gbTuUoezTGtK5dwTH3XqVA/edit?gid=1205559600#gid=1205559600&range=A1'
