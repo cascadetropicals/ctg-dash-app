@@ -2443,7 +2443,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
 
   // ---------- Work week tab: incoming only (one week at a time) ----------
   var WW = null;
-  function wwNum(n) { return Number(n).toLocaleString('en-US'); }
+  function wwNum(n) { return Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 }); } // v112: whole numbers, #,###
   // ---------- Ask tab: chat-style lookup in the production plan and orders (server: askQuestion) ----------
   var ASK_MSGS = [], ASK_BUSY = false;
   var ASK_ES = {
