@@ -815,7 +815,7 @@ function getLinks(person) {
     return { row: r.row, theme: r.theme, title: r.title, link: r.link, desc: r.desc, descEn: r.descEn, order: r.order, feat: r.feat, featOrd: r.featOrd, icon: r.icon };
   });
   var themes = startThemeState_(rows).map(function (e) { return { name: e.name, nameEn: e.nameEn, icon: e.icon }; });
-  return { links: links, missing: false, people: startPeople(), favs: startFavs(person), themes: themes };
+  return { links: links, missing: false, people: startPeople(), favs: startFavs(person), themes: themes, myTop: startMyTop_(person) };
 }
 
 function startSafe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; } // keeps text that starts with = + - @ from becoming a formula
@@ -865,7 +865,7 @@ function startThemeState_(rows) {
   if (tsh && tsh.getLastRow() >= 5) {
     tsh.getRange(5, 1, tsh.getLastRow() - 4, 4).getDisplayValues().forEach(function (r) {
       var k = String(r[0]).trim().toLowerCase();
-      if (k && !meta[k]) { var o = String(r[3]).trim(); meta[k] = { nameEn: String(r[1]).trim(), icon: String(r[2]).trim(), order: o === '' || isNaN(Number(o)) ? '' : Number(o) }; }
+      if (k && !meta[k]) { var o = String(r[3]).trim(); meta[k] = { name: String(r[0]).trim(), nameEn: String(r[1]).trim(), icon: String(r[2]).trim(), order: o === '' || isNaN(Number(o)) ? '' : Number(o) }; }
     });
   }
   var list = [], seen = {};
@@ -876,6 +876,7 @@ function startThemeState_(rows) {
     seen[k] = { name: r.theme, nameEn: m.nameEn, icon: m.icon, order: m.order, first: list.length };
     list.push(seen[k]);
   });
+  Object.keys(meta).forEach(function (k) { if (!seen[k]) { var m = meta[k]; seen[k] = { name: m.name, nameEn: m.nameEn, icon: m.icon, order: m.order, first: list.length }; list.push(seen[k]); } }); // v111: a theme without links (added on its own) stays
   list.sort(function (a, b) { return (startSortKey_(a.order) - startSortKey_(b.order)) || (a.first - b.first); });
   return list;
 }
@@ -938,7 +939,8 @@ function saveLink(item) {
       var cur = sh.getRange(row, 1, 1, 7).getDisplayValues()[0];
       if (String(cur[1]).trim() !== String(item.origTitle || '').trim() || String(cur[2]).trim() !== String(item.origLink || '').trim()) throw new Error('This link was changed in the meantime. Reload and try again.');
       sh.getRange(row, 1, 1, 5).setValues([[safe(theme), safe(title), link, safe(desc), ord]]);
-      sh.getRange(row, 8, 1, 3).setValues([[feat, safe(icon), safe(descEn)]]);
+      sh.getRange(row, 9, 1, 2).setValues([[safe(icon), safe(descEn)]]);
+      if (String(cur[2]).trim() !== link) startFeatRelink_(String(cur[2]).trim(), link); // the personal Most important lists follow the new address
     } else {
       var last = sh.getLastRow(), target = 5;
       if (last >= 5) {
@@ -950,7 +952,7 @@ function saveLink(item) {
       var day = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
       if (target > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), target - sh.getMaxRows());
       sh.getRange(target, 1, 1, 7).setValues([[safe(theme), safe(title), link, safe(desc), ord, who, day]]);
-      sh.getRange(target, 8, 1, 3).setValues([[feat, safe(icon), safe(descEn)]]);
+      sh.getRange(target, 8, 1, 3).setValues([['', safe(icon), safe(descEn)]]);
     }
   });
 }
@@ -1004,6 +1006,98 @@ function renameTheme(oldName, name, nameEn, icon, person) {
     else { mine.name = name; mine.nameEn = nameEn; mine.icon = icon; }
     startThemeWrite_(entries);
   });
+}
+
+// v111: adds a theme on its own (no link needed); it shows as an empty card until links are added
+function addTheme(name, nameEn, icon, person) {
+  name = String(name || '').replace(/\s+/g, ' ').trim(); nameEn = String(nameEn || '').trim(); icon = String(icon || '').trim();
+  if (!name) throw new Error('The theme needs a name.');
+  if (name.length > 40 || nameEn.length > 40 || icon.length > 8) throw new Error('Text is too long.');
+  return startWrite_(person, function (sh, rows) {
+    var entries = startThemeState_(rows);
+    entries.forEach(function (e) { if (e.name.toLowerCase() === name.toLowerCase()) throw new Error('A theme with this name already exists.'); });
+    entries.push({ name: name, nameEn: nameEn, icon: icon });
+    startThemeWrite_(entries);
+  });
+}
+
+// ---------- v111: Most important per person. Tab 'START featured': rows 1-3 notes, header row 4, data from row 5. A Person, B Title, C Link, D Order, E Date.
+// A person without rows sees the shared list (column Featured of START links). A row with an empty link means "my list is empty".
+function startFeatSheet_(create) {
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID), sh = ss.getSheetByName('START featured');
+  if (!sh && create) {
+    sh = ss.insertSheet('START featured');
+    sh.getRange(1, 1, 3, 1).setValues([
+      ['The Most important cards of each person on the Start tab of the Dash app. One row per person and link, Order = position (1 = first).'],
+      ['Person = the name picked in the app (nobody verifies it). A person with no rows here sees the shared list (column Featured of the tab START links).'],
+      ['Do not change the header row or move columns: the app reads columns A to D by position. The app fills all columns.']
+    ]);
+    sh.getRange(4, 1, 1, 5).setValues([['Person', 'Title', 'Link', 'Order', 'Date']]).setFontWeight('bold');
+    sh.setFrozenRows(4);
+  }
+  return sh;
+}
+
+// Links of one person in order, or null when the person has no own list yet
+function startMyTop_(person) {
+  person = String(person || '').trim().toLowerCase();
+  if (!person) return null;
+  var sh = startFeatSheet_(false);
+  if (!sh || sh.getLastRow() < 5) return null;
+  var v = sh.getRange(5, 1, sh.getLastRow() - 4, 4).getDisplayValues(), mine = [], any = false;
+  v.forEach(function (r, i) {
+    if (String(r[0]).trim().toLowerCase() !== person) return;
+    any = true;
+    var link = String(r[2]).trim();
+    if (link) mine.push({ link: link, ord: Number(r[3]) || 0, i: i });
+  });
+  if (!any) return null;
+  mine.sort(function (a, b) { return (a.ord - b.ord) || (a.i - b.i); });
+  return mine.map(function (m) { return m.link; });
+}
+
+// Saves the whole Most important list of one person. items = [{title, link}] in the new order (an empty list is allowed). Returns the links like getLinks.
+function setMyTop(person, items) {
+  person = String(person || '').replace(/\s+/g, ' ').trim();
+  if (person.length < 2 || person.length > 40) throw new Error('Invalid name.');
+  items = items || [];
+  if (items.length > 40) throw new Error('Too many links in Most important (40 at most).');
+  var canon = '';
+  startPeople().forEach(function (n) { if (n.toLowerCase() === person.toLowerCase()) canon = n; });
+  var seen = {}, clean = [];
+  items.forEach(function (it) {
+    var link = String(it.link || '').trim(), title = String(it.title || '').trim().slice(0, 120);
+    if (!/^https?:\/\/[^\s]+$/i.test(link) || link.length > 500) throw new Error('Invalid link.');
+    if (seen[link]) return;
+    seen[link] = true; clean.push({ title: title, link: link });
+  });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var ss = SpreadsheetApp.openById(SPREADSHEET_ID), sh = startFeatSheet_(true), last = sh.getLastRow();
+    var rows = last >= 5 ? sh.getRange(5, 1, last - 4, 1).getDisplayValues() : [];
+    if (!canon) rows.forEach(function (r) { if (!canon && String(r[0]).trim().toLowerCase() === person.toLowerCase()) canon = String(r[0]).trim(); });
+    if (!canon) canon = person;
+    for (var i = rows.length - 1; i >= 0; i--) { if (String(rows[i][0]).trim().toLowerCase() === canon.toLowerCase()) sh.deleteRow(i + 5); }
+    var day = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+    var data = clean.length ? clean.map(function (it, k) { return [canon, startSafe_(it.title), it.link, k + 1, day]; }) : [[canon, '', '', 1, day]];
+    var target = Math.max(5, sh.getLastRow() + 1);
+    if (target + data.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), target + data.length - 1 - sh.getMaxRows());
+    sh.getRange(target, 1, data.length, 5).setValues(data);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  return getLinks(canon);
+}
+
+// A link got a new address: the personal Most important rows that point to the old address follow it
+function startFeatRelink_(oldLink, newLink) {
+  var sh = startFeatSheet_(false);
+  if (!sh || sh.getLastRow() < 5) return;
+  var rg = sh.getRange(5, 3, sh.getLastRow() - 4, 1), v = rg.getDisplayValues(), hit = false;
+  v.forEach(function (r) { if (String(r[0]).trim() === oldLink) { r[0] = newLink; hit = true; } });
+  if (hit) rg.setValues(v);
 }
 
 // Deletes a theme with all its links
@@ -1695,7 +1789,7 @@ function apiFunctions_() {
   return {
     getInit: getInit, getTasks: getTasks, saveScores: saveScores, getOverview: getOverview, getPerformance: getPerformance, getToday: getToday,
     getAccuracy: getAccuracy, getTimeline: getTimeline, getRawEntries: getRawEntries, getScoreTable: getScoreTable, startPeople: startPeople,
-    startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme,
+    startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop,
     deleteTheme: deleteTheme, reorderThemes: reorderThemes, toggleFavorite: toggleFavorite, getWorkWeek: getWorkWeek, askQuestion: askQuestion,
     getTimeBlocks: getTimeBlocks, saveTimeBlock: saveTimeBlock, deleteTimeBlock: deleteTimeBlock,
     getFeedbackConfig: getFeedbackConfig, submitFeedback: submitFeedback
