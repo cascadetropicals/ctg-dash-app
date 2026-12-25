@@ -990,8 +990,8 @@ askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar m
       noChanges: 'Sin cambios', unsavedOne: '{n} calificación sin guardar', unsavedMany: '{n} calificaciones sin guardar',
       save: 'Guardar', saving: 'Guardando…', savedOne: 'Guardada {n} calificación en DASH', savedMany: 'Guardadas {n} calificaciones en DASH',
       notSaved: 'No se guardó: ',
-      fbMenu: 'Dar tu opinión', fbTitle: 'Tu opinión', fbStep: 'Pregunta {a} de {b}', fbAnon: 'Anónimo', fbClose: 'Cerrar', fbBack: 'Atrás', fbNext: 'Siguiente', fbSkip: 'Omitir', fbSend: 'Enviar', fbSending: 'Enviando…',
-      fbThanks: '¡Gracias!', fbThanksSub: 'Tus respuestas son anónimas y nos ayudan a mejorar la app.', fbErr: 'No se pudo enviar. Tus respuestas siguen aquí, intenta de nuevo.', fbLoadErr: 'No se pudo abrir las preguntas. Intenta de nuevo.', fbScale: 'Del 1 al 5', fbAddPhoto: 'Añadir foto o captura de pantalla', fbPhotos: 'Fotos', fbRmPhoto: 'Quitar foto', fbPasteHint: 'También puedes pegar o soltar aquí una captura de pantalla.', fbPhBad: 'No se pudo leer esta imagen.', fbMaxPh: 'Máximo 3 fotos.'
+      fbMenu: 'Dar tu opinión', fbTitle: 'Tu opinión', fbStep: 'Pregunta {a} de {b}', fbClose: 'Cerrar', fbBack: 'Atrás', fbNext: 'Siguiente', fbSkip: 'Omitir', fbSend: 'Enviar', fbSending: 'Enviando…',
+      fbThanks: '¡Gracias!', fbThanksSub: 'Tus respuestas nos ayudan a mejorar la app.', fbErr: 'No se pudo enviar. Tus respuestas siguen aquí, intenta de nuevo.', fbLoadErr: 'No se pudo abrir las preguntas. Intenta de nuevo.', fbScale: 'Del 1 al 5', fbAddPhoto: 'Añadir foto o captura de pantalla', fbPhotos: 'Fotos', fbRmPhoto: 'Quitar foto', fbPasteHint: 'También puedes pegar o soltar aquí una captura de pantalla.', fbPhBad: 'No se pudo leer esta imagen.', fbMaxPh: 'Máximo 3 fotos.'
     },
     en: {
       scoring: 'Scoring', home: 'Home',
@@ -1064,8 +1064,8 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       noChanges: 'No changes', unsavedOne: '{n} unsaved score', unsavedMany: '{n} unsaved scores',
       save: 'Save', saving: 'Saving…', savedOne: 'Saved {n} score to DASH', savedMany: 'Saved {n} scores to DASH',
       notSaved: 'Not saved: ',
-      fbMenu: 'Give feedback', fbTitle: 'Your feedback', fbStep: 'Question {a} of {b}', fbAnon: 'Anonymous', fbClose: 'Close', fbBack: 'Back', fbNext: 'Next', fbSkip: 'Skip', fbSend: 'Send', fbSending: 'Sending…',
-      fbThanks: 'Thank you!', fbThanksSub: 'Your answers are anonymous and help us improve the app.', fbErr: 'Could not send. Your answers are still here, please try again.', fbLoadErr: 'Could not open the questions. Please try again.', fbScale: 'From 1 to 5', fbAddPhoto: 'Add photo or screenshot', fbPhotos: 'Photos', fbRmPhoto: 'Remove photo', fbPasteHint: 'You can also paste or drop a screenshot here.', fbPhBad: 'Could not read this picture.', fbMaxPh: 'Maximum 3 photos.'
+      fbMenu: 'Give feedback', fbTitle: 'Your feedback', fbStep: 'Question {a} of {b}', fbClose: 'Close', fbBack: 'Back', fbNext: 'Next', fbSkip: 'Skip', fbSend: 'Send', fbSending: 'Sending…',
+      fbThanks: 'Thank you!', fbThanksSub: 'Your answers help us improve the app.', fbErr: 'Could not send. Your answers are still here, please try again.', fbLoadErr: 'Could not open the questions. Please try again.', fbScale: 'From 1 to 5', fbAddPhoto: 'Add photo or screenshot', fbPhotos: 'Photos', fbRmPhoto: 'Remove photo', fbPasteHint: 'You can also paste or drop a screenshot here.', fbPhBad: 'Could not read this picture.', fbMaxPh: 'Maximum 3 photos.'
     }
   };
   var TAB_HIST = [], CUR_TAB = 'land', PM_SEC = 'perf'; // PM_SEC: which part of the Performance tab shows (perf or mil) // tabs visited before (the Back button goes to the last one)
@@ -1332,7 +1332,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var c = FB.cfg; if (!c || !FB.open) return;
     var box = document.getElementById('fbBox');
     if (!box) { box = document.createElement('div'); box.id = 'fbBox'; box.className = 'fb'; box.addEventListener('dragover', function (e) { e.preventDefault(); }); box.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files) fbAddFiles(e.dataTransfer.files); }); box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'fbT'); document.body.appendChild(box); }
-    var s = FB.step, h = '<div class="det-h"><div><h3 id="fbT">' + esc(t('fbTitle')) + '</h3><small>' + esc(s < 4 ? t('fbStep', { a: s + 1, b: 4 }) + ' · ' + t('fbAnon') : t('fbAnon')) + '</small></div><button class="det-x" aria-label="' + esc(t('fbClose')) + '" onclick="fbDismiss()">\u00d7</button></div><div class="det-body">';
+    var s = FB.step, h = '<div class="det-h"><div><h3 id="fbT">' + esc(t('fbTitle')) + '</h3><small>' + esc(s < 4 ? t('fbStep', { a: s + 1, b: 4 }) : '') + '</small></div><button class="det-x" aria-label="' + esc(t('fbClose')) + '" onclick="fbDismiss()">\u00d7</button></div><div class="det-body">';
     if (s < 4) { h += '<div class="fb-dots">'; for (var i = 0; i < 4; i++) h += '<i' + (i <= s ? ' class="on"' : '') + '></i>'; h += '</div>'; }
     var q = s < 4 ? fbQ() : null;
     if (s < 2) {
