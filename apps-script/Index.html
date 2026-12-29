@@ -885,11 +885,11 @@
   <section id="home">
     <div class="tabs" role="tablist">
       <button class="tab on" id="tabLand" role="tab" onclick="showTab('land')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span><span class="tl" data-i18n="home">Inicio</span></button>
-      <button class="tab" id="tabTask" role="tab" onclick="showTab('task')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.2l2.4 2.4 4.700-5"/></svg></span><span class="tl" data-i18n="tkTab">Tareas</span></button>
       <button class="tab" id="tabStart" role="tab" onclick="showTab('start')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg></span><span class="tl" data-i18n="startTab">Empezar</span></button>
       <button class="tab" id="tabWork" role="tab" onclick="showTab('work')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="tl" data-i18n="wwTab">Semana</span></button>
       <button class="tab" id="tabPerf" role="tab" onclick="showTab('perf')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></span><span class="tl" data-i18n="perfTab">Rendimiento</span></button>
       <button class="tab ask-x" id="tabAsk" role="tab" onclick="showTab('ask')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><span class="tl" data-i18n="askTab">Preguntar</span></button>
+      <button class="tab" id="tabTask" role="tab" onclick="showTab('task')"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.2l2.4 2.4 4.700-5"/></svg></span><span class="tl" data-i18n="tkTab">Tareas</span></button>
     </div>
     <span id="teamLine" class="hidden"></span>
     <div id="landView">
@@ -900,11 +900,11 @@
       <div class="sec-title" data-i18n="landSec"></div>
       <div class="ls-box"><input id="landQ" class="ls-in" type="search" autocomplete="off" aria-label="Search" oninput="lsRun()" onfocus="if(!LINKS)loadLinks()" onkeydown="lsKey(event)"><div id="landRes" class="ls-res hidden"></div></div>
       <div class="land-grid">
-      <button class="land-card" onclick="showTab('task')"><span class="lc-ic" style="background:var(--rec-bg);color:var(--rec)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.2l2.4 2.4 4.700-5"/></svg></span><span class="lc-t" data-i18n="tkTab"></span><span class="lc-d" data-i18n="landTaskD"></span></button>
       <button class="land-card" onclick="showTab('start')"><span class="lc-ic" style="background:var(--rec-bg);color:var(--rec)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg></span><span class="lc-t" data-i18n="startTab"></span><span class="lc-d" data-i18n="landStartD"></span></button>
       <button class="land-card" onclick="showTab('work')"><span class="lc-ic" style="background:var(--gen-bg);color:var(--gen)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="lc-t" data-i18n="wwTab"></span><span class="lc-d" data-i18n="landWorkD"></span></button>
       <button class="land-card" onclick="showTab('perf')"><span class="lc-ic" style="background:var(--of-bg);color:var(--of)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></span><span class="lc-t" data-i18n="perfTab"></span><span class="lc-d" data-i18n="landPerfD"></span></button>
       <button class="land-card ask-x" onclick="showTab('ask')"><span class="lc-ic" style="background:var(--qc-bg);color:var(--qc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg></span><span class="lc-t" data-i18n="askTab"></span><span class="lc-d" data-i18n="landAskD"></span></button>
+      <button class="land-card" onclick="showTab('task')"><span class="lc-ic" style="background:var(--rec-bg);color:var(--rec)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 12.2l2.4 2.4 4.700-5"/></svg></span><span class="lc-t" data-i18n="tkTab"></span><span class="lc-d" data-i18n="landTaskD"></span></button>
       </div>
       <div class="sec-title" data-i18n="landQuick"></div>
       <div class="land-grid quick">
