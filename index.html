@@ -843,11 +843,6 @@
   .tk-undo { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 45; background: var(--ink); color: var(--paper); border-radius: 12px; padding: 4px 6px 4px 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
   .tk-undo button { min-height: 44px; border: 0; background: transparent; color: var(--sun); font: inherit; font-weight: 700; padding: 0 12px; cursor: pointer; }
   .tk-f { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
-  .tk-f .q { font-weight: 700; font-size: 16px; margin-bottom: 8px; } .tk-f .q.miss { color: var(--bad); }
-  .tk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tk-ch { min-height: 44px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; border: 1px solid #B9C6B7; background: var(--card); color: var(--ink); cursor: pointer; } .tk-ch.on { background: var(--ink); color: var(--paper); border-color: var(--ink); } .tk-ch.more { border-style: dashed; color: var(--leaf); } .tk-ch.more.on { color: var(--paper); border-style: solid; }
-  .tk-in { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; min-height: 46px; padding: 10px 12px; border: 1px solid #B9C6B7; border-radius: 10px; background: var(--card); color: var(--ink); margin-top: 8px; }
-  .tk-foto { width: 100%; min-height: 104px; border: 2px dashed var(--leaf); border-radius: 14px; background: var(--card); color: var(--leaf); font: inherit; font-weight: 700; font-size: 17px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; padding: 8px; } .tk-foto svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .tk-foto img { max-width: 100%; max-height: 200px; border-radius: 8px; display: block; }
   .tk-ft { padding: 12px 16px 16px; border-top: 1px solid var(--line); display: flex; gap: 8px; }
   .tk-go { flex: 1; min-height: 54px; border: 0; border-radius: 12px; background: var(--leaf); color: var(--leaf-ink); font: inherit; font-weight: 700; font-size: 18px; cursor: pointer; } .tk-go:disabled { opacity: .55; }
   .tk-2 { min-height: 54px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink-2); font: inherit; font-weight: 700; font-size: 15px; padding: 0 16px; cursor: pointer; }
@@ -859,18 +854,81 @@
   @media (max-width: 400px) { .tabs .tab { padding-left: 3px; padding-right: 3px; font-size: 13px; } }
   @media (max-width: 480px) { .tk-new { padding: 0 16px; } #taskView .subtab { padding: 12px 13px; font-size: 14.5px; } }
   body:has(#tkUndo) .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+  /* ---- v115: search in the top bar, language in the user menu, tab bar at the bottom on phones ---- */
+  .brand { flex: none; cursor: pointer; min-height: 44px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; border-radius: 8px; }
+  .sr-btn { flex: none; width: 44px; height: 44px; margin-left: auto; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--leaf-ink) 14%, transparent); color: var(--leaf-ink); cursor: pointer; }
+  .sr-btn.hidden { display: none; }
+  .sr-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; }
+  .bar button:focus-visible, .brand:focus-visible { outline: 2px solid var(--leaf-ink); outline-offset: 2px; }
+  .me-chip { margin-left: auto; }
+  .sr-btn:not(.hidden) ~ .me-chip { margin-left: 0; }
+  .sr-back { position: fixed; inset: 0; z-index: 80; background: rgba(19,36,26,.5); padding: 12px; }
+  .sr-back.hidden { display: none; }
+  .sr-box { width: min(560px, 100%); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); margin: 0 auto; box-sizing: border-box; background: var(--paper); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 16px 48px rgba(19,36,26,.35); }
+  .sr-top { display: flex; gap: 8px; } .sr-top .ls-in { flex: 1; min-width: 0; min-height: 48px; }
+  .sr-top .ls-in::-webkit-search-cancel-button { display: none; }
+  .sr-x { flex: none; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+  .sr-box .ls-res { margin: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; } .sr-box .ls-it { min-height: 50px; } .sr-box .ls-it b { overflow-wrap: anywhere; }
+  .umenu .um-lang { border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); margin-bottom: 8px; }
+  .umenu .um-lang button { flex: 1; border: 0; min-height: 44px; border-radius: 8px; background: transparent; color: var(--ink-2); opacity: 1; letter-spacing: 0; font-size: 15px; }
+  .umenu .um-lang button.on { background: var(--leaf); color: var(--leaf-ink); }
+  @media (max-width: 767px) {
+    main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    .tabs { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 0; margin: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--card); overflow: visible; }
+    .tabs .tab { flex: 1 1 0; min-width: 0; min-height: 56px; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 1px; font-size: 12px; background: transparent; color: var(--ink-3); }
+    .tabs .tab .ti { display: flex; width: 52px; height: 28px; border-radius: 14px; }
+    .tabs .tab.on { background: transparent; color: var(--leaf); } .tabs .tab.on .ti { background: var(--sprout); }
+    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .tk-undo { bottom: calc(78px + env(safe-area-inset-bottom)); }
+    body:has(#tkUndo) .toast { bottom: calc(144px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 374px) { .tabs .tab { flex: 1 1 auto; } }
+  /* ---- v116: task form with rows and dropdowns, like the AppSheet form ---- */
+  .tk-f { gap: 12px; }
+  .tk-kind { width: 100%; margin: 0 0 4px; flex: none; } .tk-f .tk-kind .subtab { flex: 1 1 0; min-height: 44px; padding: 8px 6px; }
+  .tk-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .tk-l { font-size: 15px; line-height: 1.25; font-weight: 600; color: var(--ink-2); overflow-wrap: anywhere; } .tk-l i { font-style: normal; color: var(--bad); margin-left: 2px; }
+  .tk-row.miss .tk-l { color: var(--bad); } .tk-row.miss .tk-fld { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+  .tk-fld { width: 100%; min-width: 0; box-sizing: border-box; min-height: 48px; margin: 0; padding: 10px 12px; display: flex; align-items: center; gap: 8px; border: 1px solid #B9C6B7; border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 16px; text-align: left; -webkit-appearance: none; appearance: none; }
+  button.tk-fld, select.tk-fld { cursor: pointer; } button.tk-fld span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  textarea.tk-fld { display: block; resize: vertical; }
+  .tk-ar { flex: none; width: 22px; height: 22px; fill: var(--ink-3); } .tk-selw { position: relative; } .tk-selw .tk-ar, .tk-selw .tk-ic { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; } .tk-selw select { padding-right: 40px; }
+  .tk-ic { width: 21px; height: 21px; fill: none; stroke: var(--ink-3); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  input.tk-fld::-webkit-date-and-time-value { text-align: left; } input.tk-fld::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+  .tk-foto { justify-content: center; min-height: 72px; padding: 6px; } .tk-foto svg { width: 30px; height: 30px; fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .tk-foto img { max-height: 150px; max-width: 100%; border-radius: 6px; display: block; }
+  .tk-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .tk-seg button { min-height: 48px; border: 1px solid #B9C6B7; border-radius: 8px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; } .tk-seg button.on { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+  .tk-step { padding: 0 2px 0 12px; gap: 0; } .tk-step input { flex: 1; min-width: 0; width: 100%; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; padding: 10px 0; outline-offset: 4px; -moz-appearance: textfield; appearance: textfield; } .tk-step input::-webkit-inner-spin-button { display: none; } .tk-step button { flex: none; width: 46px; height: 46px; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 24px; cursor: pointer; }
+  .tk-pk { position: fixed; inset: 0; z-index: 85; background: rgba(19,36,26,.5); display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .tk-pkb { width: min(440px, 100%); max-height: min(640px, calc(100vh - 40px)); max-height: min(640px, calc(100dvh - 40px)); box-sizing: border-box; background: var(--card); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 48px rgba(19,36,26,.35); }
+  .tk-pkb h3 { margin: 0; padding: 16px 16px 12px; font-size: 22px; } .tk-pkb > .tk-fld { width: auto; margin: 0 16px 8px; flex: none; }
+  .tk-pkl { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 6px; border-top: 1px solid var(--line); }
+  .tk-pko { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; text-align: left; cursor: pointer; border-radius: 8px; } .tk-pko:hover { background: var(--surface-2); } .tk-pko span { min-width: 0; overflow-wrap: anywhere; }
+  .tk-pko b { flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ink-3); border-radius: 50%; } .tk-pko.sq b { border-radius: 5px; } .tk-pko.on b { border: 6px solid var(--leaf); } .tk-pko.sq.on b { background: var(--leaf); } .tk-pko.on { font-weight: 700; }
+  .tk-pko.add { color: var(--leaf); font-weight: 700; } .tk-pko.add b { border: 0; font-size: 24px; line-height: 20px; text-align: center; }
+  .tk-pkf { flex: none; display: flex; justify-content: flex-end; border-top: 1px solid var(--line); padding: 6px 10px; } .tk-pkf button { min-height: 46px; padding: 0 16px; border: 0; background: transparent; color: var(--leaf); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  /* ---- v117: search and all tasks ---- */
+  .tk-fb { position: relative; margin: 0 0 10px; } .tk-fb svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; pointer-events: none; } .tk-fb .ls-in { padding-left: 42px; min-height: 48px; }
+  .tk-tm { display: inline-flex; gap: 6px; margin: 0 0 12px; } .tk-tm button { min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; } .tk-tm button.on { background: var(--sprout); border-color: var(--leaf); color: var(--leaf-dark); font-weight: 700; }
+  .tk-fn { margin: 0 2px 8px; color: var(--ink-3); font-weight: 600; }
+  .tk-more { width: 100%; min-height: 48px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--leaf); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; } .tk-more:disabled { color: var(--ink-3); }
+  .tk-pr { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; line-height: 19px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); }
+  .tk-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 520px) { .tk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
 
 <div class="bar"><div class="bar-in">
   <button class="nb" id="navBack" onclick="navBack()" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="nbt" data-i18n="navBack">Atrás</span></button>
-  <button class="nb" id="navHome" onclick="navHome()" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg><span class="nbt" data-i18n="home">Inicio</span></button>
-  <div class="brand" id="brand" role="link" tabindex="0" onclick="navHome()" onkeydown="if(event.key==='Enter')navHome()">CTG App<small id="brandSub"></small></div>
-  <div class="lang" role="group" aria-label="Idioma / Language"><button id="langEs" onclick="setLang('es')">ES</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+  <div class="brand" id="brand" role="button" tabindex="0" onclick="navHome()" onkeydown="if(event.key==='Enter')navHome()">CTG App<small id="brandSub"></small></div>
+  <button class="sr-btn hidden" id="srBtn" onclick="srOpen()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
   <button class="me-chip hidden" id="meChip" onclick="toggleUserMenu()" aria-haspopup="true"><span class="me-av" id="meAv"></span><span class="me-nm" id="meNm"></span></button>
 </div>
-<div class="umenu hidden" id="uMenu"><small data-i18n="lgAs"></small><b id="uName"></b><button class="fb-menu" onclick="fbOpenMenu()" data-i18n="fbMenu"></button><button onclick="signOut()" data-i18n="lgOut"></button></div></div>
+<div class="umenu hidden" id="uMenu"><small data-i18n="lgAs"></small><b id="uName"></b><div class="lang um-lang" role="group" aria-label="Idioma / Language"><button id="langEs" onclick="setLang('es')">Español</button><button id="langEn" onclick="setLang('en')">English</button></div><button class="fb-menu" onclick="fbOpenMenu()" data-i18n="fbMenu"></button><button onclick="signOut()" data-i18n="lgOut"></button></div></div>
+
+<div class="sr-back hidden" id="srBack" onclick="if(event.target===this)srClose()"><div class="sr-box" role="dialog" aria-modal="true" aria-labelledby="srBtn">
+  <div class="sr-top"><input id="landQ" class="ls-in" type="search" autocomplete="off" enterkeyhint="go" oninput="lsRun()" onkeydown="lsKey(event)"><button class="sr-x" id="srX" onclick="srClose()">&times;</button></div>
+  <div id="landRes" class="ls-res" aria-live="polite"></div>
+</div></div>
 
 <div class="login hidden" id="login" role="dialog" aria-modal="true" aria-labelledby="lgT">
   <div class="lang" role="group" aria-label="Idioma / Language"><button id="lgEs" onclick="setLang('es')">ES</button><button id="lgEn" onclick="setLang('en')">EN</button></div>
@@ -904,7 +962,6 @@
       <div id="landStatus"></div>
       <div id="landPerf"></div>
       <div class="sec-title" data-i18n="landSec"></div>
-      <div class="ls-box"><input id="landQ" class="ls-in" type="search" autocomplete="off" aria-label="Search" oninput="lsRun()" onfocus="if(!LINKS)loadLinks()" onkeydown="lsKey(event)"><div id="landRes" class="ls-res hidden"></div></div>
       <div class="land-grid">
       <button class="land-card" onclick="showTab('start')"><span class="lc-ic" style="background:var(--rec-bg);color:var(--rec)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg></span><span class="lc-t" data-i18n="startTab"></span><span class="lc-d" data-i18n="landStartD"></span></button>
       <button class="land-card" onclick="showTab('work')"><span class="lc-ic" style="background:var(--gen-bg);color:var(--gen)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="lc-t" data-i18n="wwTab"></span><span class="lc-d" data-i18n="landWorkD"></span></button>
@@ -1057,7 +1114,7 @@
       scoring: 'Calificando', home: 'Inicio',
       rateThisWeek: 'Calificar esta semana', rateTasks: 'Calificar tareas',
       pWeek: 'Semanal', pToday: 'Hoy',
-landSearchPh: 'Buscar páginas y enlaces…', landSearchNone: 'No se encontró nada', landQuick: 'Accesos rápidos', landWkD: 'Una persona: semana y cada día', landSumD: 'Todos en un día', landTodayD: 'En vivo, cada minuto', landTlD: 'Registros y tiempo trabajado del día', pWk: 'Semana por persona', wkOf: 'Semana del {d}', wkTotal: 'Total de la semana', wkNote: 'Por persona: el total de la semana y luego cada día. Una fila por tipo o tamaño, cada una con su propia meta, así las metas no se mezclan entre tipos.', pTl: 'Cronología', tlTitle: 'Línea de tiempo del día', tlNote: 'Cada punto es un registro; la barra clara es el tiempo trabajado entre dos registros. El pedido (pulling) es un bloque de la primera a la última selección.', tlNone: 'No hay trabajo registrado para esta persona este día.', tlErr: 'No se pudo cargar la cronología: ', tlPullErr: 'No se pudo leer el pedido (CG BLANCA): ', tlRowPlanting: 'Siembra', tlRowPlugs: 'Plugs', tlRowLabels: 'Etiquetas', tlRowPull: 'Pedido', tlRecs: '{n} registros', tlNoPull: 'sin pedido', tlPicks: '{n} selecciones · {q} uds', tlLegend: 'Punto = registro · punto vacío = inicio (Empieza) · barra clara = tiempo trabajado · franja gris = almuerzo (12–1) · franja rayada = bloque de tiempo.', tlSpan: 'Primera actividad {a} · última {b}', tlRec1: '1 registro', ttLunch: 'Almuerzo descontado', pSum: 'Resumen diario', sumTitle: 'Resumen del día', sumNote: 'Por persona y tipo de trabajo. Mismo cálculo que el resto de la app: horas acreditadas a velocidad meta. Primera/última entrada = primer y último registro de ese tipo.', sumPerf: 'Rendimiento del día', sumPerson: 'Persona', sumType: 'Tipo', sumRate: 'cant/h (meta)', sumHours: 'horas', sumQty: 'cantidad', sumSizes: 'tamaños / tipos', sumFirst: 'primera entrada', sumLast: 'última entrada', sumGoal: '% meta', sumFin: 'Finished', sumPlugs: 'Plugs', sumLabels: 'Etiquetas', sumPull: 'Pedido', sumAvail: 'CG Avail', sumNone: 'Sin registros este día.', sumSecUnit: 's/unidad', sumRowsEd: 'filas editadas', tlRowAvail: 'CG Avail', tlAvailN: '{n} filas editadas', tlNoAvail: 'sin ediciones', ttAvail: 'CG Avail (ediciones)', ttRows: 'Filas editadas', tlAvailErr: 'No se pudo leer CG Avail: ', tlPlants: '{n} plantas', ttStart: 'Inicio (Empieza)', ttPlanted: 'Plantadas (contadas)', ttEntered: 'Cantidad registrada', ttSize: 'Tamaño', ttWorked: 'Trabajado desde el registro anterior', ttSpeed: 'Velocidad vs meta', ttMin: '{n} min', ttOk: 'Contado', ttFast: 'Muy rápido (no contado)', ttSlow: 'Muy lento (no contado)', ttFirst: 'Primera entrada (no contada)', ttBlock: 'Tiempo trabajado', ttRange: 'Hora', ttPicks: 'Selecciones enviadas', ttUnits: 'Unidades', ttHours: 'Horas', ttSec: 'Segundos por unidad', ttPull: 'Pedido (pulling)', accGrpGood: 'Datos buenos', accGrpIssues: 'Problemas', accI_real: 'Registros reales: todos los registros de siembra que no son marcadores de inicio.', accI_ok: 'OK: el registro cuenta. El tiempo desde el registro anterior de la persona da entre 2 y 120 segundos por planta, y hay un registro anterior desde el cual medir.', accI_marker: 'Cant. 1 en vez de Empieza: un registro con cantidad 1 en una planta real, hecho para empezar o volver a empezar, en lugar del registro \u201cEmpieza\u201d correcto. Reinicia el reloj, pero es un dato incorrecto. No entra en el % de datos buenos.', accI_fast: 'Muy rápido: el tiempo desde el registro anterior de la persona (sin almuerzo ni bloques de tiempo) da menos de 2 segundos por planta. No se acredita.', accI_slow: 'Muy lento: el tiempo desde el registro anterior da más de 120 segundos por planta. No se acredita.', accI_first: 'Primera entrada: el primer registro real del día de la persona. No hay registro anterior para medir el tiempo, así que no cuentan horas. No se acredita.', accI_repeat: 'Repetido: la misma persona registró la misma planta, con la misma cantidad (\u00b11), poco después de su registro anterior. Parece una entrada doble. También cuenta en su otra fila (OK, muy rápido\u2026).', pAcc: 'Calidad de datos', accStart: 'Empieza (inicio correcto)', accI_start: 'Empieza: el registro de inicio correcto (planta \u201cEmpieza\u201d, sin cantidad). Reinicia el reloj; no cuentan horas ni plantas. No es un problema y no entra en el % de datos buenos.', accWeekOf: 'Semana del', accTitle: 'Calidad de datos por semana', accNote: 'Registros de siembra (Finished y Plugs). % datos buenos = registros OK ÷ registros reales (sin registros de inicio). Una repetición también cuenta en su otra fila.', accWeek: 'Semana', accReal: 'Registros reales', accOk: 'OK', accMarker: 'Cant. 1 en vez de Empieza', accFast: 'Muy rápido (no acreditado)', accSlow: 'Muy lento (no acreditado)', accFirst: 'Primera entrada (no acreditada)', accRepeat: 'Repetidos', accGood: '% datos buenos', accTot: 'Total', accNone: 'Sin datos.', accErr: 'No se pudo cargar: ', tdWho: 'Persona', tdNone: 'Sin registros de esta persona este día.', tdLive: 'En vivo: se actualiza cada minuto.', tdRefresh: 'Actualizar', tdLatest: 'Último registro en los datos: {t} ({d})', tdHourly: 'Hora por hora', tdHour: 'Hora', tdCLog: 'Regist.', tdCCnt: 'Contadas', tdCHrs: 'Horas', tdRun: '% acumulado', tdNew: 'nuevo', tdRecs: 'Registros del día', tdErr: 'No se pudo actualizar: ', ageUpd: 'Actualizado {t}', ageAgo: 'hace {m} min', ageNow: 'justo ahora', ageSrcPerf: 'Fuente: registros de plantación (se importan a la hoja; un registro puede tardar unos minutos en aparecer).', ageSrcWork: 'Fuente: la hoja Plug / Finished Planting (importada).', ageSrcRace: 'Fuente: pestaña DASH (puntos que escriben los gerentes).', pctHow: 'Cálculo: {a} h de trabajo a velocidad meta ÷ {g} h trabajadas = {p}%', pctHowNote: 'Horas a velocidad meta = plantas contadas ÷ la meta por hora de esa planta. Horas trabajadas = tiempo real entre registros (sin almuerzo, arranque ni bloques de tiempo). Los registros no contados suman 0.',
+srBtn: 'Buscar', srX: 'Cerrar', srLoad: 'Cargando enlaces…', landSearchPh: 'Buscar páginas, enlaces y tareas…', landSearchNone: 'No se encontró nada', landQuick: 'Accesos rápidos', landWkD: 'Una persona: semana y cada día', landSumD: 'Todos en un día', landTodayD: 'En vivo, cada minuto', landTlD: 'Registros y tiempo trabajado del día', pWk: 'Semana por persona', wkOf: 'Semana del {d}', wkTotal: 'Total de la semana', wkNote: 'Por persona: el total de la semana y luego cada día. Una fila por tipo o tamaño, cada una con su propia meta, así las metas no se mezclan entre tipos.', pTl: 'Cronología', tlTitle: 'Línea de tiempo del día', tlNote: 'Cada punto es un registro; la barra clara es el tiempo trabajado entre dos registros. El pedido (pulling) es un bloque de la primera a la última selección.', tlNone: 'No hay trabajo registrado para esta persona este día.', tlErr: 'No se pudo cargar la cronología: ', tlPullErr: 'No se pudo leer el pedido (CG BLANCA): ', tlRowPlanting: 'Siembra', tlRowPlugs: 'Plugs', tlRowLabels: 'Etiquetas', tlRowPull: 'Pedido', tlRecs: '{n} registros', tlNoPull: 'sin pedido', tlPicks: '{n} selecciones · {q} uds', tlLegend: 'Punto = registro · punto vacío = inicio (Empieza) · barra clara = tiempo trabajado · franja gris = almuerzo (12–1) · franja rayada = bloque de tiempo.', tlSpan: 'Primera actividad {a} · última {b}', tlRec1: '1 registro', ttLunch: 'Almuerzo descontado', pSum: 'Resumen diario', sumTitle: 'Resumen del día', sumNote: 'Por persona y tipo de trabajo. Mismo cálculo que el resto de la app: horas acreditadas a velocidad meta. Primera/última entrada = primer y último registro de ese tipo.', sumPerf: 'Rendimiento del día', sumPerson: 'Persona', sumType: 'Tipo', sumRate: 'cant/h (meta)', sumHours: 'horas', sumQty: 'cantidad', sumSizes: 'tamaños / tipos', sumFirst: 'primera entrada', sumLast: 'última entrada', sumGoal: '% meta', sumFin: 'Finished', sumPlugs: 'Plugs', sumLabels: 'Etiquetas', sumPull: 'Pedido', sumAvail: 'CG Avail', sumNone: 'Sin registros este día.', sumSecUnit: 's/unidad', sumRowsEd: 'filas editadas', tlRowAvail: 'CG Avail', tlAvailN: '{n} filas editadas', tlNoAvail: 'sin ediciones', ttAvail: 'CG Avail (ediciones)', ttRows: 'Filas editadas', tlAvailErr: 'No se pudo leer CG Avail: ', tlPlants: '{n} plantas', ttStart: 'Inicio (Empieza)', ttPlanted: 'Plantadas (contadas)', ttEntered: 'Cantidad registrada', ttSize: 'Tamaño', ttWorked: 'Trabajado desde el registro anterior', ttSpeed: 'Velocidad vs meta', ttMin: '{n} min', ttOk: 'Contado', ttFast: 'Muy rápido (no contado)', ttSlow: 'Muy lento (no contado)', ttFirst: 'Primera entrada (no contada)', ttBlock: 'Tiempo trabajado', ttRange: 'Hora', ttPicks: 'Selecciones enviadas', ttUnits: 'Unidades', ttHours: 'Horas', ttSec: 'Segundos por unidad', ttPull: 'Pedido (pulling)', accGrpGood: 'Datos buenos', accGrpIssues: 'Problemas', accI_real: 'Registros reales: todos los registros de siembra que no son marcadores de inicio.', accI_ok: 'OK: el registro cuenta. El tiempo desde el registro anterior de la persona da entre 2 y 120 segundos por planta, y hay un registro anterior desde el cual medir.', accI_marker: 'Cant. 1 en vez de Empieza: un registro con cantidad 1 en una planta real, hecho para empezar o volver a empezar, en lugar del registro \u201cEmpieza\u201d correcto. Reinicia el reloj, pero es un dato incorrecto. No entra en el % de datos buenos.', accI_fast: 'Muy rápido: el tiempo desde el registro anterior de la persona (sin almuerzo ni bloques de tiempo) da menos de 2 segundos por planta. No se acredita.', accI_slow: 'Muy lento: el tiempo desde el registro anterior da más de 120 segundos por planta. No se acredita.', accI_first: 'Primera entrada: el primer registro real del día de la persona. No hay registro anterior para medir el tiempo, así que no cuentan horas. No se acredita.', accI_repeat: 'Repetido: la misma persona registró la misma planta, con la misma cantidad (\u00b11), poco después de su registro anterior. Parece una entrada doble. También cuenta en su otra fila (OK, muy rápido\u2026).', pAcc: 'Calidad de datos', accStart: 'Empieza (inicio correcto)', accI_start: 'Empieza: el registro de inicio correcto (planta \u201cEmpieza\u201d, sin cantidad). Reinicia el reloj; no cuentan horas ni plantas. No es un problema y no entra en el % de datos buenos.', accWeekOf: 'Semana del', accTitle: 'Calidad de datos por semana', accNote: 'Registros de siembra (Finished y Plugs). % datos buenos = registros OK ÷ registros reales (sin registros de inicio). Una repetición también cuenta en su otra fila.', accWeek: 'Semana', accReal: 'Registros reales', accOk: 'OK', accMarker: 'Cant. 1 en vez de Empieza', accFast: 'Muy rápido (no acreditado)', accSlow: 'Muy lento (no acreditado)', accFirst: 'Primera entrada (no acreditada)', accRepeat: 'Repetidos', accGood: '% datos buenos', accTot: 'Total', accNone: 'Sin datos.', accErr: 'No se pudo cargar: ', tdWho: 'Persona', tdNone: 'Sin registros de esta persona este día.', tdLive: 'En vivo: se actualiza cada minuto.', tdRefresh: 'Actualizar', tdLatest: 'Último registro en los datos: {t} ({d})', tdHourly: 'Hora por hora', tdHour: 'Hora', tdCLog: 'Regist.', tdCCnt: 'Contadas', tdCHrs: 'Horas', tdRun: '% acumulado', tdNew: 'nuevo', tdRecs: 'Registros del día', tdErr: 'No se pudo actualizar: ', ageUpd: 'Actualizado {t}', ageAgo: 'hace {m} min', ageNow: 'justo ahora', ageSrcPerf: 'Fuente: registros de plantación (se importan a la hoja; un registro puede tardar unos minutos en aparecer).', ageSrcWork: 'Fuente: la hoja Plug / Finished Planting (importada).', ageSrcRace: 'Fuente: pestaña DASH (puntos que escriben los gerentes).', pctHow: 'Cálculo: {a} h de trabajo a velocidad meta ÷ {g} h trabajadas = {p}%', pctHowNote: 'Horas a velocidad meta = plantas contadas ÷ la meta por hora de esa planta. Horas trabajadas = tiempo real entre registros (sin almuerzo, arranque ni bloques de tiempo). Los registros no contados suman 0.',
       raceTab: 'La carrera', milTab: 'Millas', perfTab: 'Rendimiento', scoreTab: 'Puntos',
       askTab: 'Preguntar', landAskD: 'Pregunta por plantas, el plan y los pedidos', askTitle: 'Pregunta a los datos', askSub: 'Escribe una pregunta, por ejemplo una planta y un mes. Busca en el plan de producción y en los pedidos (sin IA por ahora).', askPh: 'Escribe tu pregunta…', askSend: 'Preguntar', askEx1: 'Aeonium noviembre', askEx2: 'Cuántos 4in en diciembre', askEx3: 'Incoming de esta semana', askBusy: 'Buscando en los datos…', askErr: 'No se pudo buscar: ', askHelp: 'No entendí qué buscar. Escribe el nombre de la planta y, si quieres, un mes (noviembre), una semana (esta semana) o un tamaño (4in).', askNone: 'Sin resultados', askSrc: 'Fuentes de datos', askSrcTitle: 'Datos conectados', askSrcSub: 'De aquí lee la pestaña Preguntar. Cada fuente abre su hoja.', askSrcOpen: 'Abrir hoja', askSrcTab: 'Pestaña', askSrcX: 'Cerrar', askS1: 'Plan de producción: qué se debe sembrar, por fecha de siembra.', askS2: 'Pedidos URC: pedidos de esquejes sin enraizar.', askS3: 'Finished planting: lo ya sembrado, con fecha lista.', askS4: 'Plug planting: Plug ya sembrado, con fecha lista.', askS5: 'Incoming: lo que llega, solo la semana actual.',
 askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar menos', askCut: '{n} filas más no se muestran (afina la pregunta)', askFooter: 'Modo búsqueda en los datos (sin IA) · {s} s', askLines: 'filas', wwTab: 'Semana', wwTitle: 'Semana de trabajo {w}', wwSub: 'La misma lista que la app CTG Planting: los pedidos incoming de la semana, con su meta y fecha de plantado. Se marcan al plantarse.', wwOpen: 'Abrir la hoja', wwStatus: 'Estado', wwArea: 'Incoming', wwPeriod: 'Periodo', wwRem: 'Pendiente', wwPlanted: 'Plantado', wwPlanned: 'Unidades planeadas', wwPct: '% pendiente', wwHours: 'Horas pendientes', wwWorkers: 'Personas necesarias', wwHint: 'Toca el número de Pendiente para ver cuánto falta por proveedor y por artículo.', wwThisWk: 'Esta semana', wwLastWk: 'Semana pasada', wwErr: 'No se pudo cargar la semana de trabajo: ', wwMissing: 'Falta la pestaña IMPORT work week en la hoja.', wwImport: 'La pestaña IMPORT work week no tiene datos (revisa que la importación tenga acceso).', wwLeftTip: '{l}% pendiente · meta {g}%', wwNone: 'No falta plantar nada.', wwLeftItems: 'Artículos por plantar', wwOvRem: 'Pendiente en el resumen', wwDiff: 'El resumen resta todo lo plantado, también artículos fuera del plan, por eso puede ser menor que esta lista.', wwByVendor: 'Por proveedor', wwItems: 'Artículos', wwSortPrio: 'Por prioridad', wwSortVend: 'Por proveedor', wwPrioTip: 'Prioridad {n} (1 = la más alta), según el # de planta', wwPrioNone: 'Sin prioridad', wwPrioErr: 'No se pudieron leer las prioridades ahora.', wwItem1: '{n} artículo', wwItemN: '{n} artículos', wwPlanTitle: 'Semanas de siembra {p}', wwPlanSub: 'Siembra de Plug y de Finished que falta en las semanas después de la semana Incoming, a las tasas meta.', wwPlanCol: 'Área', wwPlHint: 'Toca Pendiente o Plantado para ver las líneas del plan detrás del número.', wwPlLines: 'Total de estas líneas', wwPlTable: 'En la tabla', wwPlNone: 'No hay líneas.', wwPlDone: 'Plantado {d}', wwPlQty: 'cant. {n}', wwIncTitle: 'Incoming de la semana {w}',
@@ -1131,7 +1188,7 @@ askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar m
       scoring: 'Scoring', home: 'Home',
       rateThisWeek: 'Score this week', rateTasks: 'Score tasks',
       pWeek: 'Weekly', pToday: 'Today',
-landSearchPh: 'Search pages and links…', landSearchNone: 'Nothing found', landQuick: 'Quick links', landWkD: 'One person: week and each day', landSumD: 'Everyone on one day', landTodayD: 'Live, refreshed every minute', landTlD: 'Records and time worked through the day', pWk: 'Weekly by person', wkOf: 'Week of {d}', wkTotal: 'Week total', wkNote: 'Per person: the week total, then each day. One row per type or size, each with its own goal, so goals are never blended between types.', pTl: 'Timeline', tlTitle: 'Day timeline', tlNote: 'Each dot is one record; the light bar is the time worked between two records. Order pulling is one block from the first to the last pick.', tlNone: 'No work recorded for this person on this day.', tlErr: 'Could not load the timeline: ', tlPullErr: 'Could not read order pulling (CG BLANCA): ', tlRowPlanting: 'Planting', tlRowPlugs: 'Plugs', tlRowLabels: 'Labels', tlRowPull: 'Order pulling', tlRecs: '{n} records', tlNoPull: 'no pulling', tlPicks: '{n} picks · {q} units', tlLegend: 'Dot = record · hollow dot = start (Empieza) · light bar = time worked · grey band = lunch (12–1) · hatched band = time block.', tlSpan: 'First activity {a} · last {b}', tlRec1: '1 record', ttLunch: 'Lunch removed', pSum: 'Daily summary', sumTitle: 'Daily summary', sumNote: 'Per person and kind of work. Same calculation as the rest of the app: credited hours at goal speed. First / last entry = first and last record of that kind.', sumPerf: 'Performance this day', sumPerson: 'Person', sumType: 'Type', sumRate: 'qty/hr (goal)', sumHours: 'hours', sumQty: 'qty', sumSizes: 'sizes / types', sumFirst: 'first entry', sumLast: 'last entry', sumGoal: '% goal', sumFin: 'Finished', sumPlugs: 'Plugs', sumLabels: 'Labels', sumPull: 'Order pulling', sumAvail: 'CG Avail', sumNone: 'No records on this day.', sumSecUnit: 'sec/unit', sumRowsEd: 'rows edited', tlRowAvail: 'CG Avail', tlAvailN: '{n} rows edited', tlNoAvail: 'no edits', ttAvail: 'CG Avail (edits)', ttRows: 'Rows edited', tlAvailErr: 'Could not read CG Avail: ', tlPlants: '{n} plants', ttStart: 'Start (Empieza)', ttPlanted: 'Planted (counted)', ttEntered: 'Qty entered', ttSize: 'Size', ttWorked: 'Worked since previous record', ttSpeed: 'Speed vs goal', ttMin: '{n} min', ttOk: 'Counted', ttFast: 'Too fast (not counted)', ttSlow: 'Too slow (not counted)', ttFirst: 'First entry (not counted)', ttBlock: 'Time worked', ttRange: 'Time', ttPicks: 'Picks sent', ttUnits: 'Units', ttHours: 'Hours', ttSec: 'Seconds per unit', ttPull: 'Order pulling', accGrpGood: 'Good data', accGrpIssues: 'Issues', accI_real: 'Real records: all planting records that are not start markers.', accI_ok: 'OK: the record counts. The time since the person\'s previous record works out to between 2 and 120 seconds per plant, and there is a previous record to measure from.', accI_marker: 'Qty 1 instead of Empieza: a record with quantity 1 on a real plant, made to start or restart, instead of the proper \u201cEmpieza\u201d record. It restarts the clock but is wrong data. Left out of % good data.', accI_fast: 'Too fast: the time since the person\'s previous record (lunch and time blocks removed) works out to under 2 seconds per plant. Not credited.', accI_slow: 'Too slow: the time since the previous record works out to over 120 seconds per plant. Not credited.', accI_first: 'First entry: the person\'s first real record of the day. There is no earlier record to measure time from, so no hours are counted. Not credited.', accI_repeat: 'Repeat: the same person logged the same plant, with the same quantity (\u00b11), shortly after their previous record. Looks like a double entry. It also counts in its other row (OK, too fast\u2026).', pAcc: 'Data accuracy', accStart: 'Empieza (proper start)', accI_start: 'Empieza: the proper start record (plant \u201cEmpieza\u201d, no quantity). It restarts the clock; no hours or plants are counted. Not an issue and left out of % good data.', accWeekOf: 'Week of (Monday)', accTitle: 'Data accuracy by week', accNote: 'Planting records (Finished and Plugs). % good data = OK records ÷ real records (start records left out). A repeat also counts in its other row.', accWeek: 'Week', accReal: 'Real records', accOk: 'OK', accMarker: 'Qty 1 instead of Empieza', accFast: 'Too fast (not credited)', accSlow: 'Too slow (not credited)', accFirst: 'First entry (not credited)', accRepeat: 'Repeats', accGood: '% good data', accTot: 'Total', accNone: 'No data.', accErr: 'Could not load: ', tdWho: 'Person', tdNone: 'No records for this person on this day.', tdLive: 'Live: refreshes every minute.', tdRefresh: 'Refresh', tdLatest: 'Latest record in the data: {t} ({d})', tdHourly: 'Hour by hour', tdHour: 'Hour', tdCLog: 'Logged', tdCCnt: 'Counted', tdCHrs: 'Hours', tdRun: 'Running %', tdNew: 'new', tdRecs: 'Records of the day', tdErr: 'Could not refresh: ', ageUpd: 'Updated {t}', ageAgo: '{m} min ago', ageNow: 'just now', ageSrcPerf: 'Source: planting records (imported into the sheet; a record can take a few minutes to appear).', ageSrcWork: 'Source: the Plug / Finished Planting sheet (imported).', ageSrcRace: 'Source: the DASH tab (points typed by the managers).', pctHow: 'How it is calculated: {a} h of work at goal speed ÷ {g} h worked = {p}%', pctHowNote: 'Hours at goal speed = plants counted ÷ the goal per hour of that plant. Hours worked = real time between records (lunch, pulling and time blocks removed). Records that are not counted add 0.',
+srBtn: 'Search', srX: 'Close', srLoad: 'Loading links…', landSearchPh: 'Search pages, links and tasks…', landSearchNone: 'Nothing found', landQuick: 'Quick links', landWkD: 'One person: week and each day', landSumD: 'Everyone on one day', landTodayD: 'Live, refreshed every minute', landTlD: 'Records and time worked through the day', pWk: 'Weekly by person', wkOf: 'Week of {d}', wkTotal: 'Week total', wkNote: 'Per person: the week total, then each day. One row per type or size, each with its own goal, so goals are never blended between types.', pTl: 'Timeline', tlTitle: 'Day timeline', tlNote: 'Each dot is one record; the light bar is the time worked between two records. Order pulling is one block from the first to the last pick.', tlNone: 'No work recorded for this person on this day.', tlErr: 'Could not load the timeline: ', tlPullErr: 'Could not read order pulling (CG BLANCA): ', tlRowPlanting: 'Planting', tlRowPlugs: 'Plugs', tlRowLabels: 'Labels', tlRowPull: 'Order pulling', tlRecs: '{n} records', tlNoPull: 'no pulling', tlPicks: '{n} picks · {q} units', tlLegend: 'Dot = record · hollow dot = start (Empieza) · light bar = time worked · grey band = lunch (12–1) · hatched band = time block.', tlSpan: 'First activity {a} · last {b}', tlRec1: '1 record', ttLunch: 'Lunch removed', pSum: 'Daily summary', sumTitle: 'Daily summary', sumNote: 'Per person and kind of work. Same calculation as the rest of the app: credited hours at goal speed. First / last entry = first and last record of that kind.', sumPerf: 'Performance this day', sumPerson: 'Person', sumType: 'Type', sumRate: 'qty/hr (goal)', sumHours: 'hours', sumQty: 'qty', sumSizes: 'sizes / types', sumFirst: 'first entry', sumLast: 'last entry', sumGoal: '% goal', sumFin: 'Finished', sumPlugs: 'Plugs', sumLabels: 'Labels', sumPull: 'Order pulling', sumAvail: 'CG Avail', sumNone: 'No records on this day.', sumSecUnit: 'sec/unit', sumRowsEd: 'rows edited', tlRowAvail: 'CG Avail', tlAvailN: '{n} rows edited', tlNoAvail: 'no edits', ttAvail: 'CG Avail (edits)', ttRows: 'Rows edited', tlAvailErr: 'Could not read CG Avail: ', tlPlants: '{n} plants', ttStart: 'Start (Empieza)', ttPlanted: 'Planted (counted)', ttEntered: 'Qty entered', ttSize: 'Size', ttWorked: 'Worked since previous record', ttSpeed: 'Speed vs goal', ttMin: '{n} min', ttOk: 'Counted', ttFast: 'Too fast (not counted)', ttSlow: 'Too slow (not counted)', ttFirst: 'First entry (not counted)', ttBlock: 'Time worked', ttRange: 'Time', ttPicks: 'Picks sent', ttUnits: 'Units', ttHours: 'Hours', ttSec: 'Seconds per unit', ttPull: 'Order pulling', accGrpGood: 'Good data', accGrpIssues: 'Issues', accI_real: 'Real records: all planting records that are not start markers.', accI_ok: 'OK: the record counts. The time since the person\'s previous record works out to between 2 and 120 seconds per plant, and there is a previous record to measure from.', accI_marker: 'Qty 1 instead of Empieza: a record with quantity 1 on a real plant, made to start or restart, instead of the proper \u201cEmpieza\u201d record. It restarts the clock but is wrong data. Left out of % good data.', accI_fast: 'Too fast: the time since the person\'s previous record (lunch and time blocks removed) works out to under 2 seconds per plant. Not credited.', accI_slow: 'Too slow: the time since the previous record works out to over 120 seconds per plant. Not credited.', accI_first: 'First entry: the person\'s first real record of the day. There is no earlier record to measure time from, so no hours are counted. Not credited.', accI_repeat: 'Repeat: the same person logged the same plant, with the same quantity (\u00b11), shortly after their previous record. Looks like a double entry. It also counts in its other row (OK, too fast\u2026).', pAcc: 'Data accuracy', accStart: 'Empieza (proper start)', accI_start: 'Empieza: the proper start record (plant \u201cEmpieza\u201d, no quantity). It restarts the clock; no hours or plants are counted. Not an issue and left out of % good data.', accWeekOf: 'Week of (Monday)', accTitle: 'Data accuracy by week', accNote: 'Planting records (Finished and Plugs). % good data = OK records ÷ real records (start records left out). A repeat also counts in its other row.', accWeek: 'Week', accReal: 'Real records', accOk: 'OK', accMarker: 'Qty 1 instead of Empieza', accFast: 'Too fast (not credited)', accSlow: 'Too slow (not credited)', accFirst: 'First entry (not credited)', accRepeat: 'Repeats', accGood: '% good data', accTot: 'Total', accNone: 'No data.', accErr: 'Could not load: ', tdWho: 'Person', tdNone: 'No records for this person on this day.', tdLive: 'Live: refreshes every minute.', tdRefresh: 'Refresh', tdLatest: 'Latest record in the data: {t} ({d})', tdHourly: 'Hour by hour', tdHour: 'Hour', tdCLog: 'Logged', tdCCnt: 'Counted', tdCHrs: 'Hours', tdRun: 'Running %', tdNew: 'new', tdRecs: 'Records of the day', tdErr: 'Could not refresh: ', ageUpd: 'Updated {t}', ageAgo: '{m} min ago', ageNow: 'just now', ageSrcPerf: 'Source: planting records (imported into the sheet; a record can take a few minutes to appear).', ageSrcWork: 'Source: the Plug / Finished Planting sheet (imported).', ageSrcRace: 'Source: the DASH tab (points typed by the managers).', pctHow: 'How it is calculated: {a} h of work at goal speed ÷ {g} h worked = {p}%', pctHowNote: 'Hours at goal speed = plants counted ÷ the goal per hour of that plant. Hours worked = real time between records (lunch, pulling and time blocks removed). Records that are not counted add 0.',
       raceTab: 'The race', milTab: 'Millas', perfTab: 'Performance', scoreTab: 'Scores',
       askTab: 'Ask', landAskD: 'Ask about plants, the plan and orders', askTitle: 'Ask the data', askSub: 'Type a question, for example a plant and a month. It looks in the production plan and the orders (no AI yet).', askPh: 'Type your question…', askSend: 'Ask', askEx1: 'Aeonium November', askEx2: 'How many 4in in December', askEx3: 'Incoming this week', askBusy: 'Looking in the data…', askErr: 'Could not search: ', askHelp: 'I did not understand what to look for. Type the plant name and, if you like, a month (November), a week (this week) or a size (4in).', askNone: 'No results', askSrc: 'Data sources', askSrcTitle: 'Connected data', askSrcSub: 'This is what the Ask tab reads. Each source opens its sheet.', askSrcOpen: 'Open sheet', askSrcTab: 'Tab', askSrcX: 'Close', askS1: 'Production Plan: what has to be planted, by plant date.', askS2: 'URC orders: orders for unrooted cuttings.', askS3: 'Finished planting: what was already planted, with ready date.', askS4: 'Plug planting: plugs already planted, with ready date.', askS5: 'Incoming: what is arriving, current week only.',
 askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', askCut: '{n} more rows not shown (narrow the question)', askFooter: 'Data lookup mode (no AI) · {s} s', askLines: 'rows', wwTab: 'Work week', wwTitle: 'Work week {w}', wwSub: 'Same list as the CTG Planting app: this week\'s incoming orders, with goal and plant date for each. Items are ticked off as they get planted.', wwOpen: 'Open the sheet', wwStatus: 'Status', wwArea: 'Incoming', wwPeriod: 'Period', wwRem: 'Remaining', wwPlanted: 'Planted', wwPlanned: 'Units planned', wwPct: '% left', wwHours: 'Hours remaining', wwWorkers: 'Workers needed', wwHint: 'Tap the Remaining number to see what is left by vendor and by item.', wwThisWk: 'This week', wwLastWk: 'Last week', wwErr: 'Could not load the work week: ', wwMissing: 'The IMPORT work week tab is missing in the sheet.', wwImport: 'The IMPORT work week tab has no data (check that the import has access).', wwLeftTip: '{l}% left · target {g}%', wwNone: 'Nothing left to plant.', wwLeftItems: 'Items not yet planted', wwOvRem: 'Remaining in the overview', wwDiff: 'The overview subtracts everything planted, including items outside the plan, so it can be lower than this list.', wwByVendor: 'By vendor', wwItems: 'Items', wwSortPrio: 'By priority', wwSortVend: 'By vendor', wwPrioTip: 'Priority {n} (1 = highest), based on plant #', wwPrioNone: 'No priority', wwPrioErr: 'Could not read the priorities right now.', wwItem1: '{n} item', wwItemN: '{n} items', wwPlanTitle: 'Planting weeks {p}', wwPlanSub: 'Plug and finished planting still to do in the weeks after the incoming week, at goal rates.', wwPlanCol: 'Area', wwPlHint: 'Tap Remaining or Planted to see the plan lines behind the number.', wwPlLines: 'Total of these lines', wwPlTable: 'In the table', wwPlNone: 'No lines here.', wwPlDone: 'Planted {d}', wwPlQty: 'qty {n}', wwIncTitle: 'Incoming week {w}',
@@ -1205,19 +1262,19 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // ---------- v114: Tasks tab (data: sheet CG Task Request, the same rows the AppSheet app uses) ----------
   Object.assign(I18N.es, { tkTab: 'Tareas', landTaskD: 'Tus tareas y las del equipo', tkMine: 'Mis tareas', tkTeam: 'Equipo', tkRep: 'Se repiten', tkDone: 'Hechas', tkNew: '+ Nueva', tkSum: '{n} abiertas, {l} atrasadas', tkSum0: '{n} abiertas, ninguna atrasada', tkNone: 'No tienes tareas abiertas. ¡Buen trabajo!', tkNoneOf: '{p} no tiene tareas abiertas.', tkNoPerson: 'No estás en la lista de personas de las tareas. Aquí están las del equipo.',
     tkLate: 'Atrasadas', tkToday: 'Hoy', tkNext: 'Próximas', tkFrom: 'de {p}', tkFor: 'para {p}', tkMin: '{n} min', tkDueLate: 'Era para el {d}, {n} días tarde', tkDueLate1: 'Era para ayer', tkDueToday: 'Hoy', tkDueTom: 'Mañana, {d}', tkMark: 'Marcar hecho', tkMarkOpen: 'Abrir otra vez', tkIsDone: 'Tarea hecha', tkUndo: 'Deshacer', tkErr: 'No se pudieron cargar las tareas: ', tkRetry: 'Intentar otra vez',
-    tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
+    tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
     tkPlace: 'Lugar', tkTime: 'Tiempo', tkBy: 'De', tkPerson: 'Para', tkDoneBtn: 'Hecho', tkEdit: 'Cambiar', tkSaving: 'Guardando…', tkSaved: 'Guardado', tkSent: 'Enviado a {p}', tkNoPlace: 'Sin lugar',
-    tkNewT: 'Nueva tarea', tkEditT: 'Cambiar tarea', tkKTask: 'Tarea', tkKFac: 'Reparación (Facility)', tkPhoto: 'Tomar o elegir foto', tkPhotoNew: 'Cambiar foto', tkQWho: '¿Para quién?', tkQWhat: '¿Qué hacer?', tkQWhere: '¿Dónde?', tkQWhen: '¿Para cuándo?', tkQMin: '¿Cuántos minutos?', tkMore: 'Más…', tkWrite: 'Escribir…', tkOther: 'Otra fecha', tkOtherN: 'Otro', tkOpt: 'Más opciones (hora, prioridad)', tkHour: 'Hora', tkPri: 'Prioridad', tkP1: '1 alta', tkP2: '2 media', tkP3: '3 baja', tkSend: 'Enviar a {p}', tkSave: 'Guardar', tkMissing: 'Falta: {x}', tkTom: 'Mañana',
-    tkFName: 'Trabajo', tkFWhat: '¿Qué hay que hacer?', tkFKind: 'Tipo', tkFM: 'Mantenimiento', tkFP: 'Proyecto', tkFMat: 'Materiales necesarios (opcional)', tkFSend: 'Enviar pedido', tkFSent: 'Pedido enviado a Facilities',
-    tkRNew: '+ Tarea que se repite', tkRT: 'Tarea que se repite', tkQFreq: '¿Cada cuánto?', tkDaily: 'Cada día', tkWeekly: 'Cada semana', tkMonthly: 'Cada mes', tkQDays: '¿Qué días?', tkQDom: '¿Qué día del mes?', tkEom: 'Último día', tkQInt: 'Repetir cada', tkIntD: '{n} días', tkIntW: '{n} semanas', tkIntM: '{n} meses', tkIntD1: 'día', tkIntW1: 'semana', tkIntM1: 'mes', tkQStart: 'Empieza el', tkActive: 'Activa', tkPaused: 'Parada', tkRNext: 'Próxima: {d}', tkRNever: 'Falta cada cuánto se repite', tkEvD: 'cada día', tkEvDN: 'cada {n} días', tkEvW: 'cada {d}', tkEvWN: 'cada {n} semanas: {d}', tkEvM: 'cada mes, día {d}', tkEvMN: 'cada {n} meses, día {d}', tkEvEom: 'último', tkQState: 'Estado', tkChg: 'Alguien cambió esta tarea. La lista se cargó otra vez, inténtalo de nuevo.', tkHomeK: 'Mis tareas', tkHomeGo: 'Ver mis tareas', tkRHint: 'Se agrega sola a las tareas un día antes.' });
+    tkNewT: 'Nueva tarea', tkEditT: 'Cambiar tarea', tkKTask: 'Tarea', tkKFac: 'Facility', tkPhoto: 'Foto', tkPhotoNew: 'Cambiar foto', tkQWho: 'Enviar tarea a', tkQWhat: 'Qué hacer', tkQWhere: 'Lugar', tkQWhen: 'Fecha límite', tkQMin: 'Minutos', tkQBy: 'Solicitante', tkPkAdd: 'Buscar o escribir', tkPkFind: 'Buscar', tkPkNew: 'Añadir “{x}”', tkPkOk: 'Listo', tkCancel: 'Cancelar', tkHour: 'Hora', tkPri: 'Prioridad', tkSave: 'Guardar', tkMissing: 'Falta: {x}', tkTom: 'Mañana',
+    tkFName: 'Trabajo', tkFWhat: 'Qué hay que hacer', tkFKind: 'Tipo', tkFM: 'Mantenimiento', tkFP: 'Proyecto', tkFMat: 'Materiales', tkFSent: 'Pedido enviado a Facilities',
+    tkRNew: '+ Tarea que se repite', tkRT: 'Tarea que se repite', tkQFreq: 'Frecuencia', tkDaily: 'Cada día', tkWeekly: 'Cada semana', tkMonthly: 'Cada mes', tkQDays: 'Días', tkQDom: 'Día del mes', tkEom: 'Último día', tkQInt: 'Repetir cada', tkIntD: '{n} días', tkIntW: '{n} semanas', tkIntM: '{n} meses', tkIntD1: 'día', tkIntW1: 'semana', tkIntM1: 'mes', tkQStart: 'Empieza el', tkActive: 'Activa', tkPaused: 'Parada', tkRNext: 'Próxima: {d}', tkRNever: 'Falta cada cuánto se repite', tkEvD: 'cada día', tkEvDN: 'cada {n} días', tkEvW: 'cada {d}', tkEvWN: 'cada {n} semanas: {d}', tkEvM: 'cada mes, día {d}', tkEvMN: 'cada {n} meses, día {d}', tkEvEom: 'último', tkQState: 'Estado', tkChg: 'Alguien cambió esta tarea. La lista se cargó otra vez, inténtalo de nuevo.', tkHomeK: 'Mis tareas', tkHomeGo: 'Ver mis tareas', tkRHint: 'Se agrega sola a las tareas un día antes.' });
   Object.assign(I18N.en, { tkTab: 'Tasks', landTaskD: 'Your tasks and the team\'s', tkMine: 'My tasks', tkTeam: 'Team', tkRep: 'Repeating', tkDone: 'Done', tkNew: '+ New', tkSum: '{n} open, {l} late', tkSum0: '{n} open, none late', tkNone: 'You have no open tasks. Good work!', tkNoneOf: '{p} has no open tasks.', tkNoPerson: 'You are not on the list of people for tasks. Here are the team\'s tasks.',
     tkLate: 'Late', tkToday: 'Today', tkNext: 'Next', tkFrom: 'from {p}', tkFor: 'for {p}', tkMin: '{n} min', tkDueLate: 'Was due {d}, {n} days late', tkDueLate1: 'Was due yesterday', tkDueToday: 'Today', tkDueTom: 'Tomorrow, {d}', tkMark: 'Mark done', tkMarkOpen: 'Open again', tkIsDone: 'Task done', tkUndo: 'Undo', tkErr: 'Could not load the tasks: ', tkRetry: 'Try again',
-    tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
+    tkByP: 'By person', tkAllT: 'All tasks', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
     tkPlace: 'Place', tkTime: 'Time', tkBy: 'From', tkPerson: 'For', tkDoneBtn: 'Done', tkEdit: 'Change', tkSaving: 'Saving…', tkSaved: 'Saved', tkSent: 'Sent to {p}', tkNoPlace: 'No place',
-    tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Repair (Facility)', tkPhoto: 'Take or choose a photo', tkPhotoNew: 'Change photo', tkQWho: 'Who is it for?', tkQWhat: 'What to do?', tkQWhere: 'Where?', tkQWhen: 'By when?', tkQMin: 'How many minutes?', tkMore: 'More…', tkWrite: 'Write…', tkOther: 'Other date', tkOtherN: 'Other', tkOpt: 'More options (time, priority)', tkHour: 'Time', tkPri: 'Priority', tkP1: '1 high', tkP2: '2 medium', tkP3: '3 low', tkSend: 'Send to {p}', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
-    tkFName: 'Job', tkFWhat: 'What needs to be done?', tkFKind: 'Type', tkFM: 'Maintenance', tkFP: 'Project', tkFMat: 'Materials needed (optional)', tkFSend: 'Send request', tkFSent: 'Request sent to Facilities',
-    tkRNew: '+ Repeating task', tkRT: 'Repeating task', tkQFreq: 'How often?', tkDaily: 'Every day', tkWeekly: 'Every week', tkMonthly: 'Every month', tkQDays: 'Which days?', tkQDom: 'Which day of the month?', tkEom: 'Last day', tkQInt: 'Repeat every', tkIntD: '{n} days', tkIntW: '{n} weeks', tkIntM: '{n} months', tkIntD1: 'day', tkIntW1: 'week', tkIntM1: 'month', tkQStart: 'Starts on', tkActive: 'Active', tkPaused: 'Stopped', tkRNext: 'Next: {d}', tkRNever: 'How often it repeats is missing', tkEvD: 'every day', tkEvDN: 'every {n} days', tkEvW: 'every {d}', tkEvWN: 'every {n} weeks: {d}', tkEvM: 'every month, day {d}', tkEvMN: 'every {n} months, day {d}', tkEvEom: 'last', tkQState: 'Status', tkChg: 'Somebody changed this task. The list was loaded again, please try once more.', tkHomeK: 'My tasks', tkHomeGo: 'Open my tasks', tkRHint: 'It is added to the tasks one day before.' });
-  var TK = { d: null, t: 0, busy: false, cbs: [], fail: 0, view: '', who: '', img: {}, big: {}, undo: null, n: 0 }, TF = null;
+    tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Facility', tkPhoto: 'Photo', tkPhotoNew: 'Change photo', tkQWho: 'Send task to', tkQWhat: 'What to do', tkQWhere: 'Place', tkQWhen: 'Due date', tkQMin: 'Minutes', tkQBy: 'Requester', tkPkAdd: 'Search or write', tkPkFind: 'Search', tkPkNew: 'Add “{x}”', tkPkOk: 'Done', tkCancel: 'Cancel', tkHour: 'Time', tkPri: 'Priority', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
+    tkFName: 'Job', tkFWhat: 'What to do', tkFKind: 'Type', tkFM: 'Maintenance', tkFP: 'Project', tkFMat: 'Materials', tkFSent: 'Request sent to Facilities',
+    tkRNew: '+ Repeating task', tkRT: 'Repeating task', tkQFreq: 'How often', tkDaily: 'Every day', tkWeekly: 'Every week', tkMonthly: 'Every month', tkQDays: 'Days', tkQDom: 'Day of month', tkEom: 'Last day', tkQInt: 'Repeat every', tkIntD: '{n} days', tkIntW: '{n} weeks', tkIntM: '{n} months', tkIntD1: 'day', tkIntW1: 'week', tkIntM1: 'month', tkQStart: 'Starts on', tkActive: 'Active', tkPaused: 'Stopped', tkRNext: 'Next: {d}', tkRNever: 'How often it repeats is missing', tkEvD: 'every day', tkEvDN: 'every {n} days', tkEvW: 'every {d}', tkEvWN: 'every {n} weeks: {d}', tkEvM: 'every month, day {d}', tkEvMN: 'every {n} months, day {d}', tkEvEom: 'last', tkQState: 'Status', tkChg: 'Somebody changed this task. The list was loaded again, please try once more.', tkHomeK: 'My tasks', tkHomeGo: 'Open my tasks', tkRHint: 'It is added to the tasks one day before.' });
+  var TK = { d: null, t: 0, busy: false, cbs: [], fail: 0, view: '', who: '', img: {}, big: {}, undo: null, n: 0, tm: 'p', q: '', max: 40, old: null, oldB: false }, TF = null;
   var TK_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2.500-5-6-5 0 3 2.500 5 6 5z"/></svg>';
   var TK_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
   function tkEr(e) { var m = errMsg(e); return /changed in the meantime/.test(m) ? t('tkChg') : t('notSaved') + m; }
@@ -1249,18 +1306,48 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     el.innerHTML = '<div class="stat-card"><div class="stat-k">' + esc(t('tkHomeK')) + '</div><div class="stat-v' + (l ? ' tk-late' : '') + '">' + esc(t(l ? 'tkSum' : 'tkSum0', { n: a.length, l: l })) + '</div><button class="stat-go" onclick="tkGo(\'mine\')">' + esc(t('tkHomeGo')) + ' ›</button></div>';
   }
   function landTasksLoad() { if (ME) tkFetch(false, function () { TK.fail = 0; landTasks(); }, function () { if (++TK.fail <= 3) setTimeout(landTasksLoad, 4000 * TK.fail); }); }
-  function tkGo(v) { TK.view = v; TK.who = ''; showTab('task'); }
+  function tkGo(v) { TK.view = v; TK.who = ''; TK.q = ''; showTab('task'); }
   function loadTasks() {
     renderTasks();
     tkFetch(false, function () { if (CUR_TAB === 'task') renderTasks(); landTasks(); }, function (e) { if (!TK.d) document.getElementById('taskView').innerHTML = '<div class="err">' + esc(t('tkErr') + errMsg(e)) + ' <button class="ln-btn" onclick="loadTasks()">' + esc(t('tkRetry')) + '</button></div>'; });
   }
-  function tkView(v) { TK.view = v; TK.who = ''; renderTasks(); window.scrollTo(0, 0); loadTasks(); }
-  function tkWho(p) { TK.who = p; renderTasks(); window.scrollTo(0, 0); }
+  // Search inside the lists Team and Done: every word must be in the task, the place or a name
+  function tkHit(x) { var h = lsNorm([x.what, x.loc, x.to, x.by].join(' ')); return lsNorm(TK.q).split(/\s+/).filter(Boolean).every(function (w) { return h.indexOf(w) >= 0; }); }
+  function tkNum(n) { return Number(n).toLocaleString('en-US'); }
+  function tkFindBox() { return '<div class="tk-fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tkS" class="ls-in" type="search" autocomplete="off" enterkeyhint="search" value="' + esc(TK.q) + '" placeholder="' + esc(t('tkFind')) + '" aria-label="' + esc(t('tkFind')) + '" oninput="TK.q=this.value;TK.max=40;tkListDraw()"></div>'; }
+  function tkFoundP(n) { return '<p class="tk-fn" role="status">' + esc(n ? t(n === 1 ? 'tkFound1' : 'tkFound', { n: tkNum(n) }) : t('tkFound0')) + '</p>'; }
+  function tkListDraw() { var e = document.getElementById('tkL'); if (e) { e.innerHTML = TK.view === 'done' ? tkDoneL() : tkTeamL(); tkPics(); } }
+  // Finished tasks: the last 14 days, or all of them after "Show all"
+  function tkDoneA() {
+    if (!TK.old) return TK.d.done;
+    var has = {}; TK.d.open.concat(TK.d.done).forEach(function (x) { has[x.row] = true; });
+    return TK.d.done.concat(TK.old.filter(function (x) { return !has[x.row]; }));
+  }
+  function tkDoneL() {
+    var q = TK.q.trim(), a = q ? tkDoneA().filter(tkHit) : tkDoneA();
+    return (q ? tkFoundP(a.length) : '') + a.slice(0, TK.max).map(function (x) { return tkCard(x, true, true); }).join('') +
+      (a.length > TK.max ? '<button class="tk-more" onclick="TK.max+=40;tkListDraw()">' + esc(t('tkMore')) + ' (' + tkNum(a.length - TK.max) + ')</button>' : '') +
+      (TK.old ? '' : '<button class="tk-more" onclick="tkOldLoad()"' + (TK.oldB ? ' disabled' : '') + '>' + esc(t(TK.oldB ? 'rawLoad' : q ? 'tkFindAll' : 'tkShowAll')) + '</button>');
+  }
+  function tkOldLoad() {
+    if (TK.oldB) return;
+    TK.oldB = true; tkListDraw();
+    google.script.run.withSuccessHandler(function (d) { TK.oldB = false; TK.old = d; if (CUR_TAB === 'task' && TK.view === 'done') renderTasks(); })
+      .withFailureHandler(function (e) { TK.oldB = false; tkListDraw(); toast(t('tkErr') + errMsg(e), 5000); }).getDoneTasks();
+  }
+  function tkTm(v) { TK.tm = v; TK.q = ''; renderTasks(); }
+  function tkView(v) { TK.view = v; TK.who = ''; TK.q = ''; TK.max = 40; renderTasks(); window.scrollTo(0, 0); loadTasks(); }
+  function tkWho(p) { TK.who = p; TK.q = ''; renderTasks(); window.scrollTo(0, 0); }
   function tkPicBox(p) { return '<span class="tk-p"' + (p ? ' data-tkp="' + esc(p) + '"' : '') + '>' + (TK.img[p] ? '<img alt="" src="' + TK.img[p] + '">' : TK_LEAF) + '</span>'; }
+  function tkDoneD(x) { // with the year if it was not this year
+    if (x.doneDay.slice(0, 4) === TK.d.today.slice(0, 4)) return tkFmt(x.doneDay, true);
+    return tkFmt(x.doneDay) + ' ' + x.doneDay.slice(0, 4);
+  }
+  function tkPriTag(x) { return x.pri ? '<span class="tk-pr" title="' + esc(t('tkPri') + ' ' + x.pri) + '" aria-label="' + esc(t('tkPri') + ' ' + x.pri) + '">P' + esc(x.pri) + '</span>' : ''; }
   function tkCard(x, showTo, isDone) {
     var g = isDone ? 2 : tkGrp(x), meta = [x.loc || t('tkNoPlace')]; if (x.min && x.min !== '0') meta.push(t('tkMin', { n: x.min }));
     meta.push(showTo ? t('tkFor', { p: x.to }) : t('tkFrom', { p: x.by }));
-    return '<div class="tk-c"><button class="tk-o" onclick="tkOpen(' + x.row + ')">' + tkPicBox(x.pic) + '<span class="tk-x"><b>' + esc(x.what) + '</b><small>' + esc(meta.join(' · ')) + '</small><i class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][g]) + '">' + esc(isDone ? t('tkDoneOn', { d: tkFmt(x.doneDay, true) }) : tkDue(x)) + '</i></span></button>' +
+    return '<div class="tk-c"><button class="tk-o" onclick="tkOpen(' + x.row + ')">' + tkPicBox(x.pic) + '<span class="tk-x"><b>' + esc(x.what) + '</b><small>' + tkPriTag(x) + esc(meta.join(' · ')) + '</small><i class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][g]) + '">' + esc(isDone ? (x.doneDay ? t('tkDoneOn', { d: tkDoneD(x) }) : t('tkDoneBtn')) : tkDue(x)) + '</i></span></button>' +
       '<button class="tk-k' + (isDone ? ' on' : '') + '" aria-label="' + esc(t(isDone ? 'tkMarkOpen' : 'tkMark') + ': ' + x.what) + '" onclick="tkSetDone(' + x.row + ',' + !isDone + ')"><span>✓</span></button></div>';
   }
   function tkGroups(a, showTo) {
@@ -1270,7 +1357,27 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     }).join('') + '</div>';
   }
   function tkHead(title, sub, rep) { return '<div class="tk-h"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><button class="tk-new" onclick="' + (rep ? 'tkRepForm(0)' : 'tkForm(0)') + '">' + esc(t('tkNew')) + '</button></div>'; }
+  // Team: the persons with their numbers, or all open tasks (priority first, then date); a search always shows tasks
+  function tkTeamL() {
+    var a = tkOf(''), q = TK.q.trim();
+    if (q || TK.tm === 'a') {
+      if (q) a = a.filter(tkHit);
+      a.sort(function (x, y) { return (Number(x.pri) || 9) - (Number(y.pri) || 9) || ((x.due || '9') < (y.due || '9') ? -1 : (x.due || '9') > (y.due || '9') ? 1 : 0); });
+      return (q ? tkFoundP(a.length) : '') + tkGroups(a, true);
+    }
+      var by = {}; a.forEach(function (x) { var k = x.to || '?'; by[k] = by[k] || { p: k, l: 0, n: 0 }; by[k].n++; if (tkGrp(x) === 0) by[k].l++; });
+      var ps = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.l - x.l || y.n - x.n || (x.p < y.p ? -1 : 1); }), mx = Math.max.apply(null, ps.map(function (x) { return x.n; }).concat([1]));
+    return (ps.length ? '<div class="tk-list">' + ps.map(function (x) {
+        var ok = x.n - x.l;
+        return '<button class="tk-r" data-p="' + esc(x.p) + '" onclick="tkWho(this.getAttribute(\'data-p\'))"><span class="l"><b>' + esc(x.p) + '</b><em>' + (x.l ? '<span class="tk-late">' + esc(x.l === 1 ? t('tkL1') : t('tkLN', { n: x.l })) + '</span>' : '') + (ok ? (x.l ? ', ' : '') + esc(t('tkOk', { n: ok })) : '') + ' ›</em></span><span class="tk-bar" aria-hidden="true"><span class="a" style="width:' + (x.l / mx * 100) + '%"></span><span class="b" style="width:' + (ok / mx * 100) + '%"></span></span></button>';
+      }).join('') + '</div>' : '');
+  }
   function renderTasks() {
+    var s0 = document.activeElement && document.activeElement.id === 'tkS' ? document.activeElement.selectionStart : -1;
+    renderTasks0();
+    var s = document.getElementById('tkS'); if (s0 >= 0 && s) { s.focus({ preventScroll: true }); try { s.setSelectionRange(s0, s0); } catch (e) {} }
+  }
+  function renderTasks0() {
     var el = document.getElementById('taskView'); if (!el) return;
     if (!TK.d) { el.innerHTML = '<div class="skel"></div><div class="skel"></div>'; return; }
     if (!TK.view) TK.view = tkOn() ? 'mine' : 'team';
@@ -1282,19 +1389,14 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       h += a.length ? tkGroups(a, false) : '<div class="tk-ok">' + esc(v !== 'mine' ? t('tkNoneOf', { p: p }) : tkOn() ? t('tkNone') : t('tkNoPerson')) + '</div>';
     } else if (v === 'team') {
       a = tkOf(''); l = a.filter(function (x) { return tkGrp(x) === 0; }).length;
-      var by = {}; a.forEach(function (x) { var k = x.to || '?'; by[k] = by[k] || { p: k, l: 0, n: 0 }; by[k].n++; if (tkGrp(x) === 0) by[k].l++; });
-      var ps = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.l - x.l || y.n - x.n || (x.p < y.p ? -1 : 1); }), mx = Math.max.apply(null, ps.map(function (x) { return x.n; }).concat([1]));
-      h += tkHead(t(l ? 'tkTeamSum' : 'tkTeamSum0', { l: l, n: a.length }), '') + (ps.length ? '<div class="tk-list">' + ps.map(function (x) {
-        var ok = x.n - x.l;
-        return '<button class="tk-r" data-p="' + esc(x.p) + '" onclick="tkWho(this.getAttribute(\'data-p\'))"><span class="l"><b>' + esc(x.p) + '</b><em>' + (x.l ? '<span class="tk-late">' + esc(x.l === 1 ? t('tkL1') : t('tkLN', { n: x.l })) + '</span>' : '') + (ok ? (x.l ? ', ' : '') + esc(t('tkOk', { n: ok })) : '') + ' ›</em></span><span class="tk-bar" aria-hidden="true"><span class="a" style="width:' + (x.l / mx * 100) + '%"></span><span class="b" style="width:' + (ok / mx * 100) + '%"></span></span></button>';
-      }).join('') + '</div>' : '');
+      h += tkHead(t(l ? 'tkTeamSum' : 'tkTeamSum0', { l: l, n: a.length }), '') + tkFindBox() + '<div class="tk-tm" role="group">' + [['p', 'tkByP'], ['a', 'tkAllT']].map(function (x) { return '<button type="button" class="' + (TK.tm === x[0] ? 'on' : '') + '" aria-pressed="' + (TK.tm === x[0]) + '" onclick="tkTm(\'' + x[0] + '\')">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><div id="tkL">' + tkTeamL() + '</div>';
     } else if (v === 'rep') {
       h += tkHead(t('tkRep'), t('tkRHint'), true) + '<div class="tk-list">' + TK.d.reps.slice().sort(function (x, y) { return (y.active - x.active) || ((x.next || '9') < (y.next || '9') ? -1 : 1); }).map(function (x) {
         return '<button class="tk-r" style="gap:3px" onclick="tkRepForm(' + x.row + ')"><b>' + esc(x.what) + '</b><small>' + esc([x.to, tkEvery(x), x.loc].filter(Boolean).join(' · ')) + '</small><em style="text-align:left" class="' + (x.active ? (x.next ? '' : 'tk-late') : 'tk-today') + '">' + esc(!x.active ? t('tkPaused') : x.next ? t('tkRNext', { d: tkFmt(x.next, true) }) : t('tkRNever')) + '</em></button>';
       }).join('') + '</div>';
     } else {
-      a = TK.d.done;
-      h += tkHead(a.length ? t('tkDoneSum', { n: a.length }) : t('tkDone'), a.length ? '' : t('tkDone0')) + a.map(function (x) { return tkCard(x, true, true); }).join('');
+      a = tkDoneA();
+      h += tkHead(TK.old ? t('tkDoneAll', { n: tkNum(a.length) }) : a.length ? t('tkDoneSum', { n: tkNum(a.length) }) : t('tkDone'), a.length ? '' : t('tkDone0')) + tkFindBox() + '<div id="tkL">' + tkDoneL() + '</div>';
     }
     el.innerHTML = h;
     tkPics();
@@ -1318,7 +1420,9 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       tkPics();
     }).withFailureHandler(function () { TK.pb = false; need.forEach(function (p) { TK.img[p] = ''; }); }).getTaskPhotos(need);
   }
-  function tkFind(row) { var r = null; TK.d.open.concat(TK.d.done).forEach(function (x) { if (x.row === row) r = x; }); return r; }
+  function tkFind(row) { var r = null; TK.d.open.concat(TK.d.done).forEach(function (x) { if (x.row === row) r = x; });
+    if (!r && TK.old) TK.old.forEach(function (x) { if (x.row === row) { r = x; TK.d.done.push(x); } }); // an older finished task joins the list, so it can be opened again
+    return r; }
   function tkSetDone(row, on) {
     var x = tkFind(row); if (!x || x.wait) return;
     var from = on ? TK.d.open : TK.d.done, to = on ? TK.d.done : TK.d.open, i = from.indexOf(x); if (i < 0) return;
@@ -1327,7 +1431,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     x.wait = true; TK.n++;
     renderTasks(); landTasks(); tkUndoBar(on ? row : 0);
     google.script.run.withSuccessHandler(function () { x.wait = false; if (x.again) { x.again = false; tkSetDone(row, !on); } }).withFailureHandler(function (e) {
-      x.wait = false; x.again = false; tkUndoBar(0); toast(tkEr(e), 5000);
+      x.wait = false; x.again = false; TK.old = null; tkUndoBar(0); toast(tkEr(e), 5000);
       TK.n++; tkFetch(true, function () { renderTasks(); landTasks(); }, function () { var k = to.indexOf(x); if (k >= 0) { to.splice(k, 1); from.push(x); } renderTasks(); landTasks(); });
     }).setTaskDone(row, x.sig, on);
   }
@@ -1348,90 +1452,105 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var x = tkFind(row); if (!x) return;
     TF = null;
     var isDone = TK.d.done.indexOf(x) >= 0, src = TK.big[x.pic] || TK.img[x.pic];
-    tkSheet(x.what, (x.pic ? '<img class="tk-big" id="tkBig" alt=""' + (src ? ' src="' + src + '"' : '') + '>' : '') + '<div class="tk-tiles"><div><small>' + esc(t('tkPlace')) + '</small><b>' + esc(x.loc || '–') + '</b></div><div><small>' + esc(t('tkTime')) + '</small><b>' + esc(x.min && x.min !== '0' ? t('tkMin', { n: x.min }) : '–') + '</b></div><div><small>' + esc(t('tkBy')) + '</small><b>' + esc(x.by || '–') + '</b></div></div><div style="font-weight:600" class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][tkGrp(x)]) + '">' + esc((isDone ? t('tkDoneOn', { d: tkFmt(x.doneDay, true) }) : tkDue(x)) + ' · ' + t('tkFor', { p: x.to })) + '</div>',
+    tkSheet(x.what, (x.pic ? '<img class="tk-big" id="tkBig" alt=""' + (src ? ' src="' + src + '"' : '') + '>' : '') + '<div class="tk-tiles"><div><small>' + esc(t('tkPlace')) + '</small><b>' + esc(x.loc || '–') + '</b></div><div><small>' + esc(t('tkTime')) + '</small><b>' + esc(x.min && x.min !== '0' ? t('tkMin', { n: x.min }) : '–') + '</b></div><div><small>' + esc(t('tkPri')) + '</small><b>' + esc(x.pri || '–') + '</b></div><div><small>' + esc(t('tkBy')) + '</small><b>' + esc(x.by || '–') + '</b></div></div><div style="font-weight:600" class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][tkGrp(x)]) + '">' + esc((isDone ? (x.doneDay ? t('tkDoneOn', { d: tkDoneD(x) }) : t('tkDoneBtn')) : tkDue(x)) + ' · ' + t('tkFor', { p: x.to })) + '</div>',
       isDone ? '<button class="tk-go" onclick="tkSetDone(' + row + ',false)">' + esc(t('tkMarkOpen')) + '</button>' : '<button class="tk-2" onclick="tkForm(' + row + ')">' + esc(t('tkEdit')) + '</button><button class="tk-go" onclick="tkSetDone(' + row + ',true)">' + esc(t('tkDoneBtn')) + '</button>');
     if (x.pic && !TK.big[x.pic]) google.script.run.withSuccessHandler(function (u) { if (!u) { var g = document.getElementById('tkBig'); if (g && !g.getAttribute('src')) g.remove(); return; } TK.big[x.pic] = u; var i = document.getElementById('tkBig'); if (i) i.src = u; }).withFailureHandler(function () {}).getTaskPhoto(x.pic);
   }
   // ---- Forms: TF holds what is chosen; the window is drawn again after every tap, typed text is kept in TF ----
+  function tkMe() { var r = ME; TK.d.people.forEach(function (p) { if (tkIs(p, ME)) r = p; }); return r; } // my name as it is written in the list
   function tkForm(row) {
     var x = row ? tkFind(row) : null;
-    TF = x ? { kind: 'task', row: row, sig: x.sig, by: x.by, to: x.to, what: x.what, loc: x.loc, due: x.due, min: x.min, time: x.time, pri: Number(x.pri) || 1, pic: x.pic } : { kind: 'task', row: 0, to: TK.who || '', what: '', loc: '', due: '', min: '', time: '', pri: 1, fkind: 'Maintenance' };
+    TF = x ? { kind: 'task', row: row, sig: x.sig, by: x.by, to: x.to, what: x.what, loc: x.loc, due: x.due, min: x.min, time: x.time, pri: Number(x.pri) || 1, pic: x.pic } : { kind: 'task', row: 0, by: tkMe(), to: TK.who || '', what: '', loc: '', due: '', min: '', time: '', pri: 1, fkind: 'Maintenance' };
     tkDraw(true);
   }
   function tkRepForm(row) {
     var x = null; TK.d.reps.forEach(function (r) { if (r.row === row) x = r; });
-    TF = x ? { kind: 'rep', row: row, sig: x.sig, to: x.to, what: x.what, loc: x.loc, min: x.min, pri: Number(x.pri) || 1, pic: x.pic, freq: x.freq, int: x.int, days: x.days.slice(), dom: String(x.dom || ''), start: x.start, active: x.active } : { kind: 'rep', row: 0, to: '', what: '', loc: '', min: '', pri: 1, freq: 'Weekly', int: 1, days: [], dom: '1', start: tkAdd(TK.d.today, 1), active: true };
+    TF = x ? { kind: 'rep', row: row, sig: x.sig, to: x.to, what: x.what, loc: x.loc, min: x.min, pri: Number(x.pri) || 1, pic: x.pic, freq: x.freq, int: x.int, days: x.days.slice(), dom: String(x.dom || ''), start: x.start, active: x.active } : { kind: 'rep', row: 0, by: tkMe(), to: '', what: '', loc: '', min: '', pri: 1, freq: 'Weekly', int: 1, days: [], dom: '1', start: tkAdd(TK.d.today, 1), active: true };
     tkDraw(true);
   }
-  function tkQ(k, label, body) { return '<div><div class="q' + (TF.miss === k ? ' miss' : '') + '" id="tkq-' + k + '">' + esc(label) + '</div>' + body + '</div>'; }
-  function tkChip(k, v, label, on) { return '<button type="button" class="tk-ch' + (on ? ' on' : '') + '" aria-pressed="' + !!on + '" data-k="' + k + '" data-v="' + esc(v) + '" onclick="tkPick(this)">' + esc(label) + '</button>'; }
-  // Chips of a list: the first n, the chosen one and "More"; w = also free text
-  function tkList(k, list, n, w) {
-    var cur = TF[k], all = TF['all_' + k], inList = list.some(function (v) { return v === cur; }), show = all ? list : list.slice(0, n);
-    if (!all && inList && show.indexOf(cur) < 0) show = show.slice(0, n - 1).concat([cur]);
-    var typed = w && (TF['txt_' + k] || (cur && !inList));
-    if (!w && cur && !inList) show = [cur].concat(show);
-    return '<div class="tk-chips">' + show.map(function (v) { return tkChip(k, v, v, !typed && v === cur); }).join('') + (!all && list.length > n ? '<button type="button" class="tk-ch more" onclick="tkAllOf(\'' + k + '\')">' + esc(t('tkMore')) + '</button>' : '') + (w ? '<button type="button" class="tk-ch more' + (typed ? ' on' : '') + '" onclick="tkType(\'' + k + '\')">' + esc(t('tkWrite')) + '</button>' : '') + '</div>' + (typed ? '<textarea class="tk-in" id="tk-' + k + '" rows="2" maxlength="500" aria-label="' + esc(t('tkWrite')) + '" oninput="TF.' + k + '=this.value">' + esc(cur) + '</textarea>' : '');
+  // ---------- Form in the style of the old AppSheet form: name on the left, field on the right (v116) ----------
+  function tkRow(k, label, req, body) { return '<div class="tk-row' + (TF.miss === k ? ' miss' : '') + '" id="tkq-' + k + '"><span class="tk-l">' + esc(label) + (req ? '<i aria-hidden="true">*</i>' : '') + '</span><div class="tk-v">' + body + '</div></div>'; }
+  var TK_ARR = '<svg class="tk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>';
+  // Dropdown that opens a list to choose from (tkPkOpen)
+  function tkDrop(k, label, req) {
+    var v = k === 'days' ? TF.days.map(tkDn).join(', ') : String(TF[k] || '');
+    return tkRow(k, label, req, '<button type="button" class="tk-fld" aria-haspopup="dialog" aria-label="' + esc(label + ': ' + v) + '" onclick="tkPkOpen(\'' + k + '\')"><span>' + esc(v) + '</span>' + TK_ARR + '</button>');
   }
-  function tkAllOf(k) { TF['all_' + k] = true; tkDraw(); }
-  function tkType(k) { if (!TF['txt_' + k]) { TF['txt_' + k] = true; if ((k === 'what' ? TK.d.whats : TK.d.places).indexOf(TF[k]) >= 0) TF[k] = ''; } tkDraw(); var e = document.getElementById('tk-' + k); if (e) e.focus(); }
-  function tkPick(b) {
-    var k = b.getAttribute('data-k'), v = b.getAttribute('data-v');
-    if (k === 'days') { var i = TF.days.indexOf(v); if (i >= 0) TF.days.splice(i, 1); else TF.days.push(v); }
-    else if (k === 'due' && v === '*') TF.dateIn = true;
-    else if (k === 'min' && v === '*') TF.minIn = true;
-    else { TF[k] = k === 'pri' || k === 'int' ? Number(v) : k === 'active' ? v === '1' : v; if (k === 'due') TF.dateIn = false; if (k === 'min') TF.minIn = false; if (k === 'what' || k === 'loc') TF['txt_' + k] = false; if (k === 'to' || k === 'loc' || k === 'what') TF['all_' + k] = false; }
-    if (TF.miss === k) TF.miss = '';
-    TF.err = '';
-    tkDraw();
+  // Short fixed list: list of [value, text]
+  function tkSel(k, label, req, list, num) {
+    return tkRow(k, label, req, '<div class="tk-selw"><select class="tk-fld" aria-label="' + esc(label) + '" onchange="tkSet(\'' + k + '\',' + (num ? 'Number(this.value)' : 'this.value') + ',1)">' + list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(TF[k]) === String(o[0]) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>' + TK_ARR + '</div>');
   }
-  function tkWhen(k) {
-    var T = TK.d.today, a = [0, 1, 2, 3].map(function (n) { return tkAdd(T, n); }), cur = TF[k], other = TF.dateIn || (cur && a.indexOf(cur) < 0);
-    return '<div class="tk-chips">' + a.map(function (d, i) { return tkChip(k, d, i === 0 ? t('tkToday') : i === 1 ? t('tkTom') : tkFmt(d, true), !other && d === cur); }).join('') + tkChip(k, '*', t('tkOther'), other) + '</div>' + (other ? '<input class="tk-in" type="date" aria-label="' + esc(t('tkOther')) + '" value="' + esc(cur) + '" onchange="TF.' + k + '=this.value">' : '');
+  function tkInp(k, label, req, type, max) {
+    var v = String(TF[k] || ''); if (type === 'time' && v.length === 4) v = '0' + v;
+    var ic = type === 'date' ? '<svg class="tk-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>' : type === 'time' ? '<svg class="tk-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>' : '';
+    return tkRow(k, label, req, type === 'area' ? '<textarea class="tk-fld" rows="3" maxlength="' + max + '" aria-label="' + esc(label) + '" oninput="tkSet(\'' + k + '\',this.value)">' + esc(v) + '</textarea>' : '<div class="tk-selw"><input class="tk-fld" type="' + type + '"' + (max ? ' maxlength="' + max + '"' : '') + ' aria-label="' + esc(label) + '" value="' + esc(v) + '" oninput="tkSet(\'' + k + '\',this.value)">' + ic + '</div>');
   }
-  function tkMinQ() { var a = ['10', '20', '30', '60'], cur = String(TF.min), other = TF.minIn || (cur !== '' && a.indexOf(cur) < 0); return '<div class="tk-chips">' + a.map(function (m) { return tkChip('min', m, m, !other && m === cur); }).join('') + tkChip('min', '*', t('tkOtherN'), other) + '</div>' + (other ? '<input class="tk-in" type="number" inputmode="numeric" min="0" max="1440" aria-label="' + esc(t('tkQMin')) + '" value="' + esc(cur) + '" oninput="TF.min=this.value">' : ''); }
-  function tkPriQ() { return tkQ('pri', t('tkPri'), '<div class="tk-chips">' + [1, 2, 3].map(function (n) { return tkChip('pri', n, t('tkP' + n), TF.pri === n); }).join('') + '</div>'); }
-  function tkPhotoQ() { var u = TF.photo || TK.img[TF.pic]; return '<button type="button" class="tk-foto" onclick="tkPickPhoto()">' + (u ? '<img alt="" src="' + u + '">' + esc(t('tkPhotoNew')) : TK_CAM + esc(t('tkPhoto'))) + '</button>'; }
+  function tkSet(k, v, draw) { TF[k] = v; TF.err = ''; if (TF.miss === k) { TF.miss = ''; var q = document.getElementById('tkq-' + k); if (q) q.classList.remove('miss'); } if (draw) tkDraw(); }
+  function tkMinQ(req) {
+    var v = esc(TF.min == null ? '' : TF.min), l = t('tkQMin');
+    return tkRow('min', l, req, '<div class="tk-step tk-fld"><input id="tkMinI" type="number" inputmode="numeric" min="0" max="1440" placeholder="0" aria-label="' + esc(l) + '" value="' + v + '" oninput="tkSet(\'min\',this.value)"><button type="button" aria-label="-5" onclick="tkStep(-5)">&minus;</button><button type="button" aria-label="+5" onclick="tkStep(5)">+</button></div>');
+  }
+  function tkStep(n) { var v = Math.max(0, Math.min(1440, (Number(TF.min) || 0) + n)); tkSet('min', String(v)); document.getElementById('tkMinI').value = v; }
+  function tkPriQ() { return tkRow('pri', t('tkPri'), true, '<div class="tk-seg" role="group" aria-label="' + esc(t('tkPri')) + '">' + [1, 2, 3].map(function (n) { return '<button type="button" class="' + (TF.pri === n ? 'on' : '') + '" aria-pressed="' + (TF.pri === n) + '" data-pri="' + n + '" onclick="tkSet(\'pri\',' + n + ',1)">' + n + '</button>'; }).join('') + '</div>'); }
+  function tkPhotoQ() { var u = TF.photo || TK.img[TF.pic]; return tkRow('photo', t('tkPhoto'), false, '<button type="button" class="tk-fld tk-foto" aria-label="' + esc(t(u ? 'tkPhotoNew' : 'tkPhoto')) + '" onclick="tkPickPhoto()">' + (u ? '<img alt="" src="' + u + '">' : TK_CAM) + '</button>'); }
+  // The list window of a dropdown: search, choose, or add an own text (only task and place)
+  var PK = null;
+  function tkPkOpen(k) {
+    var D = TK.d, lab = { by: 'tkQBy', to: 'tkQWho', what: 'tkQWhat', loc: 'tkQWhere', days: 'tkQDays' };
+    PK = { k: k, multi: k === 'days', free: k === 'what' ? 500 : k === 'loc' ? (TF.kind === 'fac' ? 120 : 300) : 0, list: k === 'days' ? ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'] : (k === 'what' ? D.whats : k === 'loc' ? D.places : D.people).slice() };
+    var cur = TF[k]; if (!PK.multi && cur && PK.list.indexOf(cur) < 0) PK.list.unshift(cur);
+    tkPkClose(true);
+    document.body.insertAdjacentHTML('beforeend', '<div class="tk-pk" id="tkPk" onclick="if(event.target===this)tkPkClose()" onkeydown="if(event.key===\'Escape\'){event.stopPropagation();tkPkClose();}"><div class="tk-pkb" role="dialog" aria-modal="true" aria-label="' + esc(t(lab[k])) + '"><h3>' + esc(t(lab[k])) + '</h3>' + (PK.multi ? '' : '<input class="tk-fld" id="tkPkQ" type="text" autocomplete="off"' + (PK.free ? ' maxlength="' + PK.free + '"' : '') + ' placeholder="' + esc(t(PK.free ? 'tkPkAdd' : 'tkPkFind')) + '" aria-label="' + esc(t(PK.free ? 'tkPkAdd' : 'tkPkFind')) + '" oninput="tkPkDraw()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();tkPkEnter();}">') + '<div class="tk-pkl" id="tkPkL"></div><div class="tk-pkf"><button type="button" onclick="tkPkClose()">' + esc(t(PK.multi ? 'tkPkOk' : 'tkCancel')) + '</button></div></div></div>');
+    tkPkDraw();
+    var on = document.querySelector('#tkPkL .on'); if (on) on.scrollIntoView({ block: 'center' });
+    if (!PK.multi && window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches) document.getElementById('tkPkQ').focus(); // on a phone the keyboard would cover the list
+  }
+  function tkPkDraw() {
+    var e = document.getElementById('tkPkQ'), q = e ? e.value.trim() : '', n = lsNorm(q);
+    PK.hits = PK.list.filter(function (v) { return !n || lsNorm(v).indexOf(n) >= 0; });
+    PK.add = PK.free && q && !PK.list.some(function (v) { return lsNorm(v) === n; }) ? q : '';
+    document.getElementById('tkPkL').innerHTML = (PK.add ? '<button type="button" class="tk-pko add" onclick="tkPkPick(-1)"><b>+</b><span>' + esc(t('tkPkNew', { x: PK.add })) + '</span></button>' : '') + PK.hits.map(function (v, i) { var on = PK.multi ? TF.days.indexOf(v) >= 0 : TF[PK.k] === v; return '<button type="button" class="tk-pko' + (on ? ' on' : '') + (PK.multi ? ' sq' : '') + '" aria-pressed="' + on + '" onclick="tkPkPick(' + i + ')"><b></b><span>' + esc(PK.multi ? tkDn(v) : v) + '</span></button>'; }).join('') + (PK.hits.length || PK.add ? '' : '<div class="ls-none">' + esc(t('landSearchNone')) + '</div>');
+  }
+  function tkPkPick(i) {
+    var v = i < 0 ? PK.add : PK.hits[i];
+    if (PK.multi) { var j = TF.days.indexOf(v); if (j >= 0) TF.days.splice(j, 1); else TF.days.push(v); TF.days.sort(function (a, b) { return PK.list.indexOf(a) - PK.list.indexOf(b); }); tkSet('days', TF.days); tkPkDraw(); return; }
+    tkSet(PK.k, v); tkPkClose();
+  }
+  function tkPkEnter() { if (PK.hits.length === 1 && !PK.add) tkPkPick(0); else if (PK.add) tkPkPick(-1); else { var n = lsNorm(document.getElementById('tkPkQ').value.trim()); PK.hits.some(function (v, i) { if (lsNorm(v) === n) { tkPkPick(i); return true; } }); } }
+  function tkPkClose(quiet) { var e = document.getElementById('tkPk'); if (!e) return; e.remove(); if (!quiet && TF && document.getElementById('tkF')) { tkDraw(); var f = document.querySelector('#tkq-' + PK.k + ' .tk-fld'); if (f) f.focus({ preventScroll: true }); } }
   function tkPickPhoto() {
     var i = document.createElement('input'), F = TF; i.type = 'file'; i.accept = 'image/*';
     i.onchange = function () { if (i.files && i.files[0]) fbCompress(i.files[0], function (u) { if (TF !== F) return; if (u) TF.photo = u; else TF.err = t('fbPhBad'); tkDraw(); }); };
     i.click();
   }
   function tkDraw(first) {
-    var F = TF, D = TK.d, h = '', title, go;
+    var F = TF, h = '', title, by = F.row ? '' : tkDrop('by', t('tkQBy'), true);
     if (F.kind === 'rep') {
-      title = t('tkRT'); go = t('tkSave');
-      var u = F.freq === 'Daily' ? 'D' : F.freq === 'Weekly' ? 'W' : 'M';
-      h = tkQ('what', t('tkQWhat'), tkList('what', D.whats, 6, true)) + tkQ('to', t('tkQWho'), tkList('to', D.people, 7)) + tkQ('loc', t('tkQWhere'), tkList('loc', D.places, 7, true)) +
-        tkQ('freq', t('tkQFreq'), '<div class="tk-chips">' + [['Daily', 'tkDaily'], ['Weekly', 'tkWeekly'], ['Monthly', 'tkMonthly']].map(function (x) { return tkChip('freq', x[0], t(x[1]), F.freq === x[0]); }).join('') + '</div>') +
-        (F.freq === 'Weekly' ? tkQ('days', t('tkQDays'), '<div class="tk-chips">' + ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'].map(function (d) { return tkChip('days', d, tkDn(d), F.days.indexOf(d) >= 0); }).join('') + '</div>') : '') +
-        (F.freq === 'Monthly' ? tkQ('dom', t('tkQDom'), '<select class="tk-in" style="margin-top:0" aria-label="' + esc(t('tkQDom')) + '" onchange="TF.dom=this.value">' + Array.apply(null, Array(31)).map(function (_, i) { return '<option' + (F.dom === String(i + 1) ? ' selected' : '') + '>' + (i + 1) + '</option>'; }).join('') + '<option value="EOM"' + (F.dom.toUpperCase() === 'EOM' ? ' selected' : '') + '>' + esc(t('tkEom')) + '</option></select>') : '') +
-        (F.freq ? tkQ('int', t('tkQInt'), '<div class="tk-chips">' + [1, 2, 3, 4].map(function (n) { return tkChip('int', n, n === 1 ? t('tkInt' + u + '1') : t('tkInt' + u, { n: n }), F.int === n); }).join('') + '</div>') : '') +
-        tkQ('start', t('tkQStart'), '<input class="tk-in" style="margin-top:0" type="date" aria-label="' + esc(t('tkQStart')) + '" value="' + esc(F.start) + '" onchange="TF.start=this.value">') + tkQ('min', t('tkQMin'), tkMinQ()) + tkPriQ() + tkPhotoQ() +
-        tkQ('active', t('tkQState'), '<div class="tk-chips">' + tkChip('active', '1', t('tkActive'), F.active) + tkChip('active', '0', t('tkPaused'), !F.active) + '</div>');
+      title = t('tkRT');
+      var u = F.freq === 'Daily' ? 'D' : F.freq === 'Weekly' ? 'W' : 'M', dom = Array.apply(null, Array(31)).map(function (_, i) { return [i + 1, i + 1]; }).concat([['EOM', t('tkEom')]]);
+      h = by + tkDrop('to', t('tkQWho'), true) + tkDrop('what', t('tkQWhat'), true) + tkDrop('loc', t('tkQWhere')) + tkPhotoQ() + tkPriQ() +
+        tkSel('freq', t('tkQFreq'), true, (F.freq ? [] : [['', '']]).concat([['Daily', t('tkDaily')], ['Weekly', t('tkWeekly')], ['Monthly', t('tkMonthly')]])) +
+        (F.freq === 'Weekly' ? tkDrop('days', t('tkQDays'), true) : '') + (F.freq === 'Monthly' ? tkSel('dom', t('tkQDom'), true, dom) : '') +
+        (F.freq ? tkSel('int', t('tkQInt'), true, [1, 2, 3, 4].concat(F.int > 4 ? [F.int] : []).map(function (n) { return [n, n === 1 ? t('tkInt' + u + '1') : t('tkInt' + u, { n: n })]; }), true) : '') +
+        tkInp('start', t('tkQStart'), true, 'date') + tkMinQ(false) + tkRow('active', t('tkQState'), true, '<div class="tk-selw"><select class="tk-fld" aria-label="' + esc(t('tkQState')) + '" onchange="tkSet(\'active\',this.value===\'1\')"><option value="1"' + (F.active ? ' selected' : '') + '>' + esc(t('tkActive')) + '</option><option value="0"' + (F.active ? '' : ' selected') + '>' + esc(t('tkPaused')) + '</option></select>' + TK_ARR + '</div>');
     } else {
       title = t(F.row ? 'tkEditT' : 'tkNewT');
-      if (!F.row) h += '<div class="tk-chips">' + tkChip('kind', 'task', t('tkKTask'), F.kind === 'task') + tkChip('kind', 'fac', t('tkKFac'), F.kind === 'fac') + '</div>';
-      h += tkPhotoQ();
+      if (!F.row) h += '<div class="subtabs tk-kind">' + [['task', 'tkKTask'], ['fac', 'tkKFac']].map(function (x) { return '<button type="button" class="subtab' + (F.kind === x[0] ? ' on' : '') + '" aria-pressed="' + (F.kind === x[0]) + '" data-kind="' + x[0] + '" onclick="TF.miss=\'\';tkSet(\'kind\',\'' + x[0] + '\',1)">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>';
       if (F.kind === 'fac') {
-        go = t('tkFSend');
-        h += tkQ('name', t('tkFName'), '<input class="tk-in" style="margin-top:0" maxlength="120" aria-label="' + esc(t('tkFName')) + '" value="' + esc(F.name || '') + '" oninput="TF.name=this.value">') + tkQ('fwhat', t('tkFWhat'), '<textarea class="tk-in" style="margin-top:0" rows="3" maxlength="500" aria-label="' + esc(t('tkFWhat')) + '" oninput="TF.fwhat=this.value">' + esc(F.fwhat || '') + '</textarea>') + tkQ('loc', t('tkQWhere'), tkList('loc', D.places, 7, true)) + tkQ('due', t('tkQWhen'), tkWhen('due')) +
-          tkQ('fkind', t('tkFKind'), '<div class="tk-chips">' + tkChip('fkind', 'Maintenance', t('tkFM'), F.fkind === 'Maintenance') + tkChip('fkind', 'Project', t('tkFP'), F.fkind === 'Project') + '</div>') + tkPriQ() + tkQ('mat', t('tkFMat'), '<input class="tk-in" style="margin-top:0" maxlength="300" aria-label="' + esc(t('tkFMat')) + '" value="' + esc(F.mat || '') + '" oninput="TF.mat=this.value">');
+        h += by + tkInp('name', t('tkFName'), true, 'text', 120) + tkDrop('loc', t('tkQWhere'), true) + tkInp('fwhat', t('tkFWhat'), true, 'area', 500) + tkPriQ() + tkInp('due', t('tkQWhen'), true, 'date') + tkSel('fkind', t('tkFKind'), true, [['Maintenance', t('tkFM')], ['Project', t('tkFP')]]) + tkPhotoQ() + tkInp('mat', t('tkFMat'), false, 'text', 300);
       } else {
-        go = F.row ? t('tkSave') : F.to ? t('tkSend', { p: F.to }) : t('tkSave');
-        h += tkQ('to', t('tkQWho'), tkList('to', D.people, 7)) + tkQ('what', t('tkQWhat'), tkList('what', D.whats, 6, true)) + tkQ('loc', t('tkQWhere'), tkList('loc', D.places, 7, true)) + tkQ('due', t('tkQWhen'), tkWhen('due')) + tkQ('min', t('tkQMin'), tkMinQ()) +
-          (F.more || F.time || F.pri !== 1 ? tkQ('time', t('tkHour'), '<input class="tk-in" style="margin-top:0" type="time" aria-label="' + esc(t('tkHour')) + '" value="' + esc(F.time && F.time.length === 4 ? '0' + F.time : F.time) + '" onchange="TF.time=this.value">') + tkPriQ() : '<button type="button" class="ln-btn" onclick="TF.more=true;tkDraw()">' + esc(t('tkOpt')) + '</button>');
+        h += by + tkDrop('to', t('tkQWho'), true) + tkDrop('what', t('tkQWhat'), true) + tkDrop('loc', t('tkQWhere')) + tkPhotoQ() + tkPriQ() + tkInp('due', t('tkQWhen'), true, 'date') + tkInp('time', t('tkHour'), false, 'time') + tkMinQ(true);
       }
     }
     if (F.err) h = '<div class="tk-err" role="alert">' + esc(F.err) + '</div>' + h;
-    var foot = '<button class="tk-go" id="tkGoB" onclick="tkSaveForm()"' + (F.busy ? ' disabled' : '') + '>' + esc(F.busy ? t('tkSaving') : go) + '</button>', el = document.getElementById('tkF');
+    var foot = '<button class="tk-2" onclick="closeLnForm()">' + esc(t('tkCancel')) + '</button><button class="tk-go" id="tkGoB" onclick="tkSaveForm()"' + (F.busy ? ' disabled' : '') + '>' + esc(F.busy ? t('tkSaving') : t('tkSave')) + '</button>', el = document.getElementById('tkF');
     if (first || !el) { tkSheet(title, h, foot); return; }
     var y = el.scrollTop; el.innerHTML = h; el.scrollTop = y; document.getElementById('tkFt').innerHTML = foot;
   }
   function tkSaveForm() {
-    var F = TF, miss = '', lab = { to: 'tkQWho', what: 'tkQWhat', due: 'tkQWhen', min: 'tkQMin', name: 'tkFName', fwhat: 'tkFWhat', loc: 'tkQWhere', freq: 'tkQFreq', days: 'tkQDays', start: 'tkQStart' };
+    var F = TF, miss = '', lab = { by: 'tkQBy', to: 'tkQWho', what: 'tkQWhat', due: 'tkQWhen', min: 'tkQMin', name: 'tkFName', fwhat: 'tkFWhat', loc: 'tkQWhere', freq: 'tkQFreq', days: 'tkQDays', start: 'tkQStart' };
     if (!F || F.busy) return;
-    (F.kind === 'fac' ? ['name', 'fwhat', 'loc', 'due'] : F.kind === 'rep' ? ['what', 'to', 'freq'].concat(F.freq === 'Weekly' ? ['days'] : [], ['start']) : ['to', 'what', 'due', 'min']).forEach(function (k) { if (!miss && !(k === 'days' ? F.days.length : String(F[k] == null ? '' : F[k]).trim())) miss = k; });
+    (F.kind === 'fac' ? ['by', 'name', 'loc', 'fwhat', 'due'] : F.kind === 'rep' ? (F.row ? [] : ['by']).concat(['to', 'what', 'freq']).concat(F.freq === 'Weekly' ? ['days'] : [], ['start']) : (F.row ? [] : ['by']).concat(['to', 'what', 'due', 'min'])).forEach(function (k) { if (!miss && !(k === 'days' ? F.days.length : String(F[k] == null ? '' : F[k]).trim())) miss = k; });
     if (miss) { F.miss = miss; F.err = ''; tkDraw(); toast(t('tkMissing', { x: t(lab[miss]) }), 3000); var q = document.getElementById('tkq-' + miss); if (q) q.scrollIntoView({ block: 'center' }); return; }
     F.busy = true; F.err = ''; tkDraw();
     var run = google.script.run.withSuccessHandler(function (d) {
@@ -1439,9 +1558,9 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       if (TF === F) { TF = null; closeLnForm(); }
       renderTasks(); landTasks(); toast(F.kind === 'fac' ? t('tkFSent') : F.row || F.kind === 'rep' ? t('tkSaved') : t('tkSent', { p: F.to }), 3000);
     }).withFailureHandler(function (e) { F.busy = false; F.err = tkEr(e); if (/changed in the meantime/.test(errMsg(e))) { TK.n++; tkFetch(true, function () { renderTasks(); }); }; if (TF === F && document.getElementById('tkF')) { tkDraw(); document.getElementById('tkF').scrollTop = 0; } else toast(F.err, 5000); });
-    if (F.kind === 'fac') run.saveFacilityTask({ by: ME, name: F.name, what: F.fwhat, loc: F.loc, due: F.due, pri: F.pri, kind: F.fkind, mat: F.mat, photo: F.photo });
-    else if (F.kind === 'rep') run.saveRepeatTask({ row: F.row, sig: F.sig, by: ME, to: F.to, what: F.what, loc: F.loc, min: F.min, pri: F.pri, freq: F.freq, int: F.int, days: F.days, dom: F.dom, start: F.start, active: F.active, photo: F.photo });
-    else run.saveTask({ row: F.row, sig: F.sig, by: F.row ? (F.by || ME) : ME, to: F.to, what: F.what, loc: F.loc, due: F.due, min: F.min, time: F.time, pri: F.pri, photo: F.photo });
+    if (F.kind === 'fac') run.saveFacilityTask({ by: F.by, name: F.name, what: F.fwhat, loc: F.loc, due: F.due, pri: F.pri, kind: F.fkind, mat: F.mat, photo: F.photo });
+    else if (F.kind === 'rep') run.saveRepeatTask({ row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, min: F.min, pri: F.pri, freq: F.freq, int: F.int, days: F.days, dom: F.dom, start: F.start, active: F.active, photo: F.photo });
+    else run.saveTask({ row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, due: F.due, min: F.min, time: F.time, pri: F.pri, photo: F.photo });
   }
   var TAB_HIST = [], CUR_TAB = 'land', PM_SEC = 'perf'; // PM_SEC: which part of the Performance tab shows (perf or mil) // tabs visited before (the Back button goes to the last one)
   var LANG = 'es';
@@ -1465,7 +1584,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     document.getElementById('lgEs').classList.toggle('on', LANG === 'es');
     document.getElementById('lgEn').classList.toggle('on', LANG === 'en');
     renderLanding(); updateChip();
-    var lq0 = document.getElementById('landQ'); if (lq0) lq0.placeholder = t('landSearchPh');
+    var lq0 = document.getElementById('landQ'); if (lq0) { lq0.placeholder = t('landSearchPh'); lq0.setAttribute('aria-label', t('landSearchPh')); document.getElementById('srBtn').setAttribute('aria-label', t('srBtn')); document.getElementById('srBtn').title = t('srBtn'); document.getElementById('srX').setAttribute('aria-label', t('srX')); document.getElementById('brand').setAttribute('aria-label', 'CTG App, ' + t('home')); }
     if (S.review) setBrand(S.manager, t('scoring')); else setBrand('CTG App', '');
     updateSaveBar();
   }
@@ -1605,7 +1724,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   function fbBlocked() {
     var lg = document.getElementById('login'), um = document.getElementById('uMenu');
-    return S.review || document.hidden || CUR_TAB !== 'land' || !!document.querySelector('.det-back, .raw-back, .toast') || (lg && !lg.classList.contains('hidden')) || (um && !um.classList.contains('hidden')) || document.documentElement.style.overflow === 'hidden';
+    return S.review || document.hidden || CUR_TAB !== 'land' || !!document.querySelector('.det-back, .raw-back, .toast, .sr-back:not(.hidden)') || (lg && !lg.classList.contains('hidden')) || (um && !um.classList.contains('hidden')) || document.documentElement.style.overflow === 'hidden';
   }
   function fbSchedule() {
     if (FB.timer || FB.shown || FB.open || !fbEligible()) return;
@@ -1779,6 +1898,8 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var chip = document.getElementById('meChip');
     var on = !!ME && !S.review;
     chip.classList.toggle('hidden', !on);
+    document.getElementById('srBtn').classList.toggle('hidden', !on);
+    if (!on) srClose();
     if (!on) document.getElementById('uMenu').classList.add('hidden');
     document.getElementById('meAv').textContent = ME ? ME.charAt(0).toUpperCase() : '';
     document.getElementById('meNm').textContent = ME;
@@ -1855,22 +1976,24 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     document.getElementById('landDate').textContent = d;
   }
   // ---------- Back and Home (top bar, always there) ----------
-  function navOverlay() { return !!(document.getElementById('lnBack') || document.getElementById('wwBack') || SCD || DET); }
+  function navOverlay() { return !!(srOn() || document.getElementById('tkPk') || document.getElementById('lnBack') || document.getElementById('wwBack') || SCD || DET); }
   function navInner() { return navOverlay() || S.review || (CUR_TAB === 'task' && !!TK.who) || (CUR_TAB === 'start' && (LN_VIEW >= 0 || (LN_ASK && ME))); }
   function updateNav() {
-    var b = document.getElementById('navBack'), h = document.getElementById('navHome');
-    if (!b || !h) return;
+    var b = document.getElementById('navBack');
+    if (!b) return;
     b.disabled = !(navInner() || TAB_HIST.length);
-    h.disabled = !navInner() && CUR_TAB === 'land';
   }
   setInterval(updateNav, 300);
   function navCloseOverlays() {
+    srClose(); tkPkClose(true);
     if (document.getElementById('lnBack')) closeLnForm();
     if (document.getElementById('wwBack')) closeWw();
     if (SCD) closeScore();
     if (DET) closeDetail();
   }
   function navBack() {
+    if (srOn()) { srClose(); updateNav(); return; }
+    if (document.getElementById('tkPk')) { tkPkClose(); updateNav(); return; }
     if (document.getElementById('lnBack')) { closeLnForm(); updateNav(); return; }
     if (document.getElementById('wwBack')) { closeWw(); updateNav(); return; }
     if (SCD) { closeScore(); updateNav(); return; }
@@ -1967,29 +2090,43 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       if (!/^https?:\/\//i.test(String(l.link || ''))) return;
       out.push({ link: l.link, title: l.title, sub: l.theme, hay: lsNorm(l.title + ' ' + (l.desc || '') + ' ' + (l.descEn || '') + ' ' + (l.theme || '')) });
     });
+    if (TK.d) TK.d.open.forEach(function (x) { out.push({ title: x.what, sub: t('tkIsTask', { p: x.to }), go: function () { showTab('task'); tkOpen(x.row); }, task: true, hay: lsNorm([x.what, x.loc, x.to, x.by].join(' ')) }); });
     LS_ITEMS = out;
   }
-  function lsRun() {
-    var el = document.getElementById('landRes'), q = document.getElementById('landQ');
-    if (!el || !q) return;
-    var words = lsNorm(q.value).split(/\s+/).filter(Boolean);
-    if (!words.length) { el.innerHTML = ''; el.classList.add('hidden'); LS_HITS = []; return; }
-    lsBuild();
-    LS_HITS = LS_ITEMS.filter(function (it) { return words.every(function (w) { return it.hay.indexOf(w) >= 0; }); }).slice(0, 8);
-    el.classList.remove('hidden');
-    if (!LS_HITS.length) { el.innerHTML = '<div class="ls-none">' + esc(t('landSearchNone')) + '</div>'; return; }
-    el.innerHTML = LS_HITS.map(function (it, i) {
-      if (it.link) return '<a class="ls-it" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer" onclick="lsClear()"><b>' + esc(it.title) + '</b><span>' + esc(it.sub) + '</span></a>';
-      return '<button class="ls-it" type="button" onclick="lsGo(' + i + ')"><b>' + esc(t(it.k)) + '</b><span>' + esc(it.par ? t(it.par) : '') + '</span></button>';
-    }).join('');
+  // The search window (button in the top bar, on every page)
+  function srOn() { var b = document.getElementById('srBack'); return !!b && !b.classList.contains('hidden'); }
+  function srOpen() {
+    document.getElementById('uMenu').classList.add('hidden');
+    document.getElementById('srBack').classList.remove('hidden');
+    if (!LINKS) loadLinks();
+    tkFetch(false, lsRun);
+    var q = document.getElementById('landQ'); q.value = ''; lsRun(); q.focus();
   }
-  function lsClear() { var q = document.getElementById('landQ'); if (q) q.value = ''; lsRun(); }
-  function lsGo(i) { var it = LS_HITS[i]; lsClear(); if (it && it.go) it.go(); }
+  function srClose() {
+    if (!srOn()) return;
+    document.getElementById('srBack').classList.add('hidden');
+    document.getElementById('landQ').blur();
+  }
+  function lsRun() {
+    if (!srOn()) return;
+    var el = document.getElementById('landRes'), words = lsNorm(document.getElementById('landQ').value).split(/\s+/).filter(Boolean);
+    lsBuild();
+    if (words.length) {
+      var first = function (it) { return lsNorm(it.k ? t(it.k) : it.title).indexOf(words[0]) === 0 ? 0 : 1; };
+      LS_HITS = LS_ITEMS.filter(function (it) { return words.every(function (w) { return it.hay.indexOf(w) >= 0; }); }).sort(function (a, b) { return first(a) - first(b); }).slice(0, 20);
+    } else LS_HITS = LS_ITEMS.filter(function (it) { return it.k && !it.par; }); // nothing typed yet: the main pages
+    var wait = words.length && !LINKS ? '<div class="ls-none">' + esc(t('srLoad')) + '</div>' : '';
+    el.innerHTML = LS_HITS.map(function (it, i) {
+      if (it.link) return '<a class="ls-it" href="' + esc(it.link) + '" target="_blank" rel="noopener noreferrer" onclick="srClose()"><b>' + esc(it.title) + '</b><span>' + esc(it.sub) + '</span></a>';
+      return '<button class="ls-it" type="button" onclick="lsGo(' + i + ')"><b>' + esc(it.k ? t(it.k) : it.title) + '</b><span>' + esc(it.k ? (it.par ? t(it.par) : '') : it.sub) + '</span></button>';
+    }).join('') + (wait || (LS_HITS.length ? '' : '<div class="ls-none">' + esc(t('landSearchNone')) + '</div>'));
+  }
+  function lsGo(i) { var it = LS_HITS[i]; srClose(); if (it && it.go) it.go(); }
   function lsKey(ev) {
-    if (ev.key === 'Escape') { lsClear(); return; }
-    if (ev.key !== 'Enter' || !LS_HITS.length) return;
+    if (ev.key === 'Escape') { srClose(); return; }
+    if (ev.key !== 'Enter' || !LS_HITS.length || !ev.target.value.trim()) return;
     var it = LS_HITS[0];
-    if (it.link) { window.open(it.link, '_blank', 'noopener'); lsClear(); } else lsGo(0);
+    if (it.link) { window.open(it.link, '_blank', 'noopener'); srClose(); } else lsGo(0);
   }
   function goPerf(sub) { PM_SEC = 'perf'; showTab('perf'); showPerf(sub); }
   function pmSet(sec) { PM_SEC = sec === 'mil' ? 'mil' : 'perf'; showTab('perf', true); }
