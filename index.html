@@ -951,6 +951,25 @@
     main { padding-left: max(16px, var(--sl)); padding-right: max(16px, var(--sr)); padding-bottom: calc(80px + max(12px, var(--sb))); }
     .tk-undo { bottom: calc(68px + max(12px, var(--sb))); } .toast { bottom: calc(74px + max(12px, var(--sb))); } body:has(#tkUndo) .toast { bottom: calc(134px + max(12px, var(--sb))); }
   }
+  /* ---- v120: links as app icons ---- */
+  .ap-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 104px)); gap: 14px 8px; }
+  .ap { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: none; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .ap-i { width: 56px; height: 56px; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; box-shadow: 0 0 0 1px rgba(19,36,26,.08); } .ap-i.w { background: var(--card); box-shadow: 0 0 0 1px var(--line); } .ap-i.sk { background: var(--track); box-shadow: none; }
+  .ap-i img { width: 100%; height: 100%; object-fit: cover; display: block; } .ap-i svg.dsi, .ap-i svg { width: 34px; height: 34px; margin: 0; }
+  .ap:active .ap-i { transform: scale(.94); } .ap:hover .ap-n { text-decoration: underline; } .ap:focus-visible { outline: 2px solid var(--leaf); outline-offset: 4px; border-radius: 10px; }
+  .ap-n { font-size: 13px; line-height: 1.2; font-weight: 600; max-width: 100%; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ap-h { display: flex; align-items: center; justify-content: space-between; } .ap-h span { margin: 0; color: inherit; font-weight: inherit; } .ap-h button { min-height: 44px; margin: -14px 0; padding: 0 2px 0 16px; border: 0; background: none; color: var(--leaf); font-family: var(--body); font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  .ap-th { margin: 20px 2px 8px; } .ap-th button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-family: var(--display); font-size: 20px; font-weight: 700; cursor: pointer; } .ap-th span { margin-left: 6px; color: var(--ink-3); font-family: var(--body); font-size: 14px; font-weight: 600; }
+  .ln-feat { flex-direction: row; align-items: center; gap: 12px; min-height: 0; padding: 10px 14px; } .ln-feat .ln-go { display: none; } .ln-feat .ln-fd { display: none; }
+  .ln-tc { min-height: 0; padding: 12px 14px; } .ln-tc b { margin-top: 0; } .ln-tc.new { min-height: 64px; }
+  .ln-ra { padding-top: 9px; padding-bottom: 9px; }
+  @media (max-width: 374px) { .ap-g .ap-n, #landView .land-card.quick .lc-t { font-size: 11.5px !important; } }
+  @media (max-width: 767px) {
+    .ap-g { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 6px; } .ap-n { font-size: 12.5px; }
+    #landView .land-grid.quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    #landView .land-card.quick { flex-direction: column; gap: 6px; min-height: 0; padding: 0; border: 0; background: none; border-radius: 10px; justify-content: flex-start; } #landView .land-card.quick .lc-ic { width: 56px; height: 56px; border-radius: 14px; } #landView .land-card.quick .lc-ic svg { width: 28px; height: 28px; }
+    #landView .land-card.quick .lc-t { align-self: center; font-family: var(--body); font-size: 12.5px; line-height: 1.2; font-weight: 600; letter-spacing: 0; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -997,6 +1016,7 @@
     <div id="landView">
       <div class="hero"><div class="hero-hi" id="landHi"></div><div class="hero-date" id="landDate"></div></div>
       <div id="landTasks"></div>
+      <div id="landApps"></div>
       <div id="landStatus"></div>
       <div id="landPerf"></div>
       <div class="sec-title" id="landSecT" data-i18n="landSec"></div>
@@ -1300,14 +1320,14 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // ---------- v114: Tasks tab (data: sheet CG Task Request, the same rows the AppSheet app uses) ----------
   Object.assign(I18N.es, { tkTab: 'Tareas', landTaskD: 'Tus tareas y las del equipo', tkMine: 'Mis tareas', tkTeam: 'Equipo', tkRep: 'Se repiten', tkDone: 'Hechas', tkNew: '+ Nueva', tkSum: '{n} abiertas, {l} atrasadas', tkSum0: '{n} abiertas, ninguna atrasada', tkNone: 'No tienes tareas abiertas. ¡Buen trabajo!', tkNoneOf: '{p} no tiene tareas abiertas.', tkNoPerson: 'No estás en la lista de personas de las tareas. Aquí están las del equipo.',
     tkLate: 'Atrasadas', tkToday: 'Hoy', tkNext: 'Próximas', tkFrom: 'de {p}', tkFor: 'para {p}', tkMin: '{n} min', tkDueLate: 'Era para el {d}, {n} días tarde', tkDueLate1: 'Era para ayer', tkDueToday: 'Hoy', tkDueTom: 'Mañana, {d}', tkMark: 'Marcar hecho', tkMarkOpen: 'Abrir otra vez', tkIsDone: 'Tarea hecha', tkUndo: 'Deshacer', tkErr: 'No se pudieron cargar las tareas: ', tkRetry: 'Intentar otra vez',
-    tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
+    apT: 'Apps y enlaces', apAll: 'Ver todos', tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
     tkPlace: 'Lugar', tkTime: 'Tiempo', tkBy: 'De', tkPerson: 'Para', tkDoneBtn: 'Hecho', tkEdit: 'Cambiar', tkSaving: 'Guardando…', tkSaved: 'Guardado', tkSent: 'Enviado a {p}', tkNoPlace: 'Sin lugar',
     tkNewT: 'Nueva tarea', tkEditT: 'Cambiar tarea', tkKTask: 'Tarea', tkKFac: 'Facility', tkPhoto: 'Foto', tkPhotoNew: 'Cambiar foto', tkQWho: 'Enviar tarea a', tkQWhat: 'Qué hacer', tkQWhere: 'Lugar', tkQWhen: 'Fecha límite', tkQMin: 'Minutos', tkQBy: 'Solicitante', tkPkAdd: 'Buscar o escribir', tkPkFind: 'Buscar', tkPkNew: 'Añadir “{x}”', tkPkOk: 'Listo', tkCancel: 'Cancelar', tkHour: 'Hora', tkPri: 'Prioridad', tkSave: 'Guardar', tkMissing: 'Falta: {x}', tkTom: 'Mañana',
     tkFName: 'Trabajo', tkFWhat: 'Qué hay que hacer', tkFKind: 'Tipo', tkFM: 'Mantenimiento', tkFP: 'Proyecto', tkFMat: 'Materiales', tkFSent: 'Pedido enviado a Facilities',
     tkRNew: '+ Tarea que se repite', tkRT: 'Tarea que se repite', tkQFreq: 'Frecuencia', tkDaily: 'Cada día', tkWeekly: 'Cada semana', tkMonthly: 'Cada mes', tkQDays: 'Días', tkQDom: 'Día del mes', tkEom: 'Último día', tkQInt: 'Repetir cada', tkIntD: '{n} días', tkIntW: '{n} semanas', tkIntM: '{n} meses', tkIntD1: 'día', tkIntW1: 'semana', tkIntM1: 'mes', tkQStart: 'Empieza el', tkActive: 'Activa', tkPaused: 'Parada', tkRNext: 'Próxima: {d}', tkRNever: 'Falta cada cuánto se repite', tkEvD: 'cada día', tkEvDN: 'cada {n} días', tkEvW: 'cada {d}', tkEvWN: 'cada {n} semanas: {d}', tkEvM: 'cada mes, día {d}', tkEvMN: 'cada {n} meses, día {d}', tkEvEom: 'último', tkQState: 'Estado', tkChg: 'Alguien cambió esta tarea. La lista se cargó otra vez, inténtalo de nuevo.', tkHomeK: 'Mis tareas', tkHomeGo: 'Ver mis tareas', tkRHint: 'Se agrega sola a las tareas un día antes.' });
   Object.assign(I18N.en, { tkTab: 'Tasks', landTaskD: 'Your tasks and the team\'s', tkMine: 'My tasks', tkTeam: 'Team', tkRep: 'Repeating', tkDone: 'Done', tkNew: '+ New', tkSum: '{n} open, {l} late', tkSum0: '{n} open, none late', tkNone: 'You have no open tasks. Good work!', tkNoneOf: '{p} has no open tasks.', tkNoPerson: 'You are not on the list of people for tasks. Here are the team\'s tasks.',
     tkLate: 'Late', tkToday: 'Today', tkNext: 'Next', tkFrom: 'from {p}', tkFor: 'for {p}', tkMin: '{n} min', tkDueLate: 'Was due {d}, {n} days late', tkDueLate1: 'Was due yesterday', tkDueToday: 'Today', tkDueTom: 'Tomorrow, {d}', tkMark: 'Mark done', tkMarkOpen: 'Open again', tkIsDone: 'Task done', tkUndo: 'Undo', tkErr: 'Could not load the tasks: ', tkRetry: 'Try again',
-    tkByP: 'By person', tkAllT: 'All tasks', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
+    apT: 'Apps and links', apAll: 'Show all', tkByP: 'By person', tkAllT: 'All tasks', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
     tkPlace: 'Place', tkTime: 'Time', tkBy: 'From', tkPerson: 'For', tkDoneBtn: 'Done', tkEdit: 'Change', tkSaving: 'Saving…', tkSaved: 'Saved', tkSent: 'Sent to {p}', tkNoPlace: 'No place',
     tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Facility', tkPhoto: 'Photo', tkPhotoNew: 'Change photo', tkQWho: 'Send task to', tkQWhat: 'What to do', tkQWhere: 'Place', tkQWhen: 'Due date', tkQMin: 'Minutes', tkQBy: 'Requester', tkPkAdd: 'Search or write', tkPkFind: 'Search', tkPkNew: 'Add “{x}”', tkPkOk: 'Done', tkCancel: 'Cancel', tkHour: 'Time', tkPri: 'Priority', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
     tkFName: 'Job', tkFWhat: 'What to do', tkFKind: 'Type', tkFM: 'Maintenance', tkFP: 'Project', tkFMat: 'Materials', tkFSent: 'Request sent to Facilities',
@@ -2007,7 +2027,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     return '<div class="stat-card perf"><div class="stat-k">' + esc(t('psTitle')) + '</div><div class="stat-v">' + esc(main) + '</div></div>';
   }
   function renderLanding() {
-    landTasks(); landTasksLoad(); landStatus(); landStatusLoad(); landPerf(); landPerfLoad();
+    landTasks(); landTasksLoad(); landApps(); if (ME && !LINKS) loadLinks(); landStatus(); landStatusLoad(); landPerf(); landPerfLoad();
     document.getElementById('landHi').textContent = ME ? t('landHi', { n: ME }) : t('landHi0');
     var d = '';
     try { d = new Date().toLocaleDateString(LANG === 'es' ? 'es-US' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' }); } catch (e) {}
@@ -3224,15 +3244,21 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   var LN_ICONS = [['produc', '🌱'], ['rendim|perform', '📈'], ['pedid|order', '📦'], ['entren|train|capac', '🎓'], ['ayuda|help|soport|support', '🛠️'], ['etiq|label', '🏷️'], ['millas|carrera|race|punto|score', '🏆'], ['inventar|stock', '📦'], ['plan', '📋']];
   var LN_TINTS = ['#dcefd3', '#fbe9c4', '#d9e8f5', '#f3d9d3', '#e6def3', '#d6efec', '#f5dfe9', '#e9e8c8'];
   try { ME = localStorage.getItem('ctgStartMe') || ''; } catch (e) {}
+  var LN_LOAD = false;
   function loadLinks() {
+    if (LN_LOAD) return; // one request at a time (Home, Start and the search all ask for the links)
+    LN_LOAD = true;
+    var who = ME;
     var el = document.getElementById('startView');
     if (!LINKS) el.innerHTML = '<div class="skel"></div><div class="skel"></div>';
     google.script.run.withSuccessHandler(function (d) {
+      LN_LOAD = false;
+      if (who !== ME) { if (ME) loadLinks(); return; } // another person signed in meanwhile
       LINKS = d;
       renderStart();
-      lsRun();
+      landApps(); lsRun();
     }).withFailureHandler(function (e) {
-      el.innerHTML = '<div class="err">' + esc(t('lnErr') + errMsg(e)) + '</div>';
+      LN_LOAD = false; el.innerHTML = '<div class="err">' + esc(t('lnErr') + errMsg(e)) + '</div>'; if (!LINKS) landApps(true);
     }).getLinks(ME);
   }
   function lnBuild() {
@@ -3312,7 +3338,6 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var h = '';
     if (th) h += '<div class="ln-topr"><button class="ln-back" onclick="lnGo(-1)">‹ ' + esc(t('lnHome')) + '</button>' + lnEditBtn() + '</div><div class="ln-thh"><div><h2>' + esc(lnThName(th)) + '</h2><small>' + esc(lnCnt(th.links.length)) + '</small></div></div>';
     if (th && LN_EDIT) h += '<div class="ln-ea ln-eath">' + lnThemeBtns(LN_VIEW, 'tv', false) + '</div>';
-    h += '<div class="ln-search"><svg class="ln-sic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg><input id="lnQ" type="search" autocomplete="off" placeholder="' + esc(th ? t('lnSearchIn') + ' ' + lnThName(th) + '…' : t('lnSearch')) + '" aria-label="' + esc(t('lnSearch')) + '" oninput="lnQuery(this.value)" value="' + esc(LN_Q) + '"></div>';
     if (!th) h += '<div class="ln-me"><span>' + esc(t('lnHi')) + ' <b>' + esc(ME) + '</b> · <button onclick="lnPick()">' + esc(t('lnChange')) + '</button></span>' + lnEditBtn() + '</div>';
     h += '<div id="lnBody"></div>';
     el.innerHTML = h;
@@ -3335,6 +3360,23 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     return (arrows ? lnHandle('t') : '') +
       '<button onclick="openThemeForm(' + i + ')">' + esc(t('lnEdit')) + '</button><button class="danger" onclick="lnAskDel(\'' + key + '\')">' + esc(t('lnDel')) + '</button>' +
       (arrows ? '<button onclick="openLnForm(0,' + i + ')">+ ' + esc(t('lnLinkShort')) + '</button>' : '');
+  }
+  // ---------- v120: links as app icons (Home and Start) ----------
+  function lnTile(l) {
+    var d = lnDest(l.link), ok = /^https?:\/\//i.test(l.link), m = /^https?:\/\/([^\/]+\.github\.io)\/([^\/?#]+)/i.exec(l.link || ''), tip = lnDescOf(l) || d.name;
+    var ic = m ? '<img src="https://' + esc(m[1]) + '/' + esc(m[2]) + '/apple-touch-icon.png" alt="" onerror="lnNoIcon(this)">' : d.svg;
+    return '<a class="ap"' + (ok ? ' href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer"' : '') + (tip ? ' title="' + esc(tip) + '"' : '') + '><span class="ap-i' + (m ? '' : ' w') + '">' + ic + '</span><span class="ap-n">' + esc(l.title) + '</span></a>';
+  }
+  function lnNoIcon(i) { var p = i.parentNode; p.className = 'ap-i w'; p.innerHTML = DEST_SITE; } // the app has no icon
+  // Home: my list first, then the other links; more than 12 = the rest is on Start
+  function landApps(fail) {
+    var el = document.getElementById('landApps'); if (!el) return;
+    if (!ME || fail || (LINKS && (LINKS.missing || !LINKS.links.length))) { el.innerHTML = ''; return; }
+    var h = '<div class="sec-title ap-h"><span>' + esc(t('apT')) + '</span><button onclick="LN_EDIT=true;LN_VIEW=-1;showTab(\'start\');if(LINKS)renderStart()">' + esc(t('lnEditBtn')) + '</button></div>';
+    if (!LINKS) { el.innerHTML = h + '<div class="ap-g" aria-hidden="true">' + '<span class="ap"><span class="ap-i sk"></span><span class="ap-n">&nbsp;</span></span>'.repeat(4) + '</div>'; return; }
+    var a = lnTopLinks(); LINKS.links.forEach(function (l) { if (!a.some(function (x) { return x.link === l.link; })) a.push(l); });
+    var more = a.length > 12;
+    el.innerHTML = h + '<div class="ap-g">' + (more ? a.slice(0, 11) : a).map(lnTile).join('') + (more ? '<button class="ap" onclick="LN_EDIT=false;LN_VIEW=-1;showTab(\'start\');renderStart()"><span class="ap-i w">' + DEST_SITE.replace(/<circle[\s\S]*<\/svg>/, '<circle cx="6" cy="12" r="1.8" fill="#5b6b60"/><circle cx="12" cy="12" r="1.8" fill="#5b6b60"/><circle cx="18" cy="12" r="1.8" fill="#5b6b60"/></svg>') + '</span><span class="ap-n">' + esc(t('apAll')) + '</span></button>' : '') + '</div>';
   }
   function lnRow(l, showTheme, fav, ctx) {
     ctx = ctx || {};
@@ -3368,6 +3410,11 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     } else if (!LINKS.links.length) {
       h += '<div class="empty">' + esc(t('lnEmpty')) + '</div>';
       if (LN_EDIT) h += '<button class="ln-btn" onclick="openLnForm(0,-1,false,true)">+ ' + esc(t('lnAddLink')) + '</button>';
+    } else if (!LN_EDIT) { // icons: my list, my favorites, every theme
+      var tops = lnTopLinks(), favs = LINKS.links.filter(function (l) { return fav[l.link]; });
+      h += '<div class="ln-h ln-hr"><span>' + esc(t('lnTop')) + '</span><button class="ln-pb" onclick="openLnPick()">' + esc(t('lnPickBtn')) + '</button></div>' + (tops.length ? '<div class="ap-g">' + tops.map(lnTile).join('') + '</div>' : '<div class="ln-hint">' + esc(t('lnPickNone')) + '</div>');
+      if (favs.length) h += '<div class="ln-h">' + esc(t('lnFavs')) + '</div><div class="ap-g">' + favs.map(lnTile).join('') + '</div>';
+      LN_THEMES.forEach(function (x, i) { h += '<h3 class="ap-th"><button onclick="lnGo(' + i + ')">' + esc(lnThName(x)) + ' <span>' + esc(lnCnt(x.links.length)) + ' ›</span></button></h3><div class="ap-g">' + x.links.map(lnTile).join('') + '</div>'; });
     } else {
       var feats = lnTopLinks();
       { // v113: the section is always there, so an empty list can be filled again
@@ -3391,6 +3438,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       h += '</div>';
     }
     box.innerHTML = h;
+    landApps();
   }
   function lnQuery(v) { LN_Q = v; LN_DEL = 0; drawLinks(); }
   function lnGo(i) { LN_VIEW = i; LN_Q = ''; LN_DEL = 0; renderStart(); window.scrollTo(0, 0); }
