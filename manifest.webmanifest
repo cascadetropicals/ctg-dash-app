@@ -1,0 +1,27 @@
+{
+  "name": "CTG App",
+  "short_name": "CTG App",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#EDF1EB",
+  "theme_color": "#1F6B42",
+  "icons": [
+    {
+      "src": "icon-192.png?v=1",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable-512.png?v=1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
