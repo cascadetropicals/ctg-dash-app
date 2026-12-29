@@ -1663,7 +1663,7 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v114', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v117', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
@@ -1873,7 +1873,17 @@ function getTaskList() {
     o.next = act ? tkNext_(o, today) : '';
     reps.push(o);
   });
-  return { today: today, open: open, done: done.slice(0, 60), reps: reps, people: list(2, usedTo), places: list(4, usedLoc), whats: whats };
+  return { today: today, open: open, done: done, reps: reps, people: list(2, usedTo), places: list(4, usedLoc), whats: whats };
+}
+
+// Every finished task, the newest first (button "Show all" in the list Done). Same fields as in getTaskList.
+function getDoneTasks() {
+  var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), last = sh.getLastRow(), out = [];
+  (last >= 2 ? sh.getRange(2, 1, last - 1, 13).getDisplayValues() : []).forEach(function (r, i) {
+    if (String(r[11]).toUpperCase() !== 'TRUE' || (!String(r[3]).trim() && !String(r[4]).trim())) return;
+    out.push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: tkIso_(r[12]), doneAt: r[12] });
+  });
+  return out.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
 }
 
 // Next day (after today) on which a repeating task is due, same rule as the script of the sheet; '' if it has no frequency
@@ -2053,7 +2063,7 @@ function apiFunctions_() {
     startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop,
     deleteTheme: deleteTheme, reorderThemes: reorderThemes, toggleFavorite: toggleFavorite, getWorkWeek: getWorkWeek, askQuestion: askQuestion,
     getTimeBlocks: getTimeBlocks, saveTimeBlock: saveTimeBlock, deleteTimeBlock: deleteTimeBlock,
-    getTaskList: getTaskList, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto,
+    getTaskList: getTaskList, getDoneTasks: getDoneTasks, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto,
     getFeedbackConfig: getFeedbackConfig, submitFeedback: submitFeedback
   };
 }
