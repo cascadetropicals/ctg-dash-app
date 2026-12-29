@@ -213,6 +213,16 @@
   .ln-clone { position: fixed; z-index: 400; pointer-events: none; opacity: .94; box-shadow: 0 10px 26px rgba(0,0,0,.25); border-radius: 12px; transform: scale(1.02); margin: 0; }
   body.ln-dragging { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   .ln-busy { opacity: .5; pointer-events: none; }
+  /* v113: choose links for my Most important list */
+  .ln-hr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ln-pb { flex: none; min-height: 44px; border: 1px solid var(--line); background: var(--card); color: var(--leaf); border-radius: 999px; padding: 7px 14px; font-family: var(--body, inherit); font-size: 13.5px; font-weight: 700; letter-spacing: 0; text-transform: none; cursor: pointer; }
+  .ln-pk { padding: 4px 16px 10px; overflow-y: auto; }
+  .ln-pk h4 { margin: 12px 2px 6px; font-size: 13px; color: var(--ink-3); }
+  .ln-po { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; font: inherit; font-weight: 700; cursor: pointer; }
+  .ln-po .bx { flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--ink-3); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; color: transparent; }
+  .ln-po[aria-checked=true] .bx { background: var(--leaf); border-color: var(--leaf); color: var(--leaf-ink); }
+  .ln-pf { padding: 10px 16px 16px; border-top: 1px solid var(--line); }
+  .ln-pf .ln-btns { padding-top: 10px; }
   .ln-form select { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
   .ln-me b { color: var(--ink-2); }
   .ln-me button { border: 0; background: none; color: var(--leaf); font: inherit; font-weight: 700; cursor: pointer; padding: 0 2px; }
@@ -937,7 +947,7 @@ askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar m
       startTab: 'Empezar', navBack: 'Atrás', lgWelcome: 'Bienvenido a CTG App', lgSub: 'Cascade Tropicals · herramientas del equipo', lgLabel: 'Tu nombre', lgGo: 'Entrar', lgHint: 'Escribe tu nombre como lo conoce el equipo. Por ahora no hace falta contraseña.', lgOut: 'Cambiar de usuario', thLbl: 'Apariencia', thAuto: 'Automático', thLight: 'Claro', thDark: 'Oscuro', tbTab: 'Bloques de tiempo', tbNote: 'Bloques de tiempo sin Producci\u00f3n (una reuni\u00f3n, una capacitaci\u00f3n ...). Los minutos dentro de un bloque se quitan de las horas de la persona, para que su velocidad no se vea afectada.', tbPerson: 'Persona', tbEveryone: 'Todos', tbDay: 'D\u00eda', tbFrom: 'Desde', tbTo: 'Hasta', tbReason: 'Motivo', tbMeeting: 'Reuni\u00f3n', tbTraining: 'Capacitaci\u00f3n', tbOther: 'Otro', tbAdd: 'Agregar bloque', tbDel: 'Borrar', tbSure: 'Toca otra vez para borrar', tbNone: 'No hay bloques de tiempo de un solo d\u00eda en los \u00faltimos 90 d\u00edas.',
       tbLean: 'Lean', tbNote2: 'El almuerzo siempre se descuenta de las horas. Un bloque que se repite sigue cada semana hasta que se detenga.', tbRepeat: 'Repetir cada semana', tbStart: 'Desde el', tbDays: 'Repetir el', tbNeedDays: 'Elige al menos un d\u00eda de la semana.',
       tbEveryDay: 'Todos los d\u00edas', tbLunchName: 'Almuerzo', tbBuiltIn: 'incluido', tbSeries: 'Se repite cada semana', tbEvery: 'Cada {d}', tbStop: 'Detener', tbStopSure: 'Toca otra vez para detener desde hoy',
-      tbDMon: 'Lun', tbDTue: 'Mar', tbDWed: 'Mi\u00e9', tbDThu: 'Jue', tbDFri: 'Vie', tbDSat: 'S\u00e1b', tbDSun: 'Dom', tbOnlyMgr: 'Solo los gerentes pueden agregar o borrar bloques de tiempo.', tbErr: 'No se pudieron cargar los bloques de tiempo: ', tbBadTime: 'La hora final debe ser despu\u00e9s de la inicial.', tbLunch: 'Un bloque no puede empezar ni terminar durante el almuerzo (12:00 a 1:00 PM). Div\u00eddelo antes y despu\u00e9s del almuerzo.', tbWho: 'Quién', tbWhoPh: 'Elige quién', tbNPeople: '{n} personas', tbNeedWho: 'Elige para quién es el bloque.', tbNeedReason: 'Escribe el motivo.', tbReasonPh: 'Escribe el motivo', tbReasonOther: 'Motivo (escríbelo)', lgAs: 'Sesión de', landHi: 'Hola, {n}', landHi0: 'Hola', landSec: '¿A dónde quieres ir?', landStartD: 'Enlaces y herramientas del equipo', landWorkD: 'Lo que falta por plantar', landPerfD: 'Velocidad de plantado y la carrera de Millas', landMilD: 'La carrera y los puntos del ciclo de 10 semanas', lnSearch: 'Buscar enlaces…', lnSearchIn: 'Buscar en', lnHome: 'Todos los temas', lnHi: 'Hola,', lnChange: 'cambiar', lnPickName: 'Elige tu nombre para guardar favoritos', lnWho: '¿Quién eres?', lnAskQ: 'Escribe tu nombre', lnAskGo: 'Continuar', lnAskBad: 'Escribe tu nombre (2 a 40 letras).', lnNoName: 'Quitar mi nombre', lnTop: 'Lo más importante', lnFavs: 'Mis favoritos', lnFavNoName: 'Elige tu nombre (arriba) y toca el corazón en un enlace para guardarlo aquí.', lnFavNone: 'Toca el corazón en un enlace para guardarlo aquí.', lnFav: 'Favorito', lnThemes: 'Temas', lnEmpty: 'Aún no hay enlaces. Toca “Editar” para agregar el primero.', lnNone: 'Ningún enlace coincide con tu búsqueda.', lnMissing: 'Falta la pestaña START links en la hoja.', lnErr: 'No se pudieron cargar los enlaces: ', lnEdit: 'Editar', lnDel: 'Borrar', lnDelQ: '¿Borrar?', lnYes: 'Sí', lnNo: 'No', lnEditOn: 'Editar enlaces', lnEditOff: 'Terminar de editar', lnAddLink: 'Agregar enlace', lnNewTheme: 'Nuevo tema', lnFTheme: 'Tema (producción, rendimiento…)', lnFTitle: 'Título', lnFLink: 'Enlace (https://…)', lnFDesc: 'Descripción (español)', lnFDescEn: 'Descripción (inglés)', lnFIcon: 'Icono (un emoji, opcional)', lnFFeat: 'Lo más importante (solo para mí)', lnFOrder: 'Orden dentro del tema (opcional, número)', lnSave: 'Guardar', lnCancel: 'Cancelar', lnNewT: 'Nuevo enlace', lnEditT: 'Editar enlace', lnSaved: 'Guardado', lnDeleted: 'Borrado', lnBad: 'Escribe un título y un enlace que empiece con http:// o https://', lnSaveErr: 'No se pudo guardar: ', lnC1: '{n} enlace', lnCN: '{n} enlaces', lnEditBtn: 'Editar', lnDoneBtn: 'Listo', lnEditNote: 'Modo editar: arrastra ⠿ para ordenar enlaces y temas, cambia o borra con los botones y agrega enlaces en cada sección. Toca “Listo” al terminar.', lnDrag: 'Arrastra para ordenar', lnThemeDelQ: '¿Borrar el tema con sus {n} enlaces?', lnFThName: 'Nombre del tema', lnFThEn: 'Nombre en inglés (opcional)', lnFThIcon: 'Icono (un emoji, opcional)', lnThemeNew: '＋ Tema nuevo…', lnFNewTheme: 'Nombre del tema nuevo', lnThEditT: 'Editar tema', lnThNewT: 'Nuevo tema', lnRemMine: 'Quitar', lnBadTh: 'Escribe el nombre del tema.', lnLinkShort: 'Enlace',
+      tbDMon: 'Lun', tbDTue: 'Mar', tbDWed: 'Mi\u00e9', tbDThu: 'Jue', tbDFri: 'Vie', tbDSat: 'S\u00e1b', tbDSun: 'Dom', tbOnlyMgr: 'Solo los gerentes pueden agregar o borrar bloques de tiempo.', tbErr: 'No se pudieron cargar los bloques de tiempo: ', tbBadTime: 'La hora final debe ser despu\u00e9s de la inicial.', tbLunch: 'Un bloque no puede empezar ni terminar durante el almuerzo (12:00 a 1:00 PM). Div\u00eddelo antes y despu\u00e9s del almuerzo.', tbWho: 'Quién', tbWhoPh: 'Elige quién', tbNPeople: '{n} personas', tbNeedWho: 'Elige para quién es el bloque.', tbNeedReason: 'Escribe el motivo.', tbReasonPh: 'Escribe el motivo', tbReasonOther: 'Motivo (escríbelo)', lgAs: 'Sesión de', landHi: 'Hola, {n}', landHi0: 'Hola', landSec: '¿A dónde quieres ir?', landStartD: 'Enlaces y herramientas del equipo', landWorkD: 'Lo que falta por plantar', landPerfD: 'Velocidad de plantado y la carrera de Millas', landMilD: 'La carrera y los puntos del ciclo de 10 semanas', lnSearch: 'Buscar enlaces…', lnSearchIn: 'Buscar en', lnHome: 'Todos los temas', lnHi: 'Hola,', lnChange: 'cambiar', lnPickName: 'Elige tu nombre para guardar favoritos', lnWho: '¿Quién eres?', lnAskQ: 'Escribe tu nombre', lnAskGo: 'Continuar', lnAskBad: 'Escribe tu nombre (2 a 40 letras).', lnNoName: 'Quitar mi nombre', lnTop: 'Lo más importante', lnFavs: 'Mis favoritos', lnFavNoName: 'Elige tu nombre (arriba) y toca el corazón en un enlace para guardarlo aquí.', lnFavNone: 'Toca el corazón en un enlace para guardarlo aquí.', lnFav: 'Favorito', lnThemes: 'Temas', lnEmpty: 'Aún no hay enlaces. Toca “Editar” para agregar el primero.', lnNone: 'Ningún enlace coincide con tu búsqueda.', lnMissing: 'Falta la pestaña START links en la hoja.', lnErr: 'No se pudieron cargar los enlaces: ', lnEdit: 'Editar', lnDel: 'Borrar', lnDelQ: '¿Borrar?', lnYes: 'Sí', lnNo: 'No', lnEditOn: 'Editar enlaces', lnEditOff: 'Terminar de editar', lnAddLink: 'Agregar enlace', lnNewTheme: 'Nuevo tema', lnFTheme: 'Tema (producción, rendimiento…)', lnFTitle: 'Título', lnFLink: 'Enlace (https://…)', lnFDesc: 'Descripción (español)', lnFDescEn: 'Descripción (inglés)', lnFIcon: 'Icono (un emoji, opcional)', lnFFeat: 'Lo más importante (solo para mí)', lnFOrder: 'Orden dentro del tema (opcional, número)', lnSave: 'Guardar', lnCancel: 'Cancelar', lnNewT: 'Nuevo enlace', lnEditT: 'Editar enlace', lnSaved: 'Guardado', lnDeleted: 'Borrado', lnBad: 'Escribe un título y un enlace que empiece con http:// o https://', lnSaveErr: 'No se pudo guardar: ', lnC1: '{n} enlace', lnCN: '{n} enlaces', lnEditBtn: 'Editar', lnDoneBtn: 'Listo', lnEditNote: 'Modo editar: arrastra ⠿ para ordenar enlaces y temas, cambia o borra con los botones y agrega enlaces en cada sección. Toca “Listo” al terminar.', lnDrag: 'Arrastra para ordenar', lnThemeDelQ: '¿Borrar el tema con sus {n} enlaces?', lnFThName: 'Nombre del tema', lnFThEn: 'Nombre en inglés (opcional)', lnFThIcon: 'Icono (un emoji, opcional)', lnThemeNew: '＋ Tema nuevo…', lnFNewTheme: 'Nombre del tema nuevo', lnThEditT: 'Editar tema', lnThNewT: 'Nuevo tema', lnRemMine: 'Quitar', lnPickBtn: 'Elegir enlaces', lnPickT: 'Elige tus enlaces', lnPickS: 'Toca para agregar o quitar. Solo cambia tu lista.', lnPickNone: 'Todavía no hay nada aquí. Toca “Elegir enlaces”.', lnPickNew: 'Crear enlace nuevo (lo ven todos)', lnDup: 'Este enlace ya existe: “{t}”.', lnDupTop: 'Este enlace ya existía: “{t}”. Lo agregamos a tu lista.', lnBadTh: 'Escribe el nombre del tema.', lnLinkShort: 'Enlace',
       scPick: 'Persona', scHint: 'Toca una celda de puntos para ver cómo se calificó.', scErr: 'No se pudieron cargar los puntos: ', scNoPeople: 'No se encontraron personas en la hoja DASH.',
       scTask: 'Tarea', scPts: 'Millas', scTotal: 'Total',
       scKeyFull: 'Puntos completos', scKeyPart: 'Puntos parciales', scKeyZero: 'Sin puntos', scKeyNone: 'Aún sin calificar',
@@ -1011,7 +1021,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       startTab: 'Start', navBack: 'Back', lgWelcome: 'Welcome to CTG App', lgSub: 'Cascade Tropicals · team tools', lgLabel: 'Your name', lgGo: 'Enter', lgHint: 'Type your name as the team knows it. No password needed for now.', lgOut: 'Switch user', thLbl: 'Appearance', thAuto: 'Auto', thLight: 'Light', thDark: 'Dark', tbTab: 'Time blocks', tbNote: 'Time blocks without Production (a meeting, training ...). The minutes inside a block are taken out of the person\'s hours, so their speed is not hurt.', tbPerson: 'Person', tbEveryone: 'Everyone', tbDay: 'Day', tbFrom: 'From', tbTo: 'To', tbReason: 'Reason', tbMeeting: 'Meeting', tbTraining: 'Training', tbOther: 'Other', tbAdd: 'Add time block', tbDel: 'Delete', tbSure: 'Tap again to delete', tbNone: 'No one-day time blocks in the last 90 days.',
       tbLean: 'Lean', tbNote2: 'Lunch is always taken out of the hours. A repeating block runs every week until it is stopped.', tbRepeat: 'Repeat every week', tbStart: 'Starting on', tbDays: 'Repeat on', tbNeedDays: 'Choose at least one weekday.',
       tbEveryDay: 'Every day', tbLunchName: 'Lunch', tbBuiltIn: 'built in', tbSeries: 'Repeating every week', tbEvery: 'Every {d}', tbStop: 'Stop', tbStopSure: 'Tap again to stop from today',
-      tbDMon: 'Mon', tbDTue: 'Tue', tbDWed: 'Wed', tbDThu: 'Thu', tbDFri: 'Fri', tbDSat: 'Sat', tbDSun: 'Sun', tbOnlyMgr: 'Only managers can add or delete time blocks.', tbErr: 'Could not load the time blocks: ', tbBadTime: 'The end time must be after the start time.', tbLunch: 'A time block cannot start or end during lunch (12:00 PM to 1:00 PM). Split it around lunch.', tbWho: 'Who', tbWhoPh: 'Choose who', tbNPeople: '{n} people', tbNeedWho: 'Choose who the block is for.', tbNeedReason: 'Type the reason.', tbReasonPh: 'Type the reason', tbReasonOther: 'Reason (type it)', lgAs: 'Signed in as', landHi: 'Hi, {n}', landHi0: 'Hi', landSec: 'Where do you want to go?', landStartD: 'Links and tools for the team', landWorkD: 'What is left to plant', landPerfD: 'Planting speed and the Millas race', landMilD: 'The race and scores for the 10-week cycle', lnSearch: 'Search links…', lnSearchIn: 'Search in', lnHome: 'All themes', lnHi: 'Hi,', lnChange: 'change', lnPickName: 'Pick your name to save favorites', lnWho: 'Who are you?', lnAskQ: 'Enter your name', lnAskGo: 'Continue', lnAskBad: 'Type your name (2 to 40 characters).', lnNoName: 'Remove my name', lnTop: 'Most important', lnFavs: 'My favorites', lnFavNoName: 'Pick your name (above), then tap the heart on a link to save it here.', lnFavNone: 'Tap the heart on a link to save it here.', lnFav: 'Favorite', lnThemes: 'Themes', lnEmpty: 'No links yet. Tap “Edit” to add the first one.', lnNone: 'No link matches your search.', lnMissing: 'The START links tab is missing in the sheet.', lnErr: 'Could not load the links: ', lnEdit: 'Edit', lnDel: 'Delete', lnDelQ: 'Delete?', lnYes: 'Yes', lnNo: 'No', lnEditOn: 'Edit links', lnEditOff: 'Done editing', lnAddLink: 'Add link', lnNewTheme: 'New theme', lnFTheme: 'Theme (production, performance…)', lnFTitle: 'Title', lnFLink: 'Link (https://…)', lnFDesc: 'Description (Spanish)', lnFDescEn: 'Description (English)', lnFIcon: 'Icon (one emoji, optional)', lnFFeat: 'Most important (just for me)', lnFOrder: 'Order inside the theme (optional, number)', lnSave: 'Save', lnCancel: 'Cancel', lnNewT: 'New link', lnEditT: 'Edit link', lnSaved: 'Saved', lnDeleted: 'Deleted', lnBad: 'Enter a title and a link that starts with http:// or https://', lnSaveErr: 'Could not save: ', lnC1: '{n} link', lnCN: '{n} links', lnEditBtn: 'Edit', lnDoneBtn: 'Done', lnEditNote: 'Edit mode: drag ⠿ to reorder links and themes, change or delete with the buttons, and add links in every section. Tap “Done” when finished.', lnDrag: 'Drag to reorder', lnThemeDelQ: 'Delete the theme with its {n} links?', lnFThName: 'Theme name', lnFThEn: 'English name (optional)', lnFThIcon: 'Icon (one emoji, optional)', lnThemeNew: '＋ New theme…', lnFNewTheme: 'Name of the new theme', lnThEditT: 'Edit theme', lnThNewT: 'New theme', lnRemMine: 'Remove', lnBadTh: 'Type the theme name.', lnLinkShort: 'Link',
+      tbDMon: 'Mon', tbDTue: 'Tue', tbDWed: 'Wed', tbDThu: 'Thu', tbDFri: 'Fri', tbDSat: 'Sat', tbDSun: 'Sun', tbOnlyMgr: 'Only managers can add or delete time blocks.', tbErr: 'Could not load the time blocks: ', tbBadTime: 'The end time must be after the start time.', tbLunch: 'A time block cannot start or end during lunch (12:00 PM to 1:00 PM). Split it around lunch.', tbWho: 'Who', tbWhoPh: 'Choose who', tbNPeople: '{n} people', tbNeedWho: 'Choose who the block is for.', tbNeedReason: 'Type the reason.', tbReasonPh: 'Type the reason', tbReasonOther: 'Reason (type it)', lgAs: 'Signed in as', landHi: 'Hi, {n}', landHi0: 'Hi', landSec: 'Where do you want to go?', landStartD: 'Links and tools for the team', landWorkD: 'What is left to plant', landPerfD: 'Planting speed and the Millas race', landMilD: 'The race and scores for the 10-week cycle', lnSearch: 'Search links…', lnSearchIn: 'Search in', lnHome: 'All themes', lnHi: 'Hi,', lnChange: 'change', lnPickName: 'Pick your name to save favorites', lnWho: 'Who are you?', lnAskQ: 'Enter your name', lnAskGo: 'Continue', lnAskBad: 'Type your name (2 to 40 characters).', lnNoName: 'Remove my name', lnTop: 'Most important', lnFavs: 'My favorites', lnFavNoName: 'Pick your name (above), then tap the heart on a link to save it here.', lnFavNone: 'Tap the heart on a link to save it here.', lnFav: 'Favorite', lnThemes: 'Themes', lnEmpty: 'No links yet. Tap “Edit” to add the first one.', lnNone: 'No link matches your search.', lnMissing: 'The START links tab is missing in the sheet.', lnErr: 'Could not load the links: ', lnEdit: 'Edit', lnDel: 'Delete', lnDelQ: 'Delete?', lnYes: 'Yes', lnNo: 'No', lnEditOn: 'Edit links', lnEditOff: 'Done editing', lnAddLink: 'Add link', lnNewTheme: 'New theme', lnFTheme: 'Theme (production, performance…)', lnFTitle: 'Title', lnFLink: 'Link (https://…)', lnFDesc: 'Description (Spanish)', lnFDescEn: 'Description (English)', lnFIcon: 'Icon (one emoji, optional)', lnFFeat: 'Most important (just for me)', lnFOrder: 'Order inside the theme (optional, number)', lnSave: 'Save', lnCancel: 'Cancel', lnNewT: 'New link', lnEditT: 'Edit link', lnSaved: 'Saved', lnDeleted: 'Deleted', lnBad: 'Enter a title and a link that starts with http:// or https://', lnSaveErr: 'Could not save: ', lnC1: '{n} link', lnCN: '{n} links', lnEditBtn: 'Edit', lnDoneBtn: 'Done', lnEditNote: 'Edit mode: drag ⠿ to reorder links and themes, change or delete with the buttons, and add links in every section. Tap “Done” when finished.', lnDrag: 'Drag to reorder', lnThemeDelQ: 'Delete the theme with its {n} links?', lnFThName: 'Theme name', lnFThEn: 'English name (optional)', lnFThIcon: 'Icon (one emoji, optional)', lnThemeNew: '＋ New theme…', lnFNewTheme: 'Name of the new theme', lnThEditT: 'Edit theme', lnThNewT: 'New theme', lnRemMine: 'Remove', lnPickBtn: 'Choose links', lnPickT: 'Choose your links', lnPickS: 'Tap to add or remove. This only changes your list.', lnPickNone: 'Nothing here yet. Tap “Choose links”.', lnPickNew: 'Create a new link (everyone sees it)', lnDup: 'This link already exists: “{t}”.', lnDupTop: 'This link already existed: “{t}”. It was added to your list.', lnBadTh: 'Type the theme name.', lnLinkShort: 'Link',
       scPick: 'Person', scHint: 'Tap a score cell to see how it was scored.', scErr: 'Could not load the scores: ', scNoPeople: 'No people found on the DASH tab.',
       scTask: 'Task', scPts: 'Millas', scTotal: 'Total',
       scKeyFull: 'Full points', scKeyPart: 'Partial points', scKeyZero: 'No points', scKeyNone: 'Not scored yet',
@@ -2811,14 +2821,13 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       if (LN_EDIT) h += '<button class="ln-btn" onclick="openLnForm(0,-1,false,true)">+ ' + esc(t('lnAddLink')) + '</button>';
     } else {
       var feats = lnTopLinks();
-      if (feats.length || LN_EDIT) {
-        h += '<div class="ln-h">' + esc(t('lnTop')) + '</div><div class="ln-fgrid">';
+      { // v113: the section is always there, so an empty list can be filled again
+        h += '<div class="ln-h ln-hr"><span>' + esc(t('lnTop')) + '</span><button class="ln-pb" onclick="openLnPick()">' + esc(t('lnPickBtn')) + '</button></div>' + (feats.length ? '' : '<div class="ln-hint">' + esc(t('lnPickNone')) + '</div>') + '<div class="ln-fgrid">';
         feats.forEach(function (l, i) {
           var dst = lnDest(l.link); h += '<div class="ln-fw"' + (LN_EDIT ? ' data-dg="f" data-row="' + l.row + '"' : '') + '><a class="ln-feat" href="' + esc(l.link) + '" target="_blank" rel="noopener noreferrer"><span class="ln-fi">' + dst.svg + '</span><div><b>' + esc(l.title) + '</b><span class="ln-fd">' + esc(lnDescOf(l) || dst.name) + '</span></div><div class="ln-go">›</div></a>' +
             (LN_EDIT ? lnEditBar(l, 'f' + l.row, i, feats.length, true) : '') + '</div>';
         });
         h += '</div>';
-        if (LN_EDIT) h += '<button class="ln-btn" onclick="openLnForm(0,-1,true)">+ ' + esc(t('lnAddLink')) + '</button>';
       }
       h += '<div class="ln-h">' + esc(t('lnFavs')) + '</div>';
       var mine = LINKS.links.filter(function (l) { return fav[l.link]; });
@@ -2896,7 +2905,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function lnTopLinks() {
     if (LINKS.myTop) {
       var out = [];
-      LINKS.myTop.forEach(function (u) { LINKS.links.forEach(function (l) { if (l.link === u && out.indexOf(l) < 0) out.push(l); }); });
+      LINKS.myTop.forEach(function (u) { var hit = null; LINKS.links.forEach(function (l) { if (!hit && l.link === u) hit = l; }); if (hit && out.indexOf(hit) < 0) out.push(hit); }); // one card per address
       return out;
     }
     return LINKS.links.filter(function (l) { return l.feat; }).sort(function (a, b) {
@@ -2910,6 +2919,45 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     google.script.run.withSuccessHandler(function (d) { LINKS = d; lnBusy(false); drawLinks(); if (onOk) onOk(); }).withFailureHandler(function (e) {
       lnBusy(false); drawLinks(); toast(t('lnSaveErr') + errMsg(e), 4500);
     }).setMyTop(ME, list.map(function (l) { return { title: l.title, link: l.link }; }));
+  }
+  // v113: all links in one list, tap to put them in or out of my Most important, one save at the end
+  var LN_PICK = null;
+  function openLnPick() {
+    if (LN_BUSY || !LINKS) return;
+    closeLnForm();
+    document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
+    LN_PICK = lnTopLinks().map(function (l) { return l.link; });
+    var seen = {}, body = '';
+    LN_THEMES.forEach(function (th) {
+      var rows = '';
+      th.links.forEach(function (l) {
+        if (seen[l.link] || !/^https?:\/\//i.test(l.link)) return;
+        seen[l.link] = true;
+        rows += '<button class="ln-po" role="checkbox" aria-checked="' + (LN_PICK.indexOf(l.link) >= 0) + '" onclick="lnPickTap(this,' + l.row + ')"><span class="bx" aria-hidden="true">✓</span><span>' + esc(l.title) + '</span></button>';
+      });
+      if (rows) body += '<h4>' + esc(lnThName(th)) + '</h4>' + rows;
+    });
+    document.body.insertAdjacentHTML('beforeend', '<div class="det-back" id="lnBack" onclick="if(event.target===this)closeLnForm()"><div class="det" role="dialog" aria-modal="true" aria-label="' + esc(t('lnPickT')) + '">' +
+      '<div class="det-h"><div><h3>' + esc(t('lnPickT')) + '</h3><small>' + esc(t('lnPickS')) + '</small></div><button class="det-x" aria-label="' + esc(t('lnCancel')) + '" onclick="closeLnForm()">×</button></div>' +
+      '<div class="ln-pk">' + body + '</div>' +
+      '<div class="ln-pf"><button class="ln-btn" onclick="openLnForm(0,-1,true)">+ ' + esc(t('lnPickNew')) + '</button>' +
+      '<div class="ln-btns"><button onclick="closeLnForm()">' + esc(t('lnCancel')) + '</button><button class="go" id="lnPickSave" onclick="lnPickDone()">' + esc(t('lnSave')) + '</button></div></div></div></div>');
+  }
+  function lnPickTap(btn, row) {
+    var l = lnFind(row);
+    if (!l || !LN_PICK) return;
+    var i = LN_PICK.indexOf(l.link);
+    if (i >= 0) LN_PICK.splice(i, 1); else LN_PICK.push(l.link);
+    btn.setAttribute('aria-checked', String(i < 0));
+  }
+  function lnPickDone() {
+    var old = lnTopLinks().map(function (l) { return l.link; }), btn = document.getElementById('lnPickSave');
+    if (!LN_PICK || btn.disabled) return;
+    if (old.join('|') === LN_PICK.join('|')) { closeLnForm(); return; }
+    btn.disabled = true;
+    google.script.run.withSuccessHandler(function (d) { LINKS = d; closeLnForm(); drawLinks(); toast(t('lnSaved')); }).withFailureHandler(function (e) {
+      btn.disabled = false; toast(t('lnSaveErr') + errMsg(e), 4500); // the window stays open with the choice
+    }).setMyTop(ME, LN_PICK.map(function (u) { var r = null; LINKS.links.forEach(function (l) { if (!r && l.link === u) r = l; }); return { title: r ? r.title : '', link: u }; }));
   }
   function lnTopRemove(row) {
     var l = lnFind(row);
@@ -3041,6 +3089,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var b = document.getElementById('lnBack');
     if (b) { b.remove(); if (!DET && !SCD) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } }
   }
+  function lnAdr(u) { return String(u || '').trim().replace(/\/+$/, ''); } // same address with or without a slash at the end
   function lnSave(row) {
     var cur = row ? lnFind(row) : null;
     var item = {
@@ -3051,6 +3100,15 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     };
     if (!item.theme.trim()) { toast(t('lnBadTh'), 3600); return; }
     if (!item.title.trim() || !/^https?:\/\/[^\s]+$/i.test(item.link.trim())) { toast(t('lnBad'), 3600); return; }
+    var same = null, adr = lnAdr(item.link);
+    LINKS.links.forEach(function (l) { if (!same && l.row !== row && lnAdr(l.link) === adr) same = l; });
+    if (same && (!cur || lnAdr(cur.link) !== adr)) { // v113: the address is already in the list: no second link for everyone
+      if (row || !item.feat) { toast(t('lnDup', { t: same.title }), 4500); return; }
+      closeLnForm();
+      if (lnInTop(same.link)) toast(t('lnDup', { t: same.title }), 4500);
+      else lnTopSave(lnTopLinks().concat([same]), function () { toast(t('lnDupTop', { t: same.title }), 4500); });
+      return;
+    }
     var btn = document.getElementById('lnSaveBtn'); btn.disabled = true;
     var wantTop = item.feat, linkNow = item.link.trim();
     google.script.run.withSuccessHandler(function (d) {

@@ -934,6 +934,9 @@ function saveLink(item) {
     var row = Number(item.row) || 0;
     // a theme typed in another spelling (upper/lower case) joins the existing theme
     rows.forEach(function (r) { if (r.theme.toLowerCase() === theme.toLowerCase()) theme = r.theme; });
+    // v113: one link per address (with or without a slash at the end); only checked when the address is new
+    var adr = function (u) { return String(u || '').trim().replace(/\/+$/, ''); };
+    if (!row || adr(item.origLink) !== adr(link)) rows.forEach(function (r) { if (r.row !== row && adr(r.link) === adr(link)) throw new Error('This link already exists: ' + r.title); });
     if (row) {
       if (row < 5) throw new Error('Invalid row.');
       var cur = sh.getRange(row, 1, 1, 7).getDisplayValues()[0];
@@ -1091,13 +1094,14 @@ function setMyTop(person, items) {
   return getLinks(canon);
 }
 
-// A link got a new address: the personal Most important rows that point to the old address follow it
+// A link got a new address: the personal Most important rows and (v113) the favorites that point to the old address follow it
 function startFeatRelink_(oldLink, newLink) {
-  var sh = startFeatSheet_(false);
-  if (!sh || sh.getLastRow() < 5) return;
-  var rg = sh.getRange(5, 3, sh.getLastRow() - 4, 1), v = rg.getDisplayValues(), hit = false;
-  v.forEach(function (r) { if (String(r[0]).trim() === oldLink) { r[0] = newLink; hit = true; } });
-  if (hit) rg.setValues(v);
+  [startFeatSheet_(false), SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('START favorites')].forEach(function (sh) {
+    if (!sh || sh.getLastRow() < 5) return;
+    var rg = sh.getRange(5, 3, sh.getLastRow() - 4, 1), v = rg.getDisplayValues(), hit = false;
+    v.forEach(function (r) { if (String(r[0]).trim() === oldLink) { r[0] = newLink; hit = true; } });
+    if (hit) rg.setValues(v);
+  });
 }
 
 // Deletes a theme with all its links
@@ -1749,7 +1753,7 @@ function submitFeedback(payload) {
       if (!sh) {
         sh = ss.insertSheet(C.tab);
         sh.getRange(1, 1, 3, 1).setValues([['Anonymous feedback from the popup in the app (about once a month per person). One row per answer. This is the fallback tab: answers normally go to the central FEEDBACK tab in the Tech Projects workbook.'], ['Scores: 1 = ' + C.low.en + ', ' + C.scale + ' = ' + C.high.en + '. No names, devices or exact times are saved. Photos are saved in a Drive folder and linked in the last column.'], ['Rows are added by the app. Do not type above row 4.']]);
-        var head = ['Date', 'App', 'Version', 'Language', 'Round'].concat(['Segment'], C.scores.map(function (q) { return q.id; }), ['Note', 'Photos']);
+        var head = ['Date', 'App', 'Version', 'Language', 'Round'].concat(['Segment'], C.scores.map(function (q) { return q.id; }), ['Note', 'Photos', 'Sent by']);
         sh.getRange(4, 1, 1, head.length).setValues([head]).setFontWeight('bold').setFontColor('#000000').setBackground(null);
         sh.setFrozenRows(4);
       } else if (!String(sh.getRange(4, 10).getValue() || '')) {
@@ -1768,15 +1772,15 @@ function submitFeedback(payload) {
     if (!given && !photoBytes.length && !note) throw new Error('Check the answers.');
     links = fbSavePhotos_(photoBytes, day);
     var row = central
-      ? [day, C.app, C.version, L, round, segOk, C.scores[0].id, scores[0], '', C.scores[1].id, scores[1], '', cellNote, '', 'New', '', '', links.join('\n')]
-      : [day, C.app, C.version, L, round, segOk].concat(scores, [cellNote, links.join('\n')]);
+      ? [day, C.app, C.version, L, round, segOk, C.scores[0].id, scores[0], '', C.scores[1].id, scores[1], '', cellNote, '', 'New', '', '', links.join('\n'), API_USER_]
+      : [day, C.app, C.version, L, round, segOk].concat(scores, [cellNote, links.join('\n'), API_USER_]);
     sh.getRange(last + 1, 1, 1, row.length).setValues([row]);
     SpreadsheetApp.flush();
     cache.put(key, '1', 60);
   } finally { lock.releaseLock(); }
   try {
     var low = given && scores.some(function (v) { return v <= 2; }), avg = given ? scores.reduce(function (a, b) { return a + b; }, 0) / scores.length : 0;
-    var lines = [C.app + ' ' + C.version + ' - anonymous feedback', 'Date (Pacific): ' + day, 'Language: ' + L, 'Round: ' + round, 'Use: ' + (segOk || '(skipped)'), ''];
+    var lines = ['Sent by: ' + (API_USER_ || 'unknown'), C.app + ' ' + C.version + ' - feedback', 'Date (Pacific): ' + day, 'Language: ' + L, 'Round: ' + round, 'Use: ' + (segOk || '(skipped)'), ''];
     C.scores.forEach(function (q, i) { lines.push(q.en + ' ' + (scores[i] === '' ? '(skipped)' : scores[i] + '/' + C.scale)); });
     lines.push('', 'Note: ' + (note || '(none)'));
     if (links.length) { lines.push('', 'Photos:'); links.forEach(function (u) { lines.push(u); }); }
@@ -1830,6 +1834,8 @@ function apiCheckSession_(token) {
   return s.e;
 }
 
+var API_USER_ = ''; // signed-in email of this request
+
 function doPost(e) {
   var out;
   try {
@@ -1838,7 +1844,7 @@ function doPost(e) {
       var u = apiVerifyGoogle_(req.idToken);
       out = { ok: true, session: apiMakeSession_(u.email), email: u.email, name: u.name };
     } else if (req.action === 'rpc') {
-      apiCheckSession_(req.session);
+      API_USER_ = apiCheckSession_(req.session);
       var fn = apiFunctions_()[String(req.fn)];
       if (typeof fn !== 'function') throw new Error('UNKNOWN_FUNCTION');
       var res = fn.apply(null, req.args || []);
