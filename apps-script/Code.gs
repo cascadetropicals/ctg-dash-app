@@ -1663,7 +1663,7 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v109', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v114', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
@@ -1789,6 +1789,263 @@ function submitFeedback(payload) {
   return { ok: true };
 }
 
+// ---------- Tasks tab (v114): replaces the AppSheet app "CG Tasks" ----------
+// Data stays in the sheet CG Task Request: tab Work Requests (A:M), tab repeating tasks (A:S), lists in DD Table (A what, C people, E places).
+// Facility requests are added to the sheet Facilities App, tab Facilities Tasks (A:S). Photos go to the same Drive folders AppSheet uses.
+// Dates and times are written as Pacific time, like the phones did in AppSheet. Every change checks that the row is still the one the person saw.
+var TK_SHEET_ID = '1XNyABcfJA8d2EiQnc-IpS6u5WJFqN075WrjPMg8AyEs', TK_FAC_ID = '1dSXhFF1_AoGKfDFKLd4Ekb7ane2uWfAaRYUja_mjMRk', TK_TZ = 'America/Los_Angeles';
+var TK_FOLDERS = { 'Work Requests_Images': '1v9JpTJzOrYtPj5ajJ9HrMDij6fuZWRuP', 'repeating tasks_Images': '1Or4tA1sEdXGW4PKfxciubMNTAHZr2G1F', 'Facilities Tasks_Images': '1Ms5lzJ-GflASAjJ7jAFZNZVIuNygh8Aq' };
+var TK_CHANGED = 'This task was changed in the meantime. The list was loaded again, please try once more.';
+
+function tkTab_(id, name) {
+  var sh = SpreadsheetApp.openById(id).getSheetByName(name);
+  if (!sh) throw new Error("The tab '" + name + "' is missing.");
+  return sh;
+}
+function tkSafe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+// '12/30/2026' or '12/30/2026 7:05:00' (as the sheet shows it) -> '2026-12-30'
+function tkIso_(s) {
+  var m = String(s || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? m[3] + '-' + ('0' + m[1]).slice(-2) + '-' + ('0' + m[2]).slice(-2) : '';
+}
+// '2026-12-30' (and 'HH:mm:ss') -> Date that the sheet shows as exactly this day and time
+function tkCell_(sh, iso, time) { return Utilities.parseDate(iso + ' ' + (time || '00:00:00'), sh.getParent().getSpreadsheetTimeZone(), 'yyyy-MM-dd HH:mm:ss'); }
+function tkNow_(sh) { var p = Utilities.formatDate(new Date(), TK_TZ, 'yyyy-MM-dd HH:mm:ss').split(' '); return tkCell_(sh, p[0], p[1]); }
+function tkToday_() { return Utilities.formatDate(new Date(), TK_TZ, 'yyyy-MM-dd'); }
+function tkSig_(r) { return [r[10], r[2], r[3]].join('|'); } // created + person + description of a Work Requests row
+function tkRepSig_(r) { return [r[0], r[10], r[5]].join('|'); } // description + person + start date of a repeating task
+
+// Runs fn with the script lock, so two people cannot write at the same time
+function tkLocked_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { var r = fn(); SpreadsheetApp.flush(); return r; } finally { lock.releaseLock(); }
+}
+
+// A script cannot write into a row that a filter hides (the value is lost without an error, or the copy fails).
+// So a filter that somebody left on is taken off for a moment and always put back.
+function tkUnfiltered_(sh, row, fn) {
+  var f = sh.getFilter(), keep = [];
+  if (f && sh.isRowHiddenByFilter(row)) {
+    var first = f.getRange().getColumn(), n = f.getRange().getNumColumns();
+    for (var c = first; c < first + n; c++) { var cr = f.getColumnFilterCriteria(c); if (cr) keep.push([c, cr.copy().build()]); }
+  }
+  try {
+    keep.forEach(function (k) { f.removeColumnFilterCriteria(k[0]); });
+    if (keep.length) SpreadsheetApp.flush();
+    return fn();
+  } finally {
+    if (keep.length) { SpreadsheetApp.flush(); keep.forEach(function (k) { f.setColumnFilterCriteria(k[0], k[1]); }); }
+  }
+}
+
+// Writes cells of one row
+function tkWrite_(sh, row, col, values) {
+  tkUnfiltered_(sh, row, function () { sh.getRange(row, col, 1, values.length).setValues([values]); });
+}
+
+// All open tasks, the tasks finished in the last 14 days, the repeating tasks and the lists for the form
+function getTaskList() {
+  var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), ss = sh.getParent(), last = sh.getLastRow(), today = tkToday_();
+  var from = Utilities.formatDate(new Date(Date.now() - 14 * 86400000), TK_TZ, 'yyyy-MM-dd');
+  var open = [], done = [], usedTo = {}, usedLoc = {}, usedWhat = {};
+  var rows = last >= 2 ? sh.getRange(2, 1, last - 1, 13).getDisplayValues() : [];
+  rows.forEach(function (r, i) {
+    if (!String(r[3]).trim() && !String(r[4]).trim()) return;
+    var isDone = String(r[11]).toUpperCase() === 'TRUE', doneDay = isDone ? tkIso_(r[12]) : '';
+    if (i > rows.length - 400) { usedTo[r[2]] = (usedTo[r[2]] || 0) + 1; usedLoc[r[5]] = (usedLoc[r[5]] || 0) + 1; usedWhat[r[3]] = (usedWhat[r[3]] || 0) + 1; }
+    if (isDone && doneDay < from) return;
+    (isDone ? done : open).push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: doneDay, doneAt: r[12] });
+  });
+  done.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
+  var dd = tkTab_(TK_SHEET_ID, 'DD Table').getDataRange().getDisplayValues().slice(1);
+  function list(col, used) { // unique values of one column, the most used first
+    var seen = {}, out = [];
+    dd.forEach(function (r) { var v = String(r[col] || '').trim(); if (v && !seen[v]) { seen[v] = true; out.push(v); } });
+    return out.sort(function (a, b) { return (used[b] || 0) - (used[a] || 0) || (a < b ? -1 : 1); });
+  }
+  var whats = list(0, usedWhat);
+  ['Podar', 'Poner ganchos', 'Condensar', 'Barrer', 'Colgar', 'Mover', 'Poner palitos', 'Regresar', 'Tirar muertas'].forEach(function (w) { if (whats.indexOf(w) < 0) whats.push(w); });
+  var reps = [], rsh = ss.getSheetByName('repeating tasks');
+  if (rsh) rsh.getDataRange().getDisplayValues().forEach(function (r, i) {
+    if (i < 3 || !String(r[0]).trim()) return;
+    var act = String(r[8]).toUpperCase() === 'TRUE', o = { row: i + 1, sig: tkRepSig_(r), what: r[0], freq: r[1], int: Number(r[2]) || 1, days: String(r[3]).split(',').map(function (s) { return s.trim().toUpperCase(); }).filter(String), dom: r[4], start: tkIso_(r[5]), active: act, by: r[9], to: r[10], pic: r[11], loc: r[12], pri: r[13], min: r[16] };
+    o.next = act ? tkNext_(o, today) : '';
+    reps.push(o);
+  });
+  return { today: today, open: open, done: done.slice(0, 60), reps: reps, people: list(2, usedTo), places: list(4, usedLoc), whats: whats };
+}
+
+// Next day (after today) on which a repeating task is due, same rule as the script of the sheet; '' if it has no frequency
+function tkNext_(o, today) {
+  if (!o.freq || !o.start) return '';
+  function d(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
+  var s = d(o.start), t = Math.max(s, d(today) + 1), map = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
+  var sd = new Date(s * 86400000), days = o.days.map(function (x) { return map[x]; }).filter(function (x) { return x !== undefined; });
+  if (!days.length) days = [sd.getUTCDay()];
+  for (var i = 0; i < 800; i++, t++) {
+    var x = new Date(t * 86400000), ok = t === s && !o.strict;
+    if (!ok && o.freq === 'Daily') ok = (t - s) % o.int === 0;
+    if (!ok && o.freq === 'Weekly') ok = days.indexOf(x.getUTCDay()) >= 0 && (((t - x.getUTCDay()) - (s - sd.getUTCDay())) / 7) % o.int === 0;
+    if (!ok && o.freq === 'Monthly') {
+      var end = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate(), rule = String(o.dom || '').trim().toUpperCase();
+      var months = (x.getUTCFullYear() - sd.getUTCFullYear()) * 12 + x.getUTCMonth() - sd.getUTCMonth();
+      ok = months % o.int === 0 && x.getUTCDate() === (rule === 'EOM' ? end : Math.min(parseInt(rule, 10) || sd.getUTCDate(), end));
+    }
+    if (ok) return x.toISOString().slice(0, 10);
+  }
+  return '';
+}
+
+// Marks a task done (on = true) or open again
+function setTaskDone(row, sig, on) {
+  row = Number(row) || 0;
+  return tkLocked_(function () {
+    var sh = tkTab_(TK_SHEET_ID, 'Work Requests');
+    if (row < 2 || row > sh.getLastRow() || tkSig_(sh.getRange(row, 1, 1, 13).getDisplayValues()[0]) !== String(sig)) throw new Error(TK_CHANGED);
+    tkWrite_(sh, row, 12, on === true ? [true, tkNow_(sh)] : [false, '']);
+    return { ok: true };
+  });
+}
+
+// Checks one text field
+function tkText_(v, max, must, name) {
+  v = String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim();
+  if (must && !v) throw new Error('Missing: ' + name);
+  if (v.length > max) throw new Error('Text is too long: ' + name);
+  return v;
+}
+function tkDate_(v, name) { v = String(v || ''); if (!/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v)) throw new Error('Missing: ' + name); return v; }
+function tkMin_(v) { if (v === '' || v == null) return ''; v = Number(v); if (!(v >= 0 && v <= 1440)) throw new Error('Check the minutes.'); return Math.round(v); }
+function tkPri_(v) { v = Number(v) || 1; if (v < 1 || v > 3) throw new Error('Check the priority.'); return Math.round(v); }
+
+// Saves a photo (base64 JPEG from the app) in the folder AppSheet uses; returns the path the sheet keeps ('Folder/name.jpg')
+function tkSavePhoto_(b64, folder) {
+  var s = String(b64 || '').replace(/^data:image\/[a-z]+;base64,/, '');
+  if (!s) return '';
+  if (s.length > 1400000) throw new Error('The photo is too big.');
+  var b = Utilities.base64Decode(s);
+  if (!(b.length > 8 && (b[0] & 255) === 0xFF && (b[1] & 255) === 0xD8)) throw new Error('The photo could not be read.');
+  var name = 'ctgapp ' + Utilities.formatDate(new Date(), TK_TZ, 'yyyyMMdd HHmmss') + ' ' + Utilities.getUuid().slice(0, 6) + '.jpg';
+  DriveApp.getFolderById(TK_FOLDERS[folder]).createFile(Utilities.newBlob(b, 'image/jpeg', name));
+  return folder + '/' + name;
+}
+
+// Adds a row under the last one and copies format and checkbox from the row above
+function tkAppend_(sh, values) {
+  var last = sh.getLastRow(), n = values.length;
+  if (last + 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 1);
+  tkUnfiltered_(sh, last, function () {
+    var from = sh.getRange(last, 1, 1, n), to = sh.getRange(last + 1, 1, 1, n);
+    if (last >= 2) { from.copyTo(to, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); from.copyTo(to, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false); }
+    to.setValues([values]);
+  });
+  return last + 1;
+}
+
+// New task (it.row = 0) or change of a task (it.row + it.sig). it = { row, sig, by, to, what, loc, pri, due, time, min, photo }
+function saveTask(it) {
+  it = it || {};
+  var to = tkText_(it.to, 40, true, 'person'), what = tkText_(it.what, 500, true, 'task'), loc = tkText_(it.loc, 300, false, 'place'), by = tkText_(it.by, 40, true, 'name');
+  var due = tkDate_(it.due, 'date'), pri = tkPri_(it.pri), min = tkMin_(it.min), tm = String(it.time || '');
+  if (tm && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(tm)) throw new Error('Check the time.');
+  var pic = tkSavePhoto_(it.photo, 'Work Requests_Images'), row = Number(it.row) || 0;
+  tkLocked_(function () {
+    var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), time = tm ? (tm.length === 4 ? '0' + tm : tm) + ':00' : '';
+    var tail = [pri, tkCell_(sh, due), time, min];
+    if (!row) { tkAppend_(sh, ['', tkSafe_(by), tkSafe_(to), tkSafe_(what), pic, tkSafe_(loc)].concat(tail, [tkNow_(sh), false, ''])); return; }
+    var cur = row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 13).getDisplayValues()[0] : [];
+    if (tkSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
+    tkWrite_(sh, row, 3, [tkSafe_(to), tkSafe_(what), pic || cur[4], tkSafe_(loc)].concat(tail));
+  });
+  return getTaskList();
+}
+
+// New repeating task (it.row = 0) or change of one. The daily script of the sheet adds it to the tasks the day before it is due.
+function saveRepeatTask(it) {
+  it = it || {};
+  var to = tkText_(it.to, 40, true, 'person'), what = tkText_(it.what, 500, true, 'task'), loc = tkText_(it.loc, 300, false, 'place'), by = tkText_(it.by, 40, true, 'name');
+  var start = tkDate_(it.start, 'date'), pri = tkPri_(it.pri), min = tkMin_(it.min), freq = String(it.freq), int = Math.round(Number(it.int) || 1);
+  if (['Daily', 'Weekly', 'Monthly'].indexOf(freq) < 0) throw new Error('Missing: how often');
+  if (int < 1 || int > 12) throw new Error('Check how often.');
+  var days = freq === 'Weekly' ? (it.days || []).filter(function (d) { return /^(MO|TU|WE|TH|FR|SA|SU)$/.test(d); }) : [];
+  if (freq === 'Weekly' && !days.length) throw new Error('Missing: day of the week');
+  var dom = freq === 'Monthly' ? String(it.dom || '') : '';
+  if (freq === 'Monthly' && !/^([1-9]|[12]\d|3[01]|EOM)$/.test(dom)) throw new Error('Missing: day of the month');
+  var pic = tkSavePhoto_(it.photo, 'repeating tasks_Images'), row = Number(it.row) || 0;
+  tkLocked_(function () {
+    var sh = tkTab_(TK_SHEET_ID, 'repeating tasks'), cur = [], active = it.active === true;
+    if (row) {
+      cur = row <= sh.getLastRow() && row > 3 ? sh.getRange(row, 1, 1, 19).getDisplayValues()[0] : [];
+      if (tkRepSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
+    }
+    // a start date in the future moves to the first day that fits the rule (every Thursday, starting tomorrow = next Thursday)
+    if (start >= tkToday_()) start = tkNext_({ freq: freq, int: int, days: days, dom: dom, start: start, strict: true }, tkToday_()) || start;
+    var next = active ? tkNext_({ freq: freq, int: int, days: days, dom: dom, start: start }, tkToday_()) : '', nx = next ? tkCell_(sh, next) : '';
+    var a = [tkSafe_(what), freq, int, days.join(' , '), dom === '' ? '' : (dom === 'EOM' ? dom : Number(dom)), tkCell_(sh, start), nx];
+    var b = [active, row ? cur[9] : tkSafe_(by), tkSafe_(to), pic || cur[11] || '', tkSafe_(loc), pri, nx];
+    var c = [min, tkNow_(sh), API_USER_ || tkSafe_(by)];
+    if (!row) { tkAppend_(sh, a.concat([''], b, [''], c)); return; }
+    tkWrite_(sh, row, 1, a); tkWrite_(sh, row, 9, b); tkWrite_(sh, row, 17, c); // Last_Added (H) and Specific Time (P) stay
+  });
+  return getTaskList();
+}
+
+// Facility request: one new row in the sheet Facilities App, like the AppSheet form "New Facility Request"
+function saveFacilityTask(it) {
+  it = it || {};
+  var name = tkText_(it.name, 120, true, 'job'), what = tkText_(it.what, 500, true, 'what to do'), loc = tkText_(it.loc, 120, true, 'place'), by = tkText_(it.by, 40, true, 'name');
+  var due = tkDate_(it.due, 'date'), pri = tkPri_(it.pri), kind = it.kind === 'Project' ? 'Project' : 'Maintenance', mat = tkText_(it.mat, 300, false, 'materials');
+  var pic = tkSavePhoto_(it.photo, 'Facilities Tasks_Images');
+  tkLocked_(function () {
+    var sh = tkTab_(TK_FAC_ID, 'Facilities Tasks'), h = sh.getRange(2, 1, 1, 16).getDisplayValues()[0];
+    if (!/location/i.test(h[1]) || !/to be completed/i.test(h[5]) || !/finished/i.test(h[8]) || !/requested/i.test(h[15])) throw new Error('The columns of the Facilities sheet have changed. Nothing was saved.');
+    var p = due.split('-').map(Number), jan = new Date(Date.UTC(p[0], 0, 1)), doy = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - jan.getTime()) / 86400000) + 1;
+    var week = Math.floor((doy + jan.getUTCDay() - 1) / 7) + 1; // same number as WEEKNUM in AppSheet
+    tkAppend_(sh, [tkSafe_(name), tkSafe_(loc), tkSafe_(what), pri, tkSafe_(by), tkCell_(sh, due), week, '', false, '', 'CTG', kind, pic, tkSafe_(mat), false, tkCell_(sh, tkToday_()), tkNow_(sh), '', '']);
+  });
+  return { ok: true };
+}
+
+// Small pictures for the cards. paths = up to 12 'Folder/name.jpg'; returns { path: data URI or '' }. Kept 6 hours in the cache.
+function getTaskPhotos(paths) {
+  var out = {}, need = {}, found = [], cache = CacheService.getScriptCache();
+  function key(p) { return 'tkp2_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, p, Utilities.Charset.UTF_8)); }
+  (paths || []).slice(0, 12).forEach(function (p) {
+    p = String(p);
+    var i = p.indexOf('/'), fo = p.slice(0, i), hit = cache.get(key(p));
+    out[p] = '';
+    if (hit) out[p] = hit; else if (TK_FOLDERS[fo]) (need[fo] = need[fo] || []).push(p.slice(i + 1));
+  });
+  Object.keys(need).forEach(function (fo) {
+    var q = need[fo].map(function (n) { return "title = '" + n.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"; }).join(' or ');
+    var it = DriveApp.getFolderById(TK_FOLDERS[fo]).searchFiles('(' + q + ')');
+    while (it.hasNext()) { var f = it.next(); found.push({ p: fo + '/' + f.getName(), id: f.getId() }); }
+  });
+  if (!found.length) return out;
+  var head = { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() };
+  UrlFetchApp.fetchAll(found.map(function (x) { return { url: 'https://drive.google.com/thumbnail?id=' + x.id + '&sz=w240', headers: head, muteHttpExceptions: true }; })).forEach(function (res, i) {
+    var b = res.getBlob();
+    if (res.getResponseCode() !== 200 || !/^image\//.test(b.getContentType() || '')) return;
+    var u = 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
+    out[found[i].p] = u;
+    if (u.length < 95000) cache.put(key(found[i].p), u, 21600);
+  });
+  return out;
+}
+
+// The whole picture of one task
+function getTaskPhoto(path) {
+  path = String(path || '');
+  var i = path.indexOf('/'), id = TK_FOLDERS[path.slice(0, i)];
+  if (!id) return '';
+  var it = DriveApp.getFolderById(id).getFilesByName(path.slice(i + 1));
+  if (!it.hasNext()) return '';
+  var b = it.next().getBlob();
+  if (!/^image\//.test(b.getContentType()) || b.getBytes().length > 6000000) return '';
+  return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
+}
+
 function apiFunctions_() {
   return {
     getInit: getInit, getTasks: getTasks, saveScores: saveScores, getOverview: getOverview, getPerformance: getPerformance, getToday: getToday,
@@ -1796,6 +2053,7 @@ function apiFunctions_() {
     startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop,
     deleteTheme: deleteTheme, reorderThemes: reorderThemes, toggleFavorite: toggleFavorite, getWorkWeek: getWorkWeek, askQuestion: askQuestion,
     getTimeBlocks: getTimeBlocks, saveTimeBlock: saveTimeBlock, deleteTimeBlock: deleteTimeBlock,
+    getTaskList: getTaskList, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto,
     getFeedbackConfig: getFeedbackConfig, submitFeedback: submitFeedback
   };
 }
