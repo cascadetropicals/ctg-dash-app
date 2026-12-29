@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CTG App</title>
 <link rel="icon" href="icon.svg?v=1" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
@@ -913,6 +913,44 @@
   .tk-more { width: 100%; min-height: 48px; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--leaf); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; } .tk-more:disabled { color: var(--ink-3); }
   .tk-pr { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; line-height: 19px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); }
   .tk-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } @media (max-width: 520px) { .tk-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* ---- v118: compact Home on phones ---- */
+  .hero-date { text-transform: none; } .hero-date::first-letter { text-transform: uppercase; }
+  @media (max-width: 767px) {
+    main { padding-top: 12px; }
+    #landView .hero { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 0 2px; background: none; color: var(--ink); border-radius: 0; box-shadow: none; overflow: visible; } #landView .hero::after { display: none; }
+    #landView .hero-hi { font-size: 24px; } #landView .hero-date { margin: 0; font-size: 14px; color: var(--ink-3); opacity: 1; }
+    #landView .stat-card, #landPerf .stat-card { position: relative; margin: 10px 0 0; padding: 11px 14px 12px; }
+    #landView .stat-card > .stat-k { padding-right: 118px; }
+    #landView .stat-go { position: absolute; top: 0; right: 0; min-height: 44px; margin: 0; padding: 0 14px 8px; font-size: 14px; }
+    #landView .stat-v { margin-top: 4px; font-size: 16px; }
+    #landView .stat-blk { margin-top: 8px; } #landView .stat-blk + .stat-blk { padding-top: 8px; } #landView .stat-wk + .stat-blk > .stat-k { display: none; }
+    #landView .stat-card .sb { margin-top: 6px; }
+    #landView .skel { height: 84px; margin: 10px 0 0 !important; }
+    #landView .sec-title { margin: 16px 0 8px; }
+    #landSecT, #landView .land-grid:not(.quick) { display: none; } /* the same pages are in the tab bar at the bottom */
+    #landView .land-grid.quick { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+    #landView .land-card.quick { display: flex; flex-direction: row; align-items: center; gap: 10px; min-height: 52px; padding: 7px 10px; } #landView .land-card.quick .lc-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; } #landView .land-card.quick .lc-ic svg { width: 20px; height: 20px; }
+    #landView .land-card.quick .lc-t { align-self: center; min-width: 0; font-size: 16px; line-height: 1.1; } #landView .land-card.quick .lc-d { display: none; }
+  }
+  @media (max-width: 374px) { #landView .land-card.quick { gap: 8px; padding: 7px 8px; } #landView .land-card.quick .lc-t { font-size: 14.5px; } }
+  /* ---- v119: room for the home line, the camera area and rounded corners of phones (the hosted page has viewport-fit=cover) ---- */
+  :root { --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+  .bar { padding-top: var(--st); } .bar-in { padding-left: max(16px, var(--sl)); padding-right: max(16px, var(--sr)); }
+  .weeks { top: calc(56px + var(--st)); }
+  .det-back { padding-top: calc(72px + var(--st)); padding-bottom: max(16px, var(--sb)); }
+  .det-back .det { max-height: calc(100vh - 72px - var(--st) - max(16px, var(--sb))); max-height: calc(100dvh - 72px - var(--st) - max(16px, var(--sb))); }
+  .sr-back { padding-top: max(12px, var(--st)); } .tk-pk { padding-top: max(20px, var(--st)); padding-bottom: max(20px, var(--sb)); } .login { padding-top: calc(24px + var(--st)); } .login .lang { top: calc(14px + var(--st)); }
+  @media (min-width: 768px) {
+    :root { --rail-w: calc(204px + env(safe-area-inset-left, 0px)); }
+    .tabs { top: calc(56px + var(--st)); padding-left: calc(12px + var(--sl)); padding-bottom: max(16px, var(--sb)); } main { padding-right: calc(32px + var(--sr)); padding-bottom: calc(56px + var(--sb)); }
+  }
+  @media (max-width: 767px) {
+    .bar-in { padding-left: max(10px, var(--sl)); padding-right: max(10px, var(--sr)); }
+    .tabs { padding: 6px max(4px, var(--sr)) max(12px, var(--sb)) max(4px, var(--sl)); }
+    .tabs .tab { min-height: 50px; }
+    main { padding-left: max(16px, var(--sl)); padding-right: max(16px, var(--sr)); padding-bottom: calc(80px + max(12px, var(--sb))); }
+    .tk-undo { bottom: calc(68px + max(12px, var(--sb))); } .toast { bottom: calc(74px + max(12px, var(--sb))); } body:has(#tkUndo) .toast { bottom: calc(134px + max(12px, var(--sb))); }
+  }
 </style>
 </head>
 <body>
@@ -961,7 +999,7 @@
       <div id="landTasks"></div>
       <div id="landStatus"></div>
       <div id="landPerf"></div>
-      <div class="sec-title" data-i18n="landSec"></div>
+      <div class="sec-title" id="landSecT" data-i18n="landSec"></div>
       <div class="land-grid">
       <button class="land-card" onclick="showTab('start')"><span class="lc-ic" style="background:var(--rec-bg);color:var(--rec)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></svg></span><span class="lc-t" data-i18n="startTab"></span><span class="lc-d" data-i18n="landStartD"></span></button>
       <button class="land-card" onclick="showTab('work')"><span class="lc-ic" style="background:var(--gen-bg);color:var(--gen)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="lc-t" data-i18n="wwTab"></span><span class="lc-d" data-i18n="landWorkD"></span></button>
