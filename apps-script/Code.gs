@@ -787,7 +787,7 @@ function startPeople() {
     var a = String(r[0]).trim(), b = String(r[1]).trim();
     if (a && /^(millas|miles)$/i.test(b)) add(a.replace(/^Tareas\s+/i, '').replace(/'s Tasks$/i, '').replace(/ Tasks$/i, ''));
   });
-  add('Blanca'); add('Jose');
+  add('Blanca'); add('Jose'); add('Victor');
   MANAGERS.forEach(add);
   out.sort(function (a, b) { return a.localeCompare(b); });
   return out;
@@ -1696,7 +1696,7 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v133', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v134', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxNote: 1000, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
@@ -1901,7 +1901,7 @@ function tkFilesTab_(ss, make) {
   var sh = ss.getSheetByName(TK_FILES.tab);
   if (sh || !make) return sh;
   sh = ss.insertSheet(TK_FILES.tab, ss.getNumSheets());
-  sh.getRange(1, 1, 3, 1).setValues([['Extra pictures and videos of the tasks, one row per file. Written by the CTG App, please do not edit by hand.'], ['The first picture of a task is not here, it is in the picture column of Work Requests or repeating tasks.'], ['Task key = created time + picture of the task (R = repeating task). Order 0 = the picture in the picture column is the preview of this video.']]);
+  sh.getRange(1, 1, 3, 1).setValues([['Extra pictures and videos of the tasks, one row per file. Written by the CTG App, please do not edit by hand.'], ['The first picture of a task is not here, it is in the picture column of the task itself.'], ['Task key = created time + picture of the task (R = repeating task, F = facility task). Order 0 = the picture in the picture column is the preview of this video.']]);
   sh.getRange(1, 1).setFontWeight('bold');
   sh.getRange(4, 1, 1, 8).setValues([['Task key', 'Task', 'Type', 'Drive file id', 'Link', 'Order', 'Added by', 'Added at (Pacific)']]).setFontWeight('bold');
   sh.setFrozenRows(4);
@@ -1950,6 +1950,12 @@ function dropTaskFiles(ids) {
   var pics = last >= 2 ? sh.getRange(2, 5, last - 1, 1).getDisplayValues().map(function (r) { return r[0]; }) : [];
   var rs = ss.getSheetByName('repeating tasks'), rl = rs ? rs.getLastRow() : 0;
   if (rl >= 4) pics = pics.concat(rs.getRange(4, 12, rl - 3, 1).getDisplayValues().map(function (r) { return r[0]; }));
+  var fs = SpreadsheetApp.openById(TK_FAC_ID), fm = tkFilesMap_(fs);
+  Object.keys(fm).forEach(function (k) { fm[k].forEach(function (f) { used[f.id] = true; }); });
+  [['Facilities Tasks', 3, 13], ['repeating tasks', 4, 21]].forEach(function (p) {
+    var x = fs.getSheetByName(p[0]), l = x ? x.getLastRow() : 0;
+    if (l >= p[1]) pics = pics.concat(x.getRange(p[1], p[2], l - p[1] + 1, 1).getDisplayValues().map(function (r) { return r[0]; }));
+  });
   (ids || []).slice(0, 12).forEach(function (id) {
     try {
       var f = tkFile_(id);
@@ -2182,20 +2188,168 @@ function saveRepeatTask(it) {
   return getTaskList();
 }
 
-// Facility request: one new row in the sheet Facilities App, like the AppSheet form "New Facility Request"
+// ---- Facility tasks (v134) ----
+// Sheet 'Facilities App', the same one the AppSheet app Facility Tasks uses. The CTG App shows and changes only the rows of CTG (column K; repeating tasks: column S).
+// Files work like in the normal tasks: the first picture is in the photo column, the others are in the tab 'Task Files' of this sheet.
+var FC_CO = 'CTG';
+function fcTab_() {
+  var sh = tkTab_(TK_FAC_ID, 'Facilities Tasks'), h = sh.getRange(2, 1, 1, 16).getDisplayValues()[0];
+  if (!/location/i.test(h[1]) || !/to be completed/i.test(h[5]) || !/finished/i.test(h[8]) || !/CT or GP/i.test(h[10]) || !/requested/i.test(h[15])) throw new Error('The columns of the Facilities sheet have changed. Nothing was saved.');
+  return sh;
+}
+function fcRepTab_() {
+  var sh = tkTab_(TK_FAC_ID, 'repeating tasks'), h = sh.getRange(3, 1, 1, 25).getDisplayValues()[0];
+  if (!/Project/i.test(h[0]) || !/Next_Add/i.test(h[6]) || !/Active/i.test(h[8]) || !/entered by/i.test(h[12]) || !/CT or GP/i.test(h[18]) || !/foto/i.test(h[20])) throw new Error('The columns of the Facilities sheet have changed. Nothing was saved.');
+  return sh;
+}
+function fcOurs_(v) { return String(v || '').trim().toUpperCase() === FC_CO; }
+function fcSig_(r) { return [r[0], r[2], r[15]].join('|'); }      // name + what to do + requested date
+function fcRepSig_(r) { return [r[0], r[10], r[5], r[1]].join('|'); } // name + what to do + start date + frequency
+function fcFileKey_(r) { return 'F|' + r[15] + '|' + r[12]; }
+function fcFilesOf_(m, r) { return !r[12] ? [] : m[fcFileKey_(r)] || m['R|' + r[12]] || []; }
+function fcWeek_(iso) { // same number as WEEKNUM in AppSheet
+  var p = iso.split('-').map(Number), jan = new Date(Date.UTC(p[0], 0, 1)), doy = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - jan.getTime()) / 86400000) + 1;
+  return Math.floor((doy + jan.getUTCDay() - 1) / 7) + 1;
+}
+function fcAdd_(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+
+// Open and finished facility tasks of CTG and the repeating ones
+function getFacilityList() {
+  var sh = fcTab_(), ss = sh.getParent(), last = sh.getLastRow(), today = tkToday_(), files = tkFilesMap_(ss), open = [], done = [], reps = [], kinds = {};
+  (last >= 3 ? sh.getRange(3, 1, last - 2, 19).getDisplayValues() : []).forEach(function (r, i) {
+    if (!fcOurs_(r[10]) || (!String(r[0]).trim() && !String(r[2]).trim())) return;
+    var isDone = String(r[8]).toUpperCase() === 'TRUE';
+    if (String(r[11]).trim().length > 2) kinds[String(r[11]).trim()] = (kinds[String(r[11]).trim()] || 0) + 1;
+    (isDone ? done : open).push({ row: i + 3, sig: fcSig_(r), what: r[0], loc: r[1], desc: r[2], pri: r[3], by: r[4], due: tkIso_(r[5]), prog: r[7], help: r[9], kind: r[11], pic: r[12], mat: r[13], doneDay: isDone ? tkIso_(r[17]) || tkIso_(r[16]) : '', doneBy: r[18], files: fcFilesOf_(files, r) });
+  });
+  done.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
+  var rs = fcRepTab_(), rl = rs.getLastRow();
+  (rl >= 4 ? rs.getRange(4, 1, rl - 3, 25).getDisplayValues() : []).forEach(function (r, i) {
+    if (!String(r[0]).trim() || !fcOurs_(r[18])) return;
+    var act = String(r[8]).toUpperCase() === 'TRUE';
+    reps.push({ row: i + 4, sig: fcRepSig_(r), what: r[0], freq: r[1], int: Number(r[2]) || 1, days: String(r[3]).split(',').map(function (s) { return s.trim().toUpperCase(); }).filter(String), dom: r[4], start: tkIso_(r[5]), next: act ? tkIso_(r[6]) : '', active: act, loc: r[9], desc: r[10], pri: r[11], by: r[12], kind: r[19], pic: r[20], mat: r[21], files: r[20] ? files['R|' + r[20]] || [] : [] });
+  });
+  return { today: today, open: open, done: done, reps: reps, kinds: Object.keys(kinds).sort(function (a, b) { return kinds[b] - kinds[a]; }).slice(0, 12) };
+}
+
+// Marks a facility task done (on = true) or open again, with the time and the name
+function setFacilityDone(row, sig, on, by) {
+  row = Number(row) || 0;
+  return tkLocked_(function () {
+    var sh = fcTab_(), cur = row >= 3 && row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 19).getDisplayValues()[0] : [];
+    if (!fcOurs_(cur[10]) || fcSig_(cur) !== String(sig)) throw new Error(TK_CHANGED);
+    fcWrite_(sh, row, [[17, on === true ? [tkNow_(sh), tkNow_(sh), tkSafe_(tkText_(by, 40, false, 'name'))] : [tkNow_(sh), '', '']], [9, [on === true]]]);
+    return { ok: true };
+  });
+}
+
+// New facility request (it.row = 0) or change of one. it = { row, sig, by, name, what, loc, pri, due, kind, mat, prog, help, files, poster }; photo = one picture, pages opened before v134
 function saveFacilityTask(it) {
   it = it || {};
-  var name = tkText_(it.name, 120, true, 'job'), what = tkText_(it.what, 500, true, 'what to do'), loc = tkText_(it.loc, 120, true, 'place'), by = tkText_(it.by, 40, true, 'name');
-  var due = tkDate_(it.due, 'date'), pri = tkPri_(it.pri), kind = it.kind === 'Project' ? 'Project' : 'Maintenance', mat = tkText_(it.mat, 300, false, 'materials');
+  var row = Number(it.row) || 0;
+  var name = tkText_(it.name, 120, true, 'job'), what = tkText_(it.what, 500, !row, 'what to do'), loc = tkText_(it.loc, 120, !row, 'place'), by = tkText_(it.by, 40, true, 'name');
+  var due = tkDate_(it.due, 'date'), pri = it.pri === '' && row ? null : tkPri_(it.pri), kind = tkText_(it.kind, 60, false, 'type') || 'Maintenance', mat = tkText_(it.mat, 300, false, 'materials');
+  var prog = tkText_(it.prog, 300, false, 'progress'), help = tkText_(it.help, 120, false, 'help');
   tkOnce_(it.id, function () {
-    var sh = tkTab_(TK_FAC_ID, 'Facilities Tasks'), h = sh.getRange(2, 1, 1, 16).getDisplayValues()[0];
-    if (!/location/i.test(h[1]) || !/to be completed/i.test(h[5]) || !/finished/i.test(h[8]) || !/requested/i.test(h[15])) throw new Error('The columns of the Facilities sheet have changed. Nothing was saved.');
-    var p = due.split('-').map(Number), jan = new Date(Date.UTC(p[0], 0, 1)), doy = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - jan.getTime()) / 86400000) + 1;
-    var week = Math.floor((doy + jan.getUTCDay() - 1) / 7) + 1; // same number as WEEKNUM in AppSheet
-    var pic = tkSavePhoto_(it.photo, 'Facilities Tasks_Images');
-    tkAppend_(sh, [tkSafe_(name), tkSafe_(loc), tkSafe_(what), pri, tkSafe_(by), tkCell_(sh, due), week, '', false, '', 'CTG', kind, pic, tkSafe_(mat), false, tkCell_(sh, tkToday_()), tkNow_(sh), '', '']);
+    var sh = fcTab_(), ss = sh.getParent();
+    if (!row) {
+      var nw = it.files ? tkPlanFiles_(it.files, it.poster, '', []) : { pic: tkSavePhoto_(it.photo, 'Facilities Tasks_Images'), rows: [] };
+      if (nw.rows.length && !nw.pic) throw new Error(FC_NOPIC);
+      var at = tkAppend_(sh, [tkSafe_(name), tkSafe_(loc), tkSafe_(what), pri, tkSafe_(by), tkCell_(sh, due), fcWeek_(due), '', false, '', FC_CO, tkSafe_(kind), nw.pic, tkSafe_(mat), false, tkCell_(sh, tkToday_()), tkNow_(sh), '', '']);
+      if (nw.rows.length) { SpreadsheetApp.flush(); tkWriteFiles_(ss, '', fcFileKey_(sh.getRange(at, 1, 1, 19).getDisplayValues()[0]), name, by, nw.rows); }
+      return;
+    }
+    var cur = row >= 3 && row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 19).getDisplayValues()[0] : [];
+    if (!fcOurs_(cur[10]) || fcSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
+    var ch = null;
+    if (it.files) {
+      var fm = tkFilesMap_(ss);
+      ch = tkPlanFiles_(it.files, it.poster, cur[12], fcFilesOf_(fm, cur));
+      if (ch.rows.length && !ch.pic) throw new Error(FC_NOPIC);
+      if (!ch.rows.length && ch.pic && fm['R|' + ch.pic]) ch.rows = [['None', '', '', 0]]; // the repeating task has more files, this one does not
+    }
+    fcWrite_(sh, row, [[1, [tkSafe_(name), tkSafe_(loc), tkSafe_(what)]], [6, [tkCell_(sh, due), fcWeek_(due), tkSafe_(prog)]], [10, [tkSafe_(help)]], [12, [tkSafe_(kind), ch ? ch.pic : tkSafe_(cur[12]), tkSafe_(mat)]], [17, [tkNow_(sh)]]].concat(pri !== null ? [[4, [pri]]] : []));
+    if (ch) { var old = fcFileKey_(cur); cur[12] = ch.pic; tkWriteFiles_(ss, old, fcFileKey_(cur), name, by, ch.rows); }
   });
-  return { ok: true };
+  return getFacilityList();
+}
+var FC_NOPIC = 'The video has no preview picture yet. Please try again in a few minutes, or put a photo first.';
+
+// Writes several blocks of one row ([[column, values], ...]); a filter that hides the row is taken off and put back only once
+function fcWrite_(sh, row, blocks) {
+  tkUnfiltered_(sh, row, function () { blocks.forEach(function (b) { sh.getRange(row, b[0], 1, b[1].length).setValues([b[1]]); }); });
+}
+
+// Next date of a repeating facility task after today, same rule as the script of the sheet (updateNextAddDates). o = { freq, int, days, dom, start, last }
+function fcNext_(o, today) {
+  if (!o.freq || !o.start) return '';
+  var map = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 }, before = fcAdd_(o.start, -1), int = Math.max(1, Number(o.int) || 1);
+  var has = !!o.last && o.last >= before, base = has ? o.last : today < before ? before : today;
+  function at(y, m, day) { var end = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, m, Math.min(day, end))).toISOString().slice(0, 10); }
+  function step(from, n) {
+    var d = new Date(from + 'T00:00:00Z'), y = d.getUTCFullYear(), m = d.getUTCMonth(), wd = d.getUTCDay(), num = parseInt(o.dom, 10), x;
+    if (o.freq === 'Daily') return fcAdd_(from, n);
+    if (o.freq === 'Weekly') {
+      var w = (o.days || []).map(function (k) { return map[k]; }).filter(function (k) { return k !== undefined; }).sort();
+      if (!w.length) return fcAdd_(from, 7 * n);
+      for (var i = 0; i < w.length; i++) if (w[i] > wd) return fcAdd_(from, w[i] - wd);
+      return fcAdd_(from, 7 * n - wd + w[0]);
+    }
+    if (o.freq === 'Annually') {
+      var sm = Number(o.start.slice(5, 7)) - 1, sd = num || Number(o.start.slice(8));
+      if (has) return at(y + n, sm, sd);
+      x = at(y, sm, sd); return x > from ? x : at(y + 1, sm, sd);
+    }
+    var day = String(o.dom).toUpperCase() === 'EOM' ? 31 : num || d.getUTCDate();
+    x = at(y, m, day); return x > from ? x : at(y, m + n, day);
+  }
+  for (var k = 0; k < 800; k++) { base = step(base, has ? int : 1); has = true; if (base > today) return base; }
+  return '';
+}
+
+// New repeating facility task (it.row = 0) or change of one. The daily script of the sheet adds it to the facility tasks the day before it is due.
+function saveFacilityRepeat(it) {
+  it = it || {};
+  var row = Number(it.row) || 0;
+  var name = tkText_(it.name, 120, true, 'job'), what = tkText_(it.what, 500, !row, 'what to do'), loc = tkText_(it.loc, 120, !row, 'place'), by = tkText_(it.by, 40, true, 'name');
+  var start = tkDate_(it.start, 'date'), pri = it.pri === '' && row ? null : tkPri_(it.pri), kind = tkText_(it.kind, 60, false, 'type') || 'Maintenance', mat = tkText_(it.mat, 300, false, 'materials');
+  var freq = String(it.freq), int = Math.round(Number(it.int) || 1);
+  if (['Daily', 'Weekly', 'Monthly', 'Annually'].indexOf(freq) < 0) throw new Error('Missing: how often');
+  if (int < 1 || int > 12) throw new Error('Check how often.');
+  var days = freq === 'Weekly' ? (it.days || []).filter(function (d) { return /^(MO|TU|WE|TH|FR|SA|SU)$/.test(d); }) : [];
+  if (freq === 'Weekly' && !days.length) throw new Error('Missing: day of the week');
+  var dom = freq === 'Monthly' || freq === 'Annually' ? String(it.dom || '') : '';
+  if (dom === '' && freq === 'Annually') dom = String(Number(start.slice(8)));
+  if ((freq === 'Monthly' && !/^([1-9]|[12]\d|3[01]|EOM)$/.test(dom)) || (freq === 'Annually' && !/^([1-9]|[12]\d|3[01])$/.test(dom))) throw new Error('Missing: day of the month');
+  tkOnce_(it.id, function () {
+    var sh = fcRepTab_(), ss = sh.getParent(), cur = [], active = it.active === true, today = tkToday_();
+    if (row) {
+      cur = row >= 4 && row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 25).getDisplayValues()[0] : [];
+      if (!fcOurs_(cur[18]) || fcRepSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
+    }
+    var pic0 = cur[20] || '', fk = null, pic = pic0;
+    if (it.files) {
+      fk = tkPlanFiles_(it.files, it.poster, pic0, pic0 ? tkFilesMap_(ss)['R|' + pic0] || [] : []);
+      if (fk.rows.length && !fk.pic) throw new Error(FC_NOPIC);
+      pic = fk.pic;
+    }
+    var o = { freq: freq, int: int, days: days, dom: dom, start: start, last: tkIso_(cur[7]) }, next = active ? fcNext_(o, today) : '', add = '';
+    // Due tomorrow: the daily script may already have run, so the task is added here, and the next date is the one after it
+    if (next === tkTomorrow_()) { add = next; o.last = next; next = fcNext_(o, next); }
+    var nx = next ? tkCell_(sh, next) : '', p = pri === null ? (cur[11] === '' ? '' : Number(cur[11]) || cur[11]) : pri, who = row ? cur[12] : by;
+    var a = [tkSafe_(name), freq, int, days.join(' , '), dom === '' ? '' : dom === 'EOM' ? dom : Number(dom), tkCell_(sh, start), nx];
+    var b = [active, tkSafe_(loc), tkSafe_(what), p, tkSafe_(who), nx];
+    var c = [FC_CO, tkSafe_(kind), pic, tkSafe_(mat)], e = [tkNow_(sh), API_USER_ || tkSafe_(by)];
+    if (!row) tkAppend_(sh, a.concat([add ? tkCell_(sh, add) : ''], b, ['', '', false, ''], c, [false], e));
+    else fcWrite_(sh, row, [[1, a], [9, b], [19, c], [24, e]].concat(add ? [[8, [tkCell_(sh, add)]]] : []));
+    // With another first picture the old rows stay: tasks that were already made still use them
+    if (fk && pic) tkWriteFiles_(ss, 'R|' + pic, 'R|' + pic, name, by, fk.rows);
+    if (!add) return;
+    var w = fcTab_(), wl = w.getLastRow(), key = function (x) { return String(x || '').trim().toLowerCase(); };
+    if (wl >= 3 && w.getRange(3, 1, wl - 2, 19).getDisplayValues().some(function (r) { return fcOurs_(r[10]) && tkIso_(r[5]) === add && (key(r[0]) === key(name) || key(r[0]) === key(cur[0] || name)); })) return;
+    tkAppend_(w, [tkSafe_(name), tkSafe_(loc), tkSafe_(what), p, tkSafe_(who), tkCell_(w, add), fcWeek_(add), '', false, '', FC_CO, tkSafe_(kind), pic, tkSafe_(mat), false, tkCell_(w, today), tkNow_(w), '', '']);
+  });
+  return getFacilityList();
 }
 
 // Small pictures for the cards. paths = up to 12 'Folder/name.jpg' or 'id:<Drive file id>' (extra files of a task); returns { path: data URI or '' }. Kept 6 hours in the cache.
@@ -2245,7 +2399,7 @@ function apiFunctions_() {
     startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop, setFeatured: setFeatured,
     deleteTheme: deleteTheme, reorderThemes: reorderThemes, toggleFavorite: toggleFavorite, getWorkWeek: getWorkWeek, askQuestion: askQuestion,
     getTimeBlocks: getTimeBlocks, saveTimeBlock: saveTimeBlock, deleteTimeBlock: deleteTimeBlock,
-    getTaskList: getTaskList, getDoneTasks: getDoneTasks, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto, addTaskPhoto: addTaskPhoto, startTaskVideo: startTaskVideo, dropTaskFiles: dropTaskFiles,
+    getTaskList: getTaskList, getDoneTasks: getDoneTasks, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getFacilityList: getFacilityList, setFacilityDone: setFacilityDone, saveFacilityRepeat: saveFacilityRepeat, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto, addTaskPhoto: addTaskPhoto, startTaskVideo: startTaskVideo, dropTaskFiles: dropTaskFiles,
     getFeedbackConfig: getFeedbackConfig, submitFeedback: submitFeedback
   };
 }
