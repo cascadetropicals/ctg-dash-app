@@ -994,6 +994,26 @@ function reorderLinks(items, featured, person) {
   });
 }
 
+// Most important (on Home for everyone): items = [{row, title, link}] = the whole new list in its order. All other links lose the mark.
+function setFeatured(items, person) {
+  items = items || [];
+  if (items.length > 40) throw new Error('Too many links in Most important (40 at most).');
+  return startWrite_(person, function (sh, rows) {
+    var by = {}, pos = {};
+    rows.forEach(function (r) { by[r.row] = r; });
+    items.forEach(function (it, k) {
+      var r = by[Number(it.row)];
+      if (!r || pos[r.row] || r.title !== String(it.title || '').trim() || r.link !== String(it.link || '').trim()) throw new Error('This link was changed in the meantime. Reload and try again.');
+      pos[r.row] = k + 1;
+    });
+    rows.forEach(function (r) {
+      var p = pos[r.row] || '';
+      if (!!p !== r.feat) sh.getRange(r.row, 8).setValue(p ? 'x' : '');
+      if (r.featOrd !== p) sh.getRange(r.row, 11).setValue(p);
+    });
+  });
+}
+
 // Renames a theme (all its links), sets its English name and icon. Renaming to the name of another theme merges them.
 function renameTheme(oldName, name, nameEn, icon, person) {
   oldName = String(oldName || '').trim(); name = String(name || '').trim(); nameEn = String(nameEn || '').trim(); icon = String(icon || '').trim();
@@ -2097,7 +2117,7 @@ function apiFunctions_() {
   return {
     getInit: getInit, getTasks: getTasks, saveScores: saveScores, getOverview: getOverview, getPerformance: getPerformance, getToday: getToday,
     getAccuracy: getAccuracy, getTimeline: getTimeline, getRawEntries: getRawEntries, getScoreTable: getScoreTable, startPeople: startPeople,
-    startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop,
+    startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop, setFeatured: setFeatured,
     deleteTheme: deleteTheme, reorderThemes: reorderThemes, toggleFavorite: toggleFavorite, getWorkWeek: getWorkWeek, askQuestion: askQuestion,
     getTimeBlocks: getTimeBlocks, saveTimeBlock: saveTimeBlock, deleteTimeBlock: deleteTimeBlock,
     getTaskList: getTaskList, getDoneTasks: getDoneTasks, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto,
