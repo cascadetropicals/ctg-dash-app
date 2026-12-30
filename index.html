@@ -151,18 +151,6 @@
   table.ww th:first-child, table.ww td:first-child { padding-left: 12px; }
   table.ww th:last-child, table.ww td:last-child { padding-right: 12px; }
   table.ww .r { text-align: right; font-variant-numeric: tabular-nums; }
-  @media (max-width: 560px) {
-    .ww-wrap { background: transparent; border: 0; overflow: visible; }
-    table.ww, table.ww tbody { display: block; }
-    table.ww thead { display: none; }
-    table.ww tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
-    table.ww td, table.ww tr:last-child td { border: 0; padding: 0; text-align: left !important; }
-    table.ww td::before { content: attr(data-l); display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); font-weight: 800; margin-bottom: 2px; }
-    table.ww td.st, table.ww td.ar { grid-column: 1 / -1; }
-    table.ww td.st::before, table.ww td.ar::before { display: none; }
-    table.ww td.st:empty { display: none; }
-    .ww-bar { width: 100%; }
-  }
   .ww-bar { position: relative; width: 44px; height: 14px; background: var(--surface-2); border-radius: 7px; overflow: hidden; }
   .ww-fill { height: 100%; background: #ea8600; }
   .ww-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
@@ -556,10 +544,6 @@
   .pmsw button { flex: 1; border: 0; background: transparent; border-radius: 10px; padding: 11px 8px; font: inherit; font-size: 14.5px; font-weight: 800; color: var(--ink-2); cursor: pointer; }
   .pmsw button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(23,36,27,.14); }
   .ln-dest { margin-right: 8px; }
-  @media (max-width: 560px) {
-    table.ww td.ar { order: -1; font-size: 15px; } /* v100: row name first, then the status line */
-    table.ww td.st { grid-column: 1 / -1; }
-  }
   .nb { flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; height: 38px; min-width: 38px; padding: 0 9px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--leaf-ink) 16%, transparent); color: var(--leaf-ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .nb svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .nb:active { background: color-mix(in srgb, var(--leaf-ink) 30%, transparent); }
@@ -793,7 +777,6 @@
   .ln-fw .ln-feat .ln-go { position: static; grid-column: 3; grid-row: 1 / span 2; margin: 0; right: auto; bottom: auto; }
   @media (max-width: 520px) { .ln-fgrid { grid-template-columns: 1fr; } }
   @media (min-width: 1100px) { .ln-fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { table.ww .ww-rem { min-height: 44px; min-width: 72px; padding: 0 14px; } } /* v100: tap target at least 44 px */
   /* v101: tap targets at least 44 px (Apple HIG): top bar, Start links, Performance cells on phones */
   .nb { height: 44px; min-width: 44px; }
   .me-chip { min-height: 44px; min-width: 44px; justify-content: center; }
@@ -992,6 +975,24 @@
   @media (max-width: 360px) { .le-top h2 { font-size: 23px; } .le-top .ln-eb { padding: 0 14px; } }
   @media (max-width: 400px) { .ap-g { column-gap: 2px; } .ap-n { font-size: 12px; letter-spacing: -.01em; } .ap-n.lw { font-size: 11px; letter-spacing: -.02em; } }
   @media (max-width: 350px) { .ap-g .ap-n.lw { font-size: 10px !important; max-width: calc(100% + 10px); margin-left: -5px; margin-right: -5px; } }
+  /* ---- v123: Work week on the phone ---- */
+  @media (max-width: 767px) {
+    .ww-top { display: flex; align-items: baseline; gap: 10px; margin: 0 2px 10px; } .ww-top h1 { font-size: 26px; } .ww-top .ww-dates { font-size: 15px; color: var(--muted); white-space: nowrap; }
+    .wp-sw { margin: 0 0 12px; } .wp-sw button { min-height: 44px; padding: 4px 8px; }
+    .wp { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin: 0 0 12px; overflow: hidden; }
+    .wp-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px 10px; } .wp-h h2 { margin: 0; font-size: 21px; line-height: 1.15; } .wp-h small { font-size: 14.5px; color: var(--ink-2); font-weight: 600; }
+    .wp-h a { flex: none; min-height: 44px; margin: -8px 0; display: inline-flex; align-items: center; color: var(--leaf); font-size: 14.5px; font-weight: 700; text-decoration: none; }
+    .wp-r { display: block; width: 100%; padding: 10px 14px 11px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; } .wp-r:active { background: var(--surface-2); }
+    .wp-a { display: flex; align-items: baseline; gap: 10px; } .wp-a > b { flex: 1; min-width: 0; font-size: 16.5px; } .wp-a > i { font-style: normal; font-size: 22px; line-height: 1; color: var(--ink-3); } .wp-a .ww-done { align-self: center; font-size: 14px; }
+    .wp-n { white-space: nowrap; font-size: 15px; color: var(--ink-2); } .wp-n b { font-size: 26px; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .wp-r .ww-bar { width: 100%; height: 12px; margin: 6px 0 5px; }
+    .wp-s { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .wp-s span:last-child { white-space: nowrap; }
+    .wp-0 { padding: 10px 14px 12px; border-top: 1px solid var(--line); font-size: 14.5px; color: var(--ink-3); }
+    .ww-body { display: flex; flex-direction: column; } .ww-body > * { flex: none; } .ww-body > .wp-src { order: 8; margin-top: 18px; } .ww-body > .ww-links { order: 9; }
+    .ww-body .ww-tg button { min-height: 44px; padding: 0 16px; font-size: 15px; } .ww-body .ww-links .ww-open { min-height: 44px; font-size: 14px; }
+    .ww-body .ww-in { font-size: 16px; } .ww-body .ww-im, .ww-body .ww-vr small, .ww-body .ww-note, .ww-body .ww-sum > div { font-size: 14px; } .ww-body .ww-ir > b, .ww-body .ww-vr > b { font-size: 19px; } .ww-body .ww-fl { display: none; } /* the switch above the list already says it */
+  }
 </style>
 </head>
 <body>
@@ -1197,7 +1198,7 @@ srBtn: 'Buscar', srX: 'Cerrar', srLoad: 'Cargando enlaces…', landSearchPh: 'Bu
       askTab: 'Preguntar', landAskD: 'Pregunta por plantas, el plan y los pedidos', askTitle: 'Pregunta a los datos', askSub: 'Escribe una pregunta, por ejemplo una planta y un mes. Busca en el plan de producción y en los pedidos (sin IA por ahora).', askPh: 'Escribe tu pregunta…', askSend: 'Preguntar', askEx1: 'Aeonium noviembre', askEx2: 'Cuántos 4in en diciembre', askEx3: 'Incoming de esta semana', askBusy: 'Buscando en los datos…', askErr: 'No se pudo buscar: ', askHelp: 'No entendí qué buscar. Escribe el nombre de la planta y, si quieres, un mes (noviembre), una semana (esta semana) o un tamaño (4in).', askNone: 'Sin resultados', askSrc: 'Fuentes de datos', askSrcTitle: 'Datos conectados', askSrcSub: 'De aquí lee la pestaña Preguntar. Cada fuente abre su hoja.', askSrcOpen: 'Abrir hoja', askSrcTab: 'Pestaña', askSrcX: 'Cerrar', askS1: 'Plan de producción: qué se debe sembrar, por fecha de siembra.', askS2: 'Pedidos URC: pedidos de esquejes sin enraizar.', askS3: 'Finished planting: lo ya sembrado, con fecha lista.', askS4: 'Plug planting: Plug ya sembrado, con fecha lista.', askS5: 'Incoming: lo que llega, solo la semana actual.',
 askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar menos', askCut: '{n} filas más no se muestran (afina la pregunta)', askFooter: 'Modo búsqueda en los datos (sin IA) · {s} s', askLines: 'filas', wwTab: 'Semana', wwTitle: 'Semana de trabajo {w}', wwSub: 'La misma lista que la app CTG Planting: los pedidos incoming de la semana, con su meta y fecha de plantado. Se marcan al plantarse.', wwOpen: 'Abrir la hoja', wwStatus: 'Estado', wwArea: 'Incoming', wwPeriod: 'Periodo', wwRem: 'Pendiente', wwPlanted: 'Plantado', wwPlanned: 'Unidades planeadas', wwPct: '% pendiente', wwHours: 'Horas pendientes', wwWorkers: 'Personas necesarias', wwHint: 'Toca el número de Pendiente para ver cuánto falta por proveedor y por artículo.', wwThisWk: 'Esta semana', wwLastWk: 'Semana pasada', wwErr: 'No se pudo cargar la semana de trabajo: ', wwMissing: 'Falta la pestaña IMPORT work week en la hoja.', wwImport: 'La pestaña IMPORT work week no tiene datos (revisa que la importación tenga acceso).', wwLeftTip: '{l}% pendiente · meta {g}%', wwNone: 'No falta plantar nada.', wwLeftItems: 'Artículos por plantar', wwOvRem: 'Pendiente en el resumen', wwDiff: 'El resumen resta todo lo plantado, también artículos fuera del plan, por eso puede ser menor que esta lista.', wwByVendor: 'Por proveedor', wwItems: 'Artículos', wwSortPrio: 'Por prioridad', wwSortVend: 'Por proveedor', wwPrioTip: 'Prioridad {n} (1 = la más alta), según el # de planta', wwPrioNone: 'Sin prioridad', wwPrioErr: 'No se pudieron leer las prioridades ahora.', wwItem1: '{n} artículo', wwItemN: '{n} artículos', wwPlanTitle: 'Semanas de siembra {p}', wwPlanSub: 'Siembra de Plug y de Finished que falta en las semanas después de la semana Incoming, a las tasas meta.', wwPlanCol: 'Área', wwPlHint: 'Toca Pendiente o Plantado para ver las líneas del plan detrás del número.', wwPlLines: 'Total de estas líneas', wwPlTable: 'En la tabla', wwPlNone: 'No hay líneas.', wwPlDone: 'Plantado {d}', wwPlQty: 'cant. {n}', wwIncTitle: 'Incoming de la semana {w}',
       wwLabTitle: 'Etiquetado · últimos 28 días', wwLabSub: 'Etiquetas de lo plantado en los últimos 28 días (Finished; sin canastas HB).', wwLabArea: 'Etiquetas', wwLabPeriod: 'Últimos 28 días', wwLabelled: 'Etiquetado', wwLabTotal: 'Etiquetas del periodo', wwLabBy: 'etiquetado por {n}',
-      wwDone: 'Listo', wwNothing: 'Nada planeado', wwDonePct: '{p}% listo', wwLeftN: 'faltan {n}', stWeek: 'Esta semana', stWkN: 'semana {w}', stInc: 'Incoming planting', stIncV: 'Incoming plantado al {p}%. Faltan {n} unidades, unas {h} horas.', stAllInc: 'Todo el Incoming está plantado.', stPlan: 'Siembra semanas {p}', stPl: 'Plantación al {p}%. Faltan {n} unidades, unas {h} horas.', stAllPl: 'Todo está plantado esta semana.', stOpenWw: 'Abrir Semana', stOpenPerf: 'Abrir Rendimiento', psTitle: 'Últimas 4 semanas', psFirst: '{n} va al {p}% de la velocidad meta.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wwTotH: 'h necesarias', wwTotLeft: 'unidades pendientes', wwTotLabLeft: 'etiquetas pendientes', wwAllDone: 'Todo plantado', wwAllDoneLab: 'Todo etiquetado',
+      wwDone: 'Listo', wwNothing: 'Nada planeado', wwDonePct: '{p}% listo', wwLeftN: 'faltan {n}', stWeek: 'Esta semana', stWkN: 'semana {w}', stInc: 'Incoming planting', stIncV: 'Incoming plantado al {p}%. Faltan {n} unidades, unas {h} horas.', stAllInc: 'Todo el Incoming está plantado.', stPlan: 'Siembra semanas {p}', stPl: 'Plantación al {p}%. Faltan {n} unidades, unas {h} horas.', stAllPl: 'Todo está plantado esta semana.', stOpenWw: 'Abrir Semana', stOpenPerf: 'Abrir Rendimiento', psTitle: 'Últimas 4 semanas', psFirst: '{n} va al {p}% de la velocidad meta.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wpOf: '{a} de {n} plantado', wpOfL: '{a} de {n} etiquetado', wpLeft: 'faltan', wpNone: 'Nada planeado: {a}', wpSheet: 'Hoja', wpTot: 'Faltan {n}', wwTotH: 'h necesarias', wwTotLeft: 'unidades pendientes', wwTotLabLeft: 'etiquetas pendientes', wwAllDone: 'Todo plantado', wwAllDoneLab: 'Todo etiquetado',
       wwFlagged: 'Registrado como plantado', wwNotFlagged: 'Aún sin plantar', wwLabelledB: 'Etiquetado', wwNotLabelled: 'Sin etiquetar', wwFlagSum: '{a} de {n} líneas registradas como plantadas', wwFlagSumLab: '{a} de {n} líneas ya tienen etiqueta', wwFlagSumInc: '{a} de {n} artículos incoming registrados como plantados', wwLnPlan: 'Plan', wwLnRec: 'Plantado registrado', wwLnLab: 'Registros de etiquetas', wwLnInc: 'Incoming',
       wwSrcInc: 'Origen: pestaña Incoming_arrived de la hoja Plug / Finished Planting (incoming de esta semana). Una línea cuenta como plantada cuando el equipo la registró en la app CTG Planting (Planted on App).',
       wwSrcPlug: 'Origen: pestaña Plug_poner bandera de la hoja Plug / Finished Planting, solo líneas que aún necesitan insumos. Una línea cuenta como plantada cuando el equipo la registró en la app CTG Planting; ese registro aparece en la pestaña Plug_puse bandera.',
@@ -1271,7 +1272,7 @@ srBtn: 'Search', srX: 'Close', srLoad: 'Loading links…', landSearchPh: 'Search
       askTab: 'Ask', landAskD: 'Ask about plants, the plan and orders', askTitle: 'Ask the data', askSub: 'Type a question, for example a plant and a month. It looks in the production plan and the orders (no AI yet).', askPh: 'Type your question…', askSend: 'Ask', askEx1: 'Aeonium November', askEx2: 'How many 4in in December', askEx3: 'Incoming this week', askBusy: 'Looking in the data…', askErr: 'Could not search: ', askHelp: 'I did not understand what to look for. Type the plant name and, if you like, a month (November), a week (this week) or a size (4in).', askNone: 'No results', askSrc: 'Data sources', askSrcTitle: 'Connected data', askSrcSub: 'This is what the Ask tab reads. Each source opens its sheet.', askSrcOpen: 'Open sheet', askSrcTab: 'Tab', askSrcX: 'Close', askS1: 'Production Plan: what has to be planted, by plant date.', askS2: 'URC orders: orders for unrooted cuttings.', askS3: 'Finished planting: what was already planted, with ready date.', askS4: 'Plug planting: plugs already planted, with ready date.', askS5: 'Incoming: what is arriving, current week only.',
 askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', askCut: '{n} more rows not shown (narrow the question)', askFooter: 'Data lookup mode (no AI) · {s} s', askLines: 'rows', wwTab: 'Work week', wwTitle: 'Work week {w}', wwSub: 'Same list as the CTG Planting app: this week\'s incoming orders, with goal and plant date for each. Items are ticked off as they get planted.', wwOpen: 'Open the sheet', wwStatus: 'Status', wwArea: 'Incoming', wwPeriod: 'Period', wwRem: 'Remaining', wwPlanted: 'Planted', wwPlanned: 'Units planned', wwPct: '% left', wwHours: 'Hours remaining', wwWorkers: 'Workers needed', wwHint: 'Tap the Remaining number to see what is left by vendor and by item.', wwThisWk: 'This week', wwLastWk: 'Last week', wwErr: 'Could not load the work week: ', wwMissing: 'The IMPORT work week tab is missing in the sheet.', wwImport: 'The IMPORT work week tab has no data (check that the import has access).', wwLeftTip: '{l}% left · target {g}%', wwNone: 'Nothing left to plant.', wwLeftItems: 'Items not yet planted', wwOvRem: 'Remaining in the overview', wwDiff: 'The overview subtracts everything planted, including items outside the plan, so it can be lower than this list.', wwByVendor: 'By vendor', wwItems: 'Items', wwSortPrio: 'By priority', wwSortVend: 'By vendor', wwPrioTip: 'Priority {n} (1 = highest), based on plant #', wwPrioNone: 'No priority', wwPrioErr: 'Could not read the priorities right now.', wwItem1: '{n} item', wwItemN: '{n} items', wwPlanTitle: 'Planting weeks {p}', wwPlanSub: 'Plug and finished planting still to do in the weeks after the incoming week, at goal rates.', wwPlanCol: 'Area', wwPlHint: 'Tap Remaining or Planted to see the plan lines behind the number.', wwPlLines: 'Total of these lines', wwPlTable: 'In the table', wwPlNone: 'No lines here.', wwPlDone: 'Planted {d}', wwPlQty: 'qty {n}', wwIncTitle: 'Incoming week {w}',
       wwLabTitle: 'Labeling · last 28 days', wwLabSub: 'Labels for everything planted in the last 28 days (Finished; HBs left out).', wwLabArea: 'Labels', wwLabPeriod: 'Last 28 days', wwLabelled: 'Labelled', wwLabTotal: 'Labels in period', wwLabBy: 'labelled by {n}',
-      wwDone: 'Done', wwNothing: 'Nothing planned', wwDonePct: '{p}% done', wwLeftN: '{n} left', stWeek: 'This week', stWkN: 'week {w}', stInc: 'Incoming planting', stIncV: 'Incoming is {p}% planted. {n} units left, about {h} hours.', stAllInc: 'All incoming is planted.', stPlan: 'Planting weeks {p}', stPl: 'Planting is {p}% done. {n} units left, about {h} hours.', stAllPl: 'Everything is planted this week.', stOpenWw: 'Open Work week', stOpenPerf: 'Open Performance', psTitle: 'Last 4 weeks', psFirst: '{n} is at {p}% of goal speed.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wwTotH: 'h needed', wwTotLeft: 'units left', wwTotLabLeft: 'labels left', wwAllDone: 'Everything planted', wwAllDoneLab: 'Everything labelled',
+      wwDone: 'Done', wwNothing: 'Nothing planned', wwDonePct: '{p}% done', wwLeftN: '{n} left', stWeek: 'This week', stWkN: 'week {w}', stInc: 'Incoming planting', stIncV: 'Incoming is {p}% planted. {n} units left, about {h} hours.', stAllInc: 'All incoming is planted.', stPlan: 'Planting weeks {p}', stPl: 'Planting is {p}% done. {n} units left, about {h} hours.', stAllPl: 'Everything is planted this week.', stOpenWw: 'Open Work week', stOpenPerf: 'Open Performance', psTitle: 'Last 4 weeks', psFirst: '{n} is at {p}% of goal speed.', psNext: '{n}: {p}%.', wwTotLbl: 'Total', wpOf: '{a} of {n} planted', wpOfL: '{a} of {n} labelled', wpLeft: 'left', wpNone: 'Nothing planned: {a}', wpSheet: 'Sheet', wpTot: '{n} left', wwTotH: 'h needed', wwTotLeft: 'units left', wwTotLabLeft: 'labels left', wwAllDone: 'Everything planted', wwAllDoneLab: 'Everything labelled',
       wwFlagged: 'Recorded as planted', wwNotFlagged: 'Not planted yet', wwLabelledB: 'Labelled', wwNotLabelled: 'Not labelled', wwFlagSum: '{a} of {n} lines recorded as planted', wwFlagSumLab: '{a} of {n} lines already have a label', wwFlagSumInc: '{a} of {n} incoming items recorded as planted', wwLnPlan: 'Plan', wwLnRec: 'Recorded planted', wwLnLab: 'Label records', wwLnInc: 'Incoming',
       wwSrcInc: 'Source: tab Incoming_arrived of the Plug / Finished Planting sheet (this week\'s incoming). A line counts as planted when the team recorded it in the CTG Planting app (Planted on App).',
       wwSrcPlug: 'Source: tab Plug_poner bandera of the Plug / Finished Planting sheet, only lines that still need inputs. A line counts as planted when the team recorded it in the CTG Planting app; that record shows in tab Plug_puse bandera.',
@@ -1340,14 +1341,14 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // ---------- v114: Tasks tab (data: sheet CG Task Request, the same rows the AppSheet app uses) ----------
   Object.assign(I18N.es, { tkTab: 'Tareas', landTaskD: 'Tus tareas y las del equipo', tkMine: 'Mis tareas', tkTeam: 'Equipo', tkRep: 'Se repiten', tkDone: 'Hechas', tkNew: '+ Nueva', tkSum: '{n} abiertas, {l} atrasadas', tkSum0: '{n} abiertas, ninguna atrasada', tkNone: 'No tienes tareas abiertas. ¡Buen trabajo!', tkNoneOf: '{p} no tiene tareas abiertas.', tkNoPerson: 'No estás en la lista de personas de las tareas. Aquí están las del equipo.',
     tkLate: 'Atrasadas', tkToday: 'Hoy', tkNext: 'Próximas', tkFrom: 'de {p}', tkFor: 'para {p}', tkMin: '{n} min', tkDueLate: 'Era para el {d}, {n} días tarde', tkDueLate1: 'Era para ayer', tkDueToday: 'Hoy', tkDueTom: 'Mañana, {d}', tkMark: 'Marcar hecho', tkMarkOpen: 'Abrir otra vez', tkIsDone: 'Tarea hecha', tkUndo: 'Deshacer', tkErr: 'No se pudieron cargar las tareas: ', tkRetry: 'Intentar otra vez',
-    leT: 'Editar enlaces', leMine: 'Mis enlaces', leMineS: 'Solo tú los ves. Salen primero en Inicio.', leAll: 'Lo ven todos', leDelL: 'Borrar para todos', leSure: '¿Seguro? Toca otra vez', leMore: 'Descripción (opcional)', leLess: 'Quitar de mis enlaces', apT: 'Apps y enlaces', apAll: 'Ver todos', tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
+    leT: 'Editar enlaces', leMine: 'Mis enlaces', leImp: 'Lo más importante', leMineE: 'Aún no has elegido ninguno. Mientras tanto, Inicio muestra “Lo más importante”.', leMineS: 'Solo tú los ves. Salen primero en Inicio.', leAll: 'Lo ven todos', leDelL: 'Borrar para todos', leSure: '¿Seguro? Toca otra vez', leMore: 'Descripción (opcional)', leLess: 'Quitar de mis enlaces', apT: 'Apps y enlaces', apAll: 'Ver todos', tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
     tkPlace: 'Lugar', tkTime: 'Tiempo', tkBy: 'De', tkPerson: 'Para', tkDoneBtn: 'Hecho', tkEdit: 'Cambiar', tkSaving: 'Guardando…', tkSaved: 'Guardado', tkSent: 'Enviado a {p}', tkNoPlace: 'Sin lugar',
     tkNewT: 'Nueva tarea', tkEditT: 'Cambiar tarea', tkKTask: 'Tarea', tkKFac: 'Facility', tkPhoto: 'Foto', tkPhotoNew: 'Cambiar foto', tkQWho: 'Enviar tarea a', tkQWhat: 'Qué hacer', tkQWhere: 'Lugar', tkQWhen: 'Fecha límite', tkQMin: 'Minutos', tkQBy: 'Solicitante', tkPkAdd: 'Buscar o escribir', tkPkFind: 'Buscar', tkPkNew: 'Añadir “{x}”', tkPkOk: 'Listo', tkCancel: 'Cancelar', tkHour: 'Hora', tkPri: 'Prioridad', tkSave: 'Guardar', tkMissing: 'Falta: {x}', tkTom: 'Mañana',
     tkFName: 'Trabajo', tkFWhat: 'Qué hay que hacer', tkFKind: 'Tipo', tkFM: 'Mantenimiento', tkFP: 'Proyecto', tkFMat: 'Materiales', tkFSent: 'Pedido enviado a Facilities',
     tkRNew: '+ Tarea que se repite', tkRT: 'Tarea que se repite', tkQFreq: 'Frecuencia', tkDaily: 'Cada día', tkWeekly: 'Cada semana', tkMonthly: 'Cada mes', tkQDays: 'Días', tkQDom: 'Día del mes', tkEom: 'Último día', tkQInt: 'Repetir cada', tkIntD: '{n} días', tkIntW: '{n} semanas', tkIntM: '{n} meses', tkIntD1: 'día', tkIntW1: 'semana', tkIntM1: 'mes', tkQStart: 'Empieza el', tkActive: 'Activa', tkPaused: 'Parada', tkRNext: 'Próxima: {d}', tkRNever: 'Falta cada cuánto se repite', tkEvD: 'cada día', tkEvDN: 'cada {n} días', tkEvW: 'cada {d}', tkEvWN: 'cada {n} semanas: {d}', tkEvM: 'cada mes, día {d}', tkEvMN: 'cada {n} meses, día {d}', tkEvEom: 'último', tkQState: 'Estado', tkChg: 'Alguien cambió esta tarea. La lista se cargó otra vez, inténtalo de nuevo.', tkHomeK: 'Mis tareas', tkHomeGo: 'Ver mis tareas', tkRHint: 'Se agrega sola a las tareas un día antes.' });
   Object.assign(I18N.en, { tkTab: 'Tasks', landTaskD: 'Your tasks and the team\'s', tkMine: 'My tasks', tkTeam: 'Team', tkRep: 'Repeating', tkDone: 'Done', tkNew: '+ New', tkSum: '{n} open, {l} late', tkSum0: '{n} open, none late', tkNone: 'You have no open tasks. Good work!', tkNoneOf: '{p} has no open tasks.', tkNoPerson: 'You are not on the list of people for tasks. Here are the team\'s tasks.',
     tkLate: 'Late', tkToday: 'Today', tkNext: 'Next', tkFrom: 'from {p}', tkFor: 'for {p}', tkMin: '{n} min', tkDueLate: 'Was due {d}, {n} days late', tkDueLate1: 'Was due yesterday', tkDueToday: 'Today', tkDueTom: 'Tomorrow, {d}', tkMark: 'Mark done', tkMarkOpen: 'Open again', tkIsDone: 'Task done', tkUndo: 'Undo', tkErr: 'Could not load the tasks: ', tkRetry: 'Try again',
-    leT: 'Edit links', leMine: 'My links', leMineS: 'Only you see these. They come first on Home.', leAll: 'Everyone sees this', leDelL: 'Delete for everyone', leSure: 'Sure? Tap again', leMore: 'Description (optional)', leLess: 'Remove from my links', apT: 'Apps and links', apAll: 'Show all', tkByP: 'By person', tkAllT: 'All tasks', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
+    leT: 'Edit links', leMine: 'My links', leImp: 'Most important', leMineE: 'You haven’t picked any yet. Until you do, Home shows “Most important”.', leMineS: 'Only you see these. They come first on Home.', leAll: 'Everyone sees this', leDelL: 'Delete for everyone', leSure: 'Sure? Tap again', leMore: 'Description (optional)', leLess: 'Remove from my links', apT: 'Apps and links', apAll: 'Show all', tkByP: 'By person', tkAllT: 'All tasks', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
     tkPlace: 'Place', tkTime: 'Time', tkBy: 'From', tkPerson: 'For', tkDoneBtn: 'Done', tkEdit: 'Change', tkSaving: 'Saving…', tkSaved: 'Saved', tkSent: 'Sent to {p}', tkNoPlace: 'No place',
     tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Facility', tkPhoto: 'Photo', tkPhotoNew: 'Change photo', tkQWho: 'Send task to', tkQWhat: 'What to do', tkQWhere: 'Place', tkQWhen: 'Due date', tkQMin: 'Minutes', tkQBy: 'Requester', tkPkAdd: 'Search or write', tkPkFind: 'Search', tkPkNew: 'Add “{x}”', tkPkOk: 'Done', tkCancel: 'Cancel', tkHour: 'Time', tkPri: 'Priority', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
     tkFName: 'Job', tkFWhat: 'What to do', tkFKind: 'Type', tkFM: 'Maintenance', tkFP: 'Project', tkFMat: 'Materials', tkFSent: 'Request sent to Facilities',
@@ -1987,7 +1988,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   var LAND_T = 0, LAND_BUSY = false, LAND_FAIL = 0;
   function landBlock(k, rows, tgv, kPl, kAll) {
     var nums = []; rows.forEach(function (r) { (String(r.period).match(/\d+/g) || []).forEach(function (x) { nums.push(Number(x)); }); });
-    var per = nums.length ? (Math.min.apply(null, nums) === Math.max.apply(null, nums) ? String(nums[0]) : Math.min.apply(null, nums) + '-' + Math.max.apply(null, nums)) : '';
+    var per = nums.length ? wwWeekSpan(nums) : '';
     var hrs = 0, units = 0, pl = 0, rm = 0;
     rows.forEach(function (o) { hrs += wwN(o.hours); units += wwN(o.remaining); if (wwN(o.planned) > 0) { pl += wwN(o.planned); rm += wwN(o.remaining); } });
     if (!(pl > 0)) return '';
@@ -3109,28 +3110,41 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // number chip that opens the lines behind it; a dash (nothing there) is plain text, not a button
   function wwChip(txt, call) { var x = String(txt); return (x === '\u2013' || x === '') ? esc(x) : '<button class="ww-rem" onclick="' + call + '">' + esc(x) + ' \u203A</button>'; }
   function wwBadge(done, lab) { return '<span class="ww-fl ' + (done ? 'ok' : 'no') + '">' + esc(t(lab ? (done ? 'wwLabelledB' : 'wwNotLabelled') : (done ? 'wwFlagged' : 'wwNotFlagged'))) + '</span>'; }
+  function wwLabRow(L) {
+    var o = { key: 'labels', area: t('wwLabArea'), period: t('wwLabPeriod'), remaining: wwNum(L.remQty), planted: wwNum(L.doneQty), planned: wwNum(L.total), pct: L.total > 0 ? Math.round(L.remQty / L.total * 100) + '%' : '–', hours: L.total > 0 ? L.hours.toFixed(1) : '–', left: L.total > 0 ? L.remQty / L.total : null };
+    WW.labRows = [o]; WW.labLines = L.lines;
+    return o;
+  }
   // Labeling section (data: getWorkWeek().labels, read live from the tab 'Puse bandera')
   function wwLabHtml() {
     var L = WW.labels;
     if (!L || !L.ok) return '';
-    var o = { key: 'labels', area: t('wwLabArea'), period: t('wwLabPeriod'), remaining: wwNum(L.remQty), planted: wwNum(L.doneQty), planned: wwNum(L.total), pct: L.total > 0 ? Math.round(L.remQty / L.total * 100) + '%' : '–', hours: L.total > 0 ? L.hours.toFixed(1) : '–', left: L.total > 0 ? L.remQty / L.total : null };
-    WW.labRows = [o]; WW.labLines = L.lines;
+    var o = wwLabRow(L);
     var h = '<div class="ww-head" style="margin-top:26px"><div><h2>' + esc(t('wwLabTitle')) + '</h2><small>' + esc(t('wwLabSub')) + '</small></div>' + (L.url ? '<a class="ww-open" href="' + esc(L.url) + '" target="_blank" rel="noopener noreferrer">' + lnDest(L.url).svg + esc(t('wwOpen')) + ' ↗</a>' : '') + '</div>';
     h += wwTotalsHtml([o], true, 1);
     h += '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th>' + esc(t('wwLabArea')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwLabelled')) + '</th><th class="r">' + esc(t('wwLabTotal')) + '</th><th class="r">' + esc(t('wwHours')) + '</th></tr></thead><tbody>';
     h += '<tr><td class="st">' + wwSt(o, 1) + '</td><td class="ar" data-l="' + esc(t('wwPlanCol')) + '"><b>' + esc(o.area) + '</b></td><td class="r" data-l="' + esc(t('wwRem')) + '">' + wwChip(o.remaining, "openWwLab('rem')") + '</td><td class="r" data-l="' + esc(t('wwLabelled')) + '">' + wwChip(o.planted, "openWwLab('done')") + '</td><td class="r" data-l="' + esc(t('wwLabTotal')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td></tr>';
     return h + '</tbody></table></div><div class="ww-hint">' + esc(t('wwPlHint')) + '</div>';
   }
+  function wwWeekSpan(nums) { // smallest to largest week; over New Year the low numbers belong to the next year (53-1)
+    var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+    if (hi - lo > 26) { lo = Math.min.apply(null, nums.filter(function (n) { return n > 26; })); hi = Math.max.apply(null, nums.filter(function (n) { return n <= 26; })); }
+    return lo === hi ? String(lo) : lo + '-' + hi;
+  }
+  function wwPlanPer(P) {
+    var nums = []; // title = whole window of all rows (min to max week); the Plug row can cover fewer weeks (e.g. 'Weeks 52-52' while the window is 51-52)
+    P.rows.forEach(function (r) { (String(r.period).match(/\d+/g) || []).forEach(function (x) { nums.push(Number(x)); }); });
+    return nums.length ? wwWeekSpan(nums) : String(P.rows[0].period).replace(/^[^0-9]+/, '');
+  }
+  function wwPlanName(o) { return LANG === 'es' ? (o.key === 'plug' ? 'Plug planting' : (o.key === 'hb' ? 'Siembra de canastas (HB)' : 'Finished planting')) : o.area; }
   function wwPlanHtml() {
     var P = WW.plan;
     if (!P || !P.rows || !P.rows.length) return '';
-    var nums = []; // title = whole window of all rows (min to max week); the Plug row can cover fewer weeks (e.g. 'Weeks 52-52' while the window is 51-52)
-    P.rows.forEach(function (r) { (String(r.period).match(/\d+/g) || []).forEach(function (x) { nums.push(Number(x)); }); });
-    var per = nums.length ? (Math.min.apply(null, nums) === Math.max.apply(null, nums) ? String(nums[0]) : Math.min.apply(null, nums) + '-' + Math.max.apply(null, nums)) : String(P.rows[0].period).replace(/^[^0-9]+/, '');
+    var per = wwPlanPer(P);
     var h = '<div class="ww-head" style="margin-top:26px"><div><h2>' + esc(t('wwPlanTitle', { p: per })) + '</h2><small>' + esc(t('wwPlanSub')) + '</small></div>' + (WW.planSheetUrl ? '<a class="ww-open" href="' + esc(WW.planSheetUrl) + '" target="_blank" rel="noopener noreferrer">' + lnDest(WW.planSheetUrl).svg + esc(t('wwOpen')) + ' ↗</a>' : '') + '</div>';
     h += wwTotalsHtml(P.rows, false, P.target) + '<div class="ww-wrap"><table class="ww"><thead><tr><th>' + esc(t('wwStatus')) + '</th><th>' + esc(t('wwPlanCol')) + '</th><th class="r">' + esc(t('wwRem')) + '</th><th class="r">' + esc(t('wwPlanted')) + '</th><th class="r">' + esc(t('wwPlanned')) + '</th><th class="r">' + esc(t('wwHours')) + '</th></tr></thead><tbody>';
     P.rows.forEach(function (o, i) {
-      var nm = LANG === 'es' ? (o.key === 'plug' ? 'Plug planting' : (o.key === 'hb' ? 'Siembra de canastas (HB)' : 'Finished planting')) : o.area;
+      var nm = wwPlanName(o);
       h += '<tr><td class="st">' + wwSt(o, P.target) + '</td><td class="ar" data-l="' + esc(t('wwPlanCol')) + '"><b>' + esc(nm) + '</b></td><td class="r" data-l="' + esc(t('wwRem')) + '">' + wwChip(o.remaining, 'openWwPl(' + i + ",'rem')") + '</td><td class="r" data-l="' + esc(t('wwPlanted')) + '">' + wwChip(o.planted, 'openWwPl(' + i + ",'done')") + '</td><td class="r" data-l="' + esc(t('wwPlanned')) + '">' + esc(o.planned) + '</td><td class="r" data-l="' + esc(t('wwHours')) + '">' + esc(o.hours) + '</td></tr>';
     });
     return h + '</tbody></table></div><div class="ww-hint">' + esc(t('wwPlHint')) + '</div>';
@@ -3158,10 +3172,10 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     order.sort(function (a, b) { return (parseFloat(a.name) || 0) - (parseFloat(b.name) || 0) || a.name.localeCompare(b.name); });
     closeWw();
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
-    var nm = lab ? t('wwLabTitle') : (LANG === 'es' ? (o.key === 'plug' ? 'Plug planting' : (o.key === 'hb' ? 'Siembra de canastas (HB)' : 'Finished planting')) : o.area);
+    var nm = lab ? t('wwLabTitle') : wwPlanName(o);
     var body = '<div class="ww-sum"><div>' + esc(t('wwPlLines')) + '<b>' + wwNum(sum) + '</b></div><div>' + esc(t('wwPlTable')) + '<b>' + esc(rem ? o.remaining : o.planted) + '</b></div></div>';
     var nFl = all.filter(function (x) { return x.planted; }).length;
-    body += '<div class="ww-note"><b>' + esc(t(lab ? 'wwFlagSumLab' : 'wwFlagSum', { a: nFl, n: all.length })) + '</b></div><div class="ww-note">' + esc(t(lab ? 'wwSrcLab' : (o.key === 'plug' ? 'wwSrcPlug' : 'wwSrcFin'))) + '</div>' + wwLinks(lab ? [['recF', 'wwLnRec'], ['labRec', 'wwLnLab']] : (o.key === 'plug' ? [['plan', 'wwLnPlan'], ['rec', 'wwLnRec']] : [['planF', 'wwLnPlan'], ['recF', 'wwLnRec']]));
+    body += '<div class="ww-note"><b>' + esc(t(lab ? 'wwFlagSumLab' : 'wwFlagSum', { a: nFl, n: all.length })) + '</b></div><div class="ww-note wp-src">' + esc(t(lab ? 'wwSrcLab' : (o.key === 'plug' ? 'wwSrcPlug' : 'wwSrcFin'))) + '</div>' + wwLinks(lab ? [['recF', 'wwLnRec'], ['labRec', 'wwLnLab']] : (o.key === 'plug' ? [['plan', 'wwLnPlan'], ['rec', 'wwLnRec']] : [['planF', 'wwLnPlan'], ['recF', 'wwLnRec']]));
     body += '<div class="ww-tg"><button class="' + (rem ? 'on' : '') + '" onclick="wwPlMode(\'rem\')">' + esc(t('wwRem')) + '</button><button class="' + (rem ? '' : 'on') + '" onclick="wwPlMode(\'done\')">' + esc(t(lab ? 'wwLabelled' : 'wwPlanted')) + '</button></div>';
     if (!set.length) body += '<div class="empty">' + esc(t('wwPlNone')) + '</div>';
     order.forEach(function (g) {
@@ -3183,12 +3197,41 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       '<div class="ww-body">' + body + '</div></div></div>';
     document.body.insertAdjacentHTML('beforeend', h);
   }
+  // ---------- v123: phone view = one card per section, one big line per area; a tap opens the lines behind it ----------
+  var WW_MQ = window.matchMedia('(max-width: 767px)');
+  WW_MQ.addEventListener('change', function () { if (WW && document.querySelector('#workView .ww-top')) renderWork(); });
+  function wpCard(title, sub, url, rows, tgv, lab, noH) {
+    var none = [], act = [], u = 0, hrs = 0;
+    rows.forEach(function (r) { if (wwN(r.o.planned) > 0 || wwN(r.o.planted) > 0 || wwN(r.o.remaining) > 0) { act.push(r); u += wwN(r.o.remaining); hrs += wwN(r.o.hours); } else none.push(r.name); });
+    function hTxt(n) { return !noH && n > 0 ? ' · ' + n.toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' h' : ''; }
+    var s = act.length > 1 && u > 0 ? t('wpTot', { n: wwNum(u) }) + hTxt(hrs) : sub;
+    var h = '<section class="wp"><div class="wp-h"><div><h2>' + esc(title) + '</h2>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</div>' + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t('wpSheet')) + ' ↗</a>' : '') + '</div>';
+    act.forEach(function (r) {
+      var o = r.o, done = wwIsDone(o);
+      h += '<button class="wp-r" onclick="' + (done && r.done ? r.done : r.rem) + '"><span class="wp-a"><b>' + esc(r.name) + '</b>' + (done ? '<span class="ww-done">' + wwThumb() + esc(t('wwDone')) + '</span>' : '<span class="wp-n"><b>' + esc(o.remaining) + '</b> ' + esc(t('wpLeft')) + '</span>') + '<i aria-hidden="true">›</i></span>' +
+        (done ? '' : wwBar(o, tgv)) + '<span class="wp-s"><span>' + esc(t(lab ? 'wpOfL' : 'wpOf', { a: wwN(o.planted) ? o.planted : '0', n: o.planned })) + (done || o.left === null ? '' : ' · ' + Math.round((1 - o.left) * 100) + '%') + '</span><span>' + esc(done ? '' : hTxt(wwN(o.hours)).slice(3)) + '</span></span></button>';
+    });
+    if (none.length) h += '<div class="wp-0">' + esc(act.length ? t('wpNone', { a: none.join(', ') }) : t('wwNothing')) + '</div>';
+    return h + '</section>';
+  }
+  function wpArea(o) { var a = wwArea(o).replace(/ units$/i, ''); return a.charAt(0).toUpperCase() + a.slice(1); }
+  function wpHtml(isLast, wk, ov) {
+    var h = '<div class="ww-top"><h1>' + esc(t('wwTab') + ' ' + WW.week) + '</h1><span class="ww-dates">' + esc(wwWeekDates(WW.week)) + '</span></div>';
+    if (WW.last) h += '<div class="pmsw wp-sw"><button class="' + (isLast ? '' : 'on') + '" onclick="wwView(\'this\')">' + esc(t('wwThisWk')) + '</button><button class="' + (isLast ? 'on' : '') + '" onclick="wwView(\'last\')">' + esc(t('wwLastWk')) + '</button></div>';
+    h += wpCard(t('wwIncTitle', { w: wk }), '', WW.sheetUrl, ov.map(function (o, i) { return { o: o, name: wpArea(o), rem: 'openWw(' + i + ')' }; }), undefined, false, isLast);
+    if (isLast) return h;
+    var P = WW.plan, L = WW.labels;
+    if (P && P.rows && P.rows.length) h += wpCard(t('wwPlanTitle', { p: wwPlanPer(P) }), '', WW.planSheetUrl, P.rows.map(function (o, i) { return { o: o, name: o.key === 'hb' && LANG === 'es' ? 'Canastas (HB)' : wwPlanName(o), rem: 'openWwPl(' + i + ",'rem')", done: 'openWwPl(' + i + ",'done')" }; }), P.target);
+    if (WW_SHOW_LAB && L && L.ok) { var lo = wwLabRow(L); h += wpCard(t('wwLabTitle').split(' · ')[0], t('wwLabPeriod'), L.url, [{ o: lo, name: lo.area, rem: "openWwLab('rem')", done: "openWwLab('done')" }], 1, true); }
+    return h;
+  }
   function renderWork() {
     var el = document.getElementById('workView');
     if (WW.missing) { el.innerHTML = '<div class="err">' + esc(t('wwMissing')) + '</div>'; return; }
     if (WW.error) { el.innerHTML = '<div class="err">' + esc(t('wwImport')) + '</div>'; return; }
     if (!WW.last) WW_VIEW = 'this';
     var isLast = WW_VIEW === 'last', wkS = isLast ? WW.last.week : WW.week, ov = wwCurOv();
+    if (WW_MQ.matches) { el.innerHTML = wpHtml(isLast, wkS, ov) + ageHtml(WW.readAt, 'ageSrcWork'); tickAge(); return; }
     var h = '<div class="ww-top"><h1>' + esc(t('wwTitle', { w: WW.week })) + (wwWeekDates(WW.week) ? ' <span class="ww-dates">' + esc(wwWeekDates(WW.week)) + '</span>' : '') + '</h1></div>';
     if (WW.last) h += '<div class="ww-tg ww-vw"><button class="' + (isLast ? '' : 'on') + '" onclick="wwView(\'this\')">' + esc(t('wwThisWk')) + '</button><button class="' + (isLast ? 'on' : '') + '" onclick="wwView(\'last\')">' + esc(t('wwLastWk')) + '</button></div>';
     h += '<div class="ww-head"><div><h2>' + esc(t('wwIncTitle', { w: wkS })) + '</h2><small>' + esc(t('wwSub')) + '</small></div><a class="ww-open" href="' + esc(WW.sheetUrl) + '" target="_blank" rel="noopener noreferrer">' + lnDest(WW.sheetUrl).svg + esc(t('wwOpen')) + ' ↗</a></div>';
@@ -3229,7 +3272,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     closeWw();
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
     var allI = wwCurIt().filter(function (x) { return x.area === o.key; }), nPl = allI.filter(function (x) { return x.planted; }).length;
-    var body = '<div class="ww-note"><b>' + esc(t('wwFlagSumInc', { a: nPl, n: allI.length })) + '</b></div><div class="ww-note">' + esc(t('wwSrcInc')) + '</div>' + wwLinks([['inc', 'wwLnInc']]);
+    var body = '<div class="ww-note"><b>' + esc(t('wwFlagSumInc', { a: nPl, n: allI.length })) + '</b></div><div class="ww-note wp-src">' + esc(t('wwSrcInc')) + '</div>' + wwLinks([['inc', 'wwLnInc']]);
     if (!left.length) body += '<div class="empty">' + esc(t('wwNone')) + '</div>';
     else {
       body += '<div class="ww-sum"><div>' + esc(t('wwLeftItems')) + '<b>' + wwNum(sum) + '</b></div><div>' + esc(t('wwOvRem')) + '<b>' + esc(o.remaining) + '</b></div></div>';
@@ -3346,7 +3389,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // ---------- v121: edit mode = one list per section, one symbol per row ----------
   function lnHandle(kind) { return '<button class="le-h" aria-label="' + esc(t('lnDrag')) + '" title="' + esc(t('lnDrag')) + '" onpointerdown="lnDragStart(event,\'' + kind + '\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg></button>'; }
   function lnEditHtml() {
-    var top = lnTopLinks(), h = '<section class="le-s"><div class="le-hd"><div><h3>' + esc(t('leMine')) + '</h3><small>' + esc(t('leMineS')) + '</small></div></div><div class="le-c">' +
+    var top = lnTopLinks(), h = '<section class="le-s"><div class="le-hd"><div><h3>' + esc(t('leMine')) + '</h3><small>' + esc(t(top.length ? 'leMineS' : 'leMineE')) + '</small></div></div><div class="le-c">' +
       top.map(function (l) { return '<div class="le-r" data-dg="f" data-row="' + l.row + '">' + lnHandle('f') + lnIc(l) + '<span class="le-n">' + esc(l.title) + '</span><button class="le-x" aria-label="' + esc(t('leLess') + ': ' + l.title) + '" title="' + esc(t('leLess')) + '" onclick="lnTopRemove(' + l.row + ')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg></button></div>'; }).join('') +
       '<button class="le-a" onclick="openLnPick()"><b>+</b>' + esc(t('lnPickBtn')) + '</button></div></section><div class="le-ts">';
     LN_THEMES.forEach(function (x, i) {
@@ -3372,7 +3415,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   function lnNoIcon(i) { var p = i.parentNode; p.className = 'ap-i w'; p.innerHTML = DEST_SITE; } // the app has no icon
   // Home: my list first, then the other links; more than 12 = the rest is on Start
-  // Home: first My links (what this person picked), then every theme with its other links. No link is shown twice.
+  // Home: first My links (what this person picked; nothing picked = the shared Most important), then every theme with its other links. No link is shown twice.
   var LN_ALL = {};
   function landApps(fail) {
     var el = document.getElementById('landApps'); if (!el) return;
@@ -3383,7 +3426,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     if (!LINKS) { el.innerHTML = '<div class="sec-title ap-h"><span>' + esc(t('apT')) + '</span></div><div class="ap-g" aria-hidden="true">' + '<span class="ap"><span class="ap-i sk"></span><span class="ap-n">&nbsp;</span></span>'.repeat(4) + '</div>'; return; }
     if (LINKS.missing) { el.innerHTML = '<div class="ln-hint">' + esc(t('lnMissing')) + '</div>'; return; }
     lnBuild();
-    var mine = lnTopLinks(), h = mine.length ? head(t('leMine')) + '<div class="ap-g">' + mine.map(lnTile).join('') + '</div>' : '';
+    var own = lnTopLinks(), mine = own.length ? own : lnImpLinks(), h = mine.length ? head(t(own.length ? 'leMine' : 'leImp')) + '<div class="ap-g">' + mine.map(lnTile).join('') + '</div>' : '';
     LN_THEMES.forEach(function (th, i) {
       var a = th.links.filter(function (l) { return !mine.some(function (m) { return m.link === l.link; }); });
       if (!a.length) return;
@@ -3448,7 +3491,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var order = lnDgOrder(d.par, d.kind);
     if (order.join('|') !== d.before) lnReorder(d.kind, order);
   }
-  // My links: only what this person picked (tab START featured). Without a choice the list is empty and Home shows just the themes.
+  // My links: only what this person picked (tab START featured). Without a choice the list is empty and Home shows Most important instead.
   function lnTopLinks() {
     if (LINKS.myTop) {
       var out = [];
@@ -3456,6 +3499,12 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       return out;
     }
     return []; // nothing picked yet
+  }
+  // Most important: the shared list (column Featured of the tab START links), shown on Home until a person picks own links
+  function lnImpLinks() {
+    return LINKS.links.filter(function (l) { return l.feat; }).sort(function (a, b) {
+      return ((a.featOrd === '' || a.featOrd == null ? 1e9 : a.featOrd) - (b.featOrd === '' || b.featOrd == null ? 1e9 : b.featOrd)) || (a.row - b.row);
+    });
   }
   function lnInTop(link) { return lnTopLinks().some(function (l) { return l.link === link; }); }
   // Saves my whole Most important list (list = link objects in order); onOk runs after the sheet answered
