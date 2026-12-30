@@ -1696,9 +1696,9 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v117', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v131', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
-  scale: 5, maxText: 500, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
+  scale: 5, maxText: 500, maxNote: 1000, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
   scores: [
     { id: 'ease', en: 'The app is easy to use.', es: 'La app es fácil de usar.' },
@@ -1767,7 +1767,7 @@ function submitFeedback(payload) {
   });
   var seg = String(p.segment || ''), segOk = '';
   C.segment.options.forEach(function (o) { if (o.id === seg) segOk = o.id; });
-  var note = String(p.note || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, C.maxText);
+  var note = String(p.note || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, C.maxNote); // tap-to-point feedback comes as '[Problem] text' + 'Where: page > section > "thing"'
   var photoBytes = fbPhotoBytes_(p.photos);
   if (!given && !photoBytes.length && !note) throw new Error('Check the answers.');
   var key = 'fb' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, [L, scores.join(), segOk, note, photoBytes.length, photoBytes.length ? photoBytes[0].length : 0].join('|')));
@@ -1817,7 +1817,7 @@ function submitFeedback(payload) {
     C.scores.forEach(function (q, i) { lines.push(q.en + ' ' + (scores[i] === '' ? '(skipped)' : scores[i] + '/' + C.scale)); });
     lines.push('', 'Note: ' + (note || '(none)'));
     if (links.length) { lines.push('', 'Photos:'); links.forEach(function (u) { lines.push(u); }); }
-    MailApp.sendEmail(C.mailTo, '[' + C.app + '] Feedback: ' + (given ? (Math.round(avg * 10) / 10) + '/' + C.scale : 'no score') + (low ? ' - LOW SCORE' : '') + (links.length ? ' + ' + links.length + ' photo' + (links.length > 1 ? 's' : '') : ''), lines.join('\n'));
+    MailApp.sendEmail(C.mailTo, '[' + C.app + '] Feedback: ' + (given ? (Math.round(avg * 10) / 10) + '/' + C.scale : (note.match(/^\[\w+\] [^\n]{1,60}/) || ['no score'])[0]) + (low ? ' - LOW SCORE' : '') + (links.length ? ' + ' + links.length + ' photo' + (links.length > 1 ? 's' : '') : ''), lines.join('\n'));
   } catch (e) { Logger.log('Feedback mail failed: ' + e); }
   return { ok: true };
 }
@@ -1888,18 +1888,122 @@ function tkWrite_(sh, row, col, values) {
   tkUnfiltered_(sh, row, function () { sh.getRange(row, col, 1, values.length).setValues([values]); });
 }
 
+// ---- Several pictures and videos per task (v131) ----
+// The first picture stays in the picture cell of Work Requests, so AppSheet keeps showing it (for a video that is a still picture of it).
+// All other files are in the tab 'Task Files', one row per file. Column A = when the task was created + its picture cell, that is the link to the task.
+// Order 0 = this video belongs to the still picture in the picture cell. The files are in the Drive folder Work Requests_Images. Videos can be opened by anyone who has the link, pictures cannot.
+var TK_FILES = { tab: 'Task Files', max: 6, folder: 'Work Requests_Images', maxVideo: 250 * 1024 * 1024 };
+function tkFileKey_(r) { return r[10] + '|' + r[4]; }
+function tkFilesTab_(ss, make) {
+  var sh = ss.getSheetByName(TK_FILES.tab);
+  if (sh || !make) return sh;
+  sh = ss.insertSheet(TK_FILES.tab, ss.getNumSheets());
+  sh.getRange(1, 1, 3, 1).setValues([['Extra pictures and videos of the tasks, one row per file. Written by the CTG App, please do not edit by hand.'], ['The first picture of a task is not here, it is in the picture column of Work Requests.'], ['Task key = created time + picture of the task. Order 0 = the picture in Work Requests is the preview of this video.']]);
+  sh.getRange(1, 1).setFontWeight('bold');
+  sh.getRange(4, 1, 1, 8).setValues([['Task key', 'Task', 'Type', 'Drive file id', 'Link', 'Order', 'Added by', 'Added at (Pacific)']]).setFontWeight('bold');
+  sh.setFrozenRows(4);
+  return sh;
+}
+// { task key: [{ id, t: 'p' picture or 'v' video, o: order }] }
+function tkFilesMap_(ss) {
+  var sh = tkFilesTab_(ss, false), last = sh ? sh.getLastRow() : 0, m = {};
+  if (last > 4) sh.getRange(5, 1, last - 4, 6).getDisplayValues().forEach(function (r) { if (r[0] && r[3]) (m[r[0]] = m[r[0]] || []).push({ id: r[3], t: r[2] === 'Video' ? 'v' : 'p', o: Number(r[5]) || 0 }); });
+  Object.keys(m).forEach(function (k) { m[k].sort(function (a, b) { return a.o - b.o; }); });
+  return m;
+}
+// A file that this app put into the folder of the tasks; anything else in Drive is refused
+function tkFile_(id) {
+  if (!/^[\w-]{15,80}$/.test(String(id || ''))) throw new Error('File not found.');
+  var f = DriveApp.getFileById(String(id)), p = f.getParents(), ok = false;
+  while (p.hasNext()) if (p.next().getId() === TK_FOLDERS[TK_FILES.folder]) ok = true;
+  if (!ok || f.getName().indexOf('ctgapp ') !== 0 || f.isTrashed()) throw new Error('File not found.');
+  return f;
+}
+// Saves one picture before the task itself is saved, returns its id
+function addTaskPhoto(b64) {
+  var path = tkSavePhoto_(b64, TK_FILES.folder);
+  if (!path) throw new Error('The photo could not be read.');
+  return { id: DriveApp.getFolderById(TK_FOLDERS[TK_FILES.folder]).getFilesByName(path.slice(path.indexOf('/') + 1)).next().getId() };
+}
+// Gives the page an address to send one video straight to Drive (v = { mime, size, origin })
+function startTaskVideo(v) {
+  v = v || {};
+  var ext = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/3gpp': '3gp', 'video/x-m4v': 'm4v' }[String(v.mime)], size = Number(v.size) || 0, origin = String(v.origin || '');
+  if (!ext) throw new Error('This kind of video does not work.');
+  if (size < 1 || size > TK_FILES.maxVideo) throw new Error('The video is too big.');
+  if (!/^https:\/\/(cascadetropicals\.github\.io|[a-z0-9-]+\.googleusercontent\.com)$/.test(origin)) throw new Error('Unknown page.');
+  var name = 'ctgapp ' + Utilities.formatDate(new Date(), TK_TZ, 'yyyyMMdd HHmmss') + ' ' + Utilities.getUuid().slice(0, 6) + '.' + ext;
+  var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', { method: 'post', contentType: 'application/json; charset=UTF-8', muteHttpExceptions: true,
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken(), Origin: origin, 'X-Upload-Content-Type': String(v.mime), 'X-Upload-Content-Length': String(size) },
+    payload: JSON.stringify({ name: name, mimeType: String(v.mime), parents: [TK_FOLDERS[TK_FILES.folder]] }) });
+  var h = res.getHeaders(), url = h.Location || h.location;
+  if (res.getResponseCode() !== 200 || !url) throw new Error('The video could not be sent.');
+  return { url: url };
+}
+// Files that were sent but not used (window closed, X on the file): into the trash. Files of a saved task are never touched.
+function dropTaskFiles(ids) {
+  var ss = SpreadsheetApp.openById(TK_SHEET_ID), m = tkFilesMap_(ss), used = {}, sh = ss.getSheetByName('Work Requests'), last = sh.getLastRow(), n = 0;
+  Object.keys(m).forEach(function (k) { m[k].forEach(function (f) { used[f.id] = true; }); });
+  var pics = last >= 2 ? sh.getRange(2, 5, last - 1, 1).getDisplayValues().map(function (r) { return r[0]; }) : [];
+  (ids || []).slice(0, 12).forEach(function (id) {
+    try {
+      var f = tkFile_(id);
+      if (used[id] || pics.indexOf(TK_FILES.folder + '/' + f.getName()) >= 0 || Date.now() - f.getDateCreated().getTime() > 86400000) return;
+      f.setTrashed(true); n++;
+    } catch (e) {}
+  });
+  return { ok: true, n: n };
+}
+// The still picture of a video, made by Drive ('' while Drive is still working on it)
+function tkStill_(id) {
+  var res = UrlFetchApp.fetch('https://drive.google.com/thumbnail?id=' + id + '&sz=w1000', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }), b = res.getBlob();
+  if (res.getResponseCode() !== 200 || !/^image\//.test(b.getContentType() || '')) return '';
+  try { b = b.getAs('image/jpeg'); } catch (e) { return ''; }
+  return tkSavePhoto_(Utilities.base64Encode(b.getBytes()), TK_FILES.folder);
+}
+// files = the whole list of the form in its order: [{ pic: true }] = the picture that is in the cell, [{ id }] = a file in Drive. poster = still picture if the first file is a new video.
+// Checks everything first, returns { pic: new value of the picture cell, rows: [[type, id, link, order]] }
+function tkPlanFiles_(files, poster, pic, old) {
+  files = (files || []).slice(0, TK_FILES.max);
+  var out = { pic: '', rows: [] }, seen = {};
+  files.forEach(function (x, i) {
+    if (x.pic) { if (i === 0) out.pic = pic; return; }
+    if (seen[x.id]) return;
+    seen[x.id] = true;
+    var f = tkFile_(x.id), video = /^video\//.test(f.getMimeType()), was = old.filter(function (o) { return o.id === x.id; })[0];
+    if (!video && !/^image\//.test(f.getMimeType())) throw new Error('File not found.');
+    if (i === 0) {
+      if (!video) { out.pic = TK_FILES.folder + '/' + f.getName(); return; }
+      out.pic = was && was.o === 0 && pic ? pic : tkSavePhoto_(poster, TK_FILES.folder) || tkStill_(x.id);
+    }
+    if (video && !was) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    out.rows.push([video ? 'Video' : 'Picture', x.id, 'https://drive.google.com/file/d/' + x.id + '/view', i]);
+  });
+  return out;
+}
+// Writes the rows of one task in 'Task Files' (oldKey = its rows until now)
+function tkWriteFiles_(ss, oldKey, key, what, by, rows) {
+  var sh = tkFilesTab_(ss, rows.length > 0), last = sh ? sh.getLastRow() : 0;
+  if (!sh) return;
+  if (oldKey && last > 4) { var a = sh.getRange(5, 1, last - 4, 1).getDisplayValues(); for (var i = a.length - 1; i >= 0; i--) if (a[i][0] === oldKey) sh.deleteRow(i + 5); }
+  if (!rows.length) return;
+  var at = Math.max(sh.getLastRow(), 4) + 1, now = Utilities.formatDate(new Date(), TK_TZ, 'yyyy-MM-dd HH:mm');
+  if (at + rows.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), rows.length);
+  sh.getRange(at, 1, rows.length, 8).setValues(rows.map(function (r) { return [key, tkSafe_(what)].concat(r, [tkSafe_(by), now]); }));
+}
+
 // All open tasks, the tasks finished in the last 14 days, the repeating tasks and the lists for the form
 function getTaskList() {
   var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), ss = sh.getParent(), last = sh.getLastRow(), today = tkToday_();
   var from = Utilities.formatDate(new Date(Date.now() - 14 * 86400000), TK_TZ, 'yyyy-MM-dd');
-  var open = [], done = [], usedTo = {}, usedLoc = {}, usedWhat = {};
+  var open = [], done = [], usedTo = {}, usedLoc = {}, usedWhat = {}, files = tkFilesMap_(ss);
   var rows = last >= 2 ? sh.getRange(2, 1, last - 1, 13).getDisplayValues() : [];
   rows.forEach(function (r, i) {
     if (!String(r[3]).trim() && !String(r[4]).trim()) return;
     var isDone = String(r[11]).toUpperCase() === 'TRUE', doneDay = isDone ? tkIso_(r[12]) : '';
     if (i > rows.length - 400) { usedTo[r[2]] = (usedTo[r[2]] || 0) + 1; usedLoc[r[5]] = (usedLoc[r[5]] || 0) + 1; usedWhat[r[3]] = (usedWhat[r[3]] || 0) + 1; }
     if (isDone && doneDay < from) return;
-    (isDone ? done : open).push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: doneDay, doneAt: r[12] });
+    (isDone ? done : open).push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: doneDay, doneAt: r[12], files: files[tkFileKey_(r)] || [] });
   });
   done.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
   var dd = tkTab_(TK_SHEET_ID, 'DD Table').getDataRange().getDisplayValues().slice(1);
@@ -1922,10 +2026,10 @@ function getTaskList() {
 
 // Every finished task, the newest first (button "Show all" in the list Done). Same fields as in getTaskList.
 function getDoneTasks() {
-  var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), last = sh.getLastRow(), out = [];
+  var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), last = sh.getLastRow(), out = [], files = tkFilesMap_(sh.getParent());
   (last >= 2 ? sh.getRange(2, 1, last - 1, 13).getDisplayValues() : []).forEach(function (r, i) {
     if (String(r[11]).toUpperCase() !== 'TRUE' || (!String(r[3]).trim() && !String(r[4]).trim())) return;
-    out.push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: tkIso_(r[12]), doneAt: r[12] });
+    out.push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: tkIso_(r[12]), doneAt: r[12], files: files[tkFileKey_(r)] || [] });
   });
   return out.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
 }
@@ -1997,7 +2101,7 @@ function tkAppend_(sh, values) {
   return last + 1;
 }
 
-// New task (it.row = 0) or change of a task (it.row + it.sig). it = { row, sig, by, to, what, loc, pri, due, time, min, photo }
+// New task (it.row = 0) or change of a task (it.row + it.sig). it = { row, sig, by, to, what, loc, pri, due, time, min, files, poster }; no files = the files stay as they are (photo = one picture, pages opened before v131)
 function saveTask(it) {
   it = it || {};
   var to = tkText_(it.to, 40, true, 'person'), what = tkText_(it.what, 500, true, 'task'), loc = tkText_(it.loc, 300, false, 'place'), by = tkText_(it.by, 40, true, 'name');
@@ -2007,10 +2111,17 @@ function saveTask(it) {
   tkOnce_(it.id, function () {
     var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), time = tm ? (tm.length === 4 ? '0' + tm : tm) + ':00' : '';
     var tail = [pri, tkCell_(sh, due), time, min];
-    if (!row) { var pic = tkSavePhoto_(it.photo, 'Work Requests_Images'); tkAppend_(sh, ['', tkSafe_(by), tkSafe_(to), tkSafe_(what), pic, tkSafe_(loc)].concat(tail, [tkNow_(sh), false, ''])); return; }
+    if (!row) {
+      var nw = it.files ? tkPlanFiles_(it.files, it.poster, '', []) : { pic: tkSavePhoto_(it.photo, TK_FILES.folder), rows: [] };
+      var at = tkAppend_(sh, ['', tkSafe_(by), tkSafe_(to), tkSafe_(what), nw.pic, tkSafe_(loc)].concat(tail, [tkNow_(sh), false, '']));
+      if (nw.rows.length) { SpreadsheetApp.flush(); tkWriteFiles_(sh.getParent(), '', tkFileKey_(sh.getRange(at, 1, 1, 13).getDisplayValues()[0]), what, by, nw.rows); }
+      return;
+    }
     var cur = row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 13).getDisplayValues()[0] : [];
     if (tkSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
-    tkWrite_(sh, row, 3, [tkSafe_(to), tkSafe_(what), tkSavePhoto_(it.photo, 'Work Requests_Images') || cur[4], tkSafe_(loc)].concat(tail));
+    var key = tkFileKey_(cur), old = tkFilesMap_(sh.getParent())[key] || [], ch = it.files ? tkPlanFiles_(it.files, it.poster, cur[4], old) : { pic: tkSavePhoto_(it.photo, TK_FILES.folder) || cur[4], rows: old.map(function (o) { return [o.t === 'v' ? 'Video' : 'Picture', o.id, 'https://drive.google.com/file/d/' + o.id + '/view', o.o]; }) };
+    tkWrite_(sh, row, 3, [tkSafe_(to), tkSafe_(what), ch.pic, tkSafe_(loc)].concat(tail));
+    if (it.files || ch.pic !== cur[4]) tkWriteFiles_(sh.getParent(), key, cur[10] + '|' + ch.pic, what, by, ch.rows);
   });
   return getTaskList();
 }
@@ -2074,7 +2185,7 @@ function saveFacilityTask(it) {
   return { ok: true };
 }
 
-// Small pictures for the cards. paths = up to 12 'Folder/name.jpg'; returns { path: data URI or '' }. Kept 6 hours in the cache.
+// Small pictures for the cards. paths = up to 12 'Folder/name.jpg' or 'id:<Drive file id>' (extra files of a task); returns { path: data URI or '' }. Kept 6 hours in the cache.
 function getTaskPhotos(paths) {
   var out = {}, need = {}, found = [], cache = CacheService.getScriptCache();
   function key(p) { return 'tkp2_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, p, Utilities.Charset.UTF_8)); }
@@ -2082,7 +2193,7 @@ function getTaskPhotos(paths) {
     p = String(p);
     var i = p.indexOf('/'), fo = p.slice(0, i), hit = cache.get(key(p));
     out[p] = '';
-    if (hit) out[p] = hit; else if (TK_FOLDERS[fo]) (need[fo] = need[fo] || []).push(p.slice(i + 1));
+    if (hit) out[p] = hit; else if (p.indexOf('id:') === 0) { try { found.push({ p: p, id: tkFile_(p.slice(3)).getId() }); } catch (e) {} } else if (TK_FOLDERS[fo]) (need[fo] = need[fo] || []).push(p.slice(i + 1));
   });
   Object.keys(need).forEach(function (fo) {
     var q = need[fo].map(function (n) { return "title = '" + n.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"; }).join(' or ');
@@ -2104,6 +2215,7 @@ function getTaskPhotos(paths) {
 // The whole picture of one task
 function getTaskPhoto(path) {
   path = String(path || '');
+  if (path.indexOf('id:') === 0) { var fb = tkFile_(path.slice(3)).getBlob(); return /^image\//.test(fb.getContentType()) ? 'data:' + fb.getContentType() + ';base64,' + Utilities.base64Encode(fb.getBytes()) : ''; }
   var i = path.indexOf('/'), id = TK_FOLDERS[path.slice(0, i)];
   if (!id) return '';
   var it = DriveApp.getFolderById(id).getFilesByName(path.slice(i + 1));
@@ -2120,7 +2232,7 @@ function apiFunctions_() {
     startFavs: startFavs, getLinks: getLinks, saveLink: saveLink, deleteLink: deleteLink, reorderLinks: reorderLinks, renameTheme: renameTheme, addTheme: addTheme, setMyTop: setMyTop, setFeatured: setFeatured,
     deleteTheme: deleteTheme, reorderThemes: reorderThemes, toggleFavorite: toggleFavorite, getWorkWeek: getWorkWeek, askQuestion: askQuestion,
     getTimeBlocks: getTimeBlocks, saveTimeBlock: saveTimeBlock, deleteTimeBlock: deleteTimeBlock,
-    getTaskList: getTaskList, getDoneTasks: getDoneTasks, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto,
+    getTaskList: getTaskList, getDoneTasks: getDoneTasks, setTaskDone: setTaskDone, saveTask: saveTask, saveRepeatTask: saveRepeatTask, saveFacilityTask: saveFacilityTask, getTaskPhotos: getTaskPhotos, getTaskPhoto: getTaskPhoto, addTaskPhoto: addTaskPhoto, startTaskVideo: startTaskVideo, dropTaskFiles: dropTaskFiles,
     getFeedbackConfig: getFeedbackConfig, submitFeedback: submitFeedback
   };
 }

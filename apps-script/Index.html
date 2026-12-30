@@ -816,7 +816,7 @@
   .tk-list { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
   .tk-r { display: flex; flex-direction: column; gap: 8px; justify-content: center; width: 100%; min-height: 68px; border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: 11px 14px; text-align: left; font: inherit; color: var(--ink); cursor: pointer; } .tk-r:last-child { border-bottom: 0; }
   .tk-r .l { display: flex; justify-content: space-between; gap: 10px; } .tk-r b { font-size: 17px; } .tk-r small { font-size: 14px; color: var(--ink-3); } .tk-r em { font-style: normal; font-weight: 600; font-size: 15px; text-align: right; }
-  .tk-bar { display: flex; gap: 3px; height: 10px; } .tk-bar span { border-radius: 3px; } .tk-bar .a { background: var(--bad); } .tk-bar .b { background: #7FB796; }
+  .tk-bar { display: flex; gap: 3px; height: 10px; } .tk-bar span { border-radius: 3px; } .tk-bar .a { background: var(--bad); } .tk-bar .t { background: #EFB321; } .tk-bar .b { background: #7FB796; }
   .tk-undo { position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; z-index: 45; background: var(--ink); color: var(--paper); border-radius: 12px; padding: 4px 6px 4px 16px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
   .tk-undo button { min-height: 44px; border: 0; background: transparent; color: var(--sun); font: inherit; font-weight: 700; padding: 0 12px; cursor: pointer; }
   .tk-f { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; }
@@ -1003,6 +1003,23 @@
   @media (min-width: 768px) { .ap-ts { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; } .ap-tc:has(.ap-g) { grid-column: 1 / -1; } }
   .le-st { flex: none; width: 44px; height: 48px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer; } .le-st svg { width: 25px; height: 25px; fill: none; stroke: #93A396; stroke-width: 1.7; stroke-linejoin: round; } .le-st.on svg { fill: #EFB321; stroke: #C98F0A; }
   .le-0 { padding: 16px 14px; font-size: 15px; color: var(--ink-3); }
+  /* ---- v130: search symbol next to New (Tasks) ---- */
+  .tk-h > div:first-child { flex: 1; min-width: 0; } .tk-hs { align-items: center; } .tk-hs .tk-fb { margin: 0; } .tk-hs input::-webkit-search-cancel-button { display: none; } @media (max-width: 480px) { .tk-h { gap: 10px; } .tk-h h2 { font-size: 27px; } }
+  .tk-si { flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--card); display: flex; align-items: center; justify-content: center; cursor: pointer; } .tk-si svg { width: 22px; height: 22px; fill: none; stroke: var(--leaf); stroke-width: 2.2; stroke-linecap: round; } .tk-si + .tk-new { margin-left: -4px; }
+  /* ---- v131: feedback by tapping, several pictures and videos per task ---- */
+  #ptBtn { margin-left: 0; } .pt-on, .pt-on * { cursor: pointer !important; } .pt-box { position: fixed; z-index: 190; pointer-events: none; display: none; border: 3px solid #E8851A; border-radius: 6px; background: rgba(232,133,26,.14); box-sizing: border-box; }
+  .pt-bar { position: fixed; z-index: 200; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: calc(10px + var(--st)) 14px 10px; background: #17241B; color: #fff; font-size: 16px; } .pt-bar b { flex: 1 1 150px; max-width: 420px; } .pt-bar button { min-height: 44px; padding: 0 14px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; background: none; color: #fff; font: inherit; font-size: 15px; font-weight: 700; } .pt-bar .w { background: #fff; color: #17241B; }
+  @media (max-width: 560px) { .pt-bar b { flex-basis: 100%; } .pt-bar { padding-bottom: 12px; } } @media (max-width: 370px) { .tk-fs .tk-fi, .tk-fs .tk-fa { width: 66px; height: 66px; } .tk-fs { gap: 10px 12px; } }
+  .pt-w { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px 0; font-size: 14.5px; overflow-wrap: anywhere; } .pt-w span { display: block; }
+  .pt-k { display: flex; gap: 8px; margin: 12px 0; } .pt-k .chip { flex: 1; min-height: 44px; padding: 0 6px; border-radius: 10px; font-size: 15px; } .fb .fb-ta { font-size: 16px; } #ptGo:disabled { opacity: .45; }
+  .tk-pw { position: relative; flex: none; display: block; } .tk-pw em { position: absolute; right: 4px; bottom: 4px; padding: 1px 6px; border-radius: 999px; background: rgba(23,36,27,.82); color: #fff; font-style: normal; font-size: 12.5px; font-weight: 700; }
+  .tk-ply { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; transform: translate(-50%,-50%); pointer-events: none; } .tk-ply circle { fill: rgba(23,36,27,.72); stroke: none; } .tk-ply path { fill: #fff; stroke: none; }
+  .tk-vb { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .tk-vb .tk-ply { width: 68px; height: 68px; } .tk-vf { border: 0; height: 46vh; background: #000; } video.tk-big { background: #000; }
+  .tk-vs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .tk-vs button { padding: 2px; border: 2px solid transparent; border-radius: 11px; background: none; cursor: pointer; } .tk-vs .on { border-color: var(--leaf); } .tk-vs .tk-p { width: 56px; height: 56px; }
+  .tk-fs { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; } .tk-fi { position: relative; width: 76px; height: 76px; } .tk-ft0 { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--sprout); } .tk-ft0 img { width: 100%; height: 100%; object-fit: cover; display: block; } .tk-ft0 .tk-p { width: 100%; height: 100%; border-radius: 0; }
+  .tk-ft0 i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(23,36,27,.6); color: #fff; font-style: normal; font-size: 16px; font-weight: 700; } .tk-fi.err .tk-ft0 { border: 2px solid var(--bad); } .tk-fi.err i { background: rgba(160,30,20,.72); font-size: 26px; }
+  .tk-fx { position: absolute; right: -9px; top: -9px; width: 32px; height: 32px; padding: 0; border: 2px solid var(--paper); border-radius: 50%; background: #17241B; color: #fff; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; } .tk-fx::after { content: ''; position: absolute; inset: -8px; }
+  .tk-fa { width: 76px; height: 76px; padding: 0; border: 2px dashed var(--leaf); border-radius: 10px; background: none; color: var(--leaf); display: flex; align-items: center; justify-content: center; gap: 2px; font: inherit; font-size: 20px; cursor: pointer; } .tk-fa svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 </head>
 <body>
@@ -1011,6 +1028,7 @@
   <button class="nb" id="navBack" onclick="navBack()" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="nbt" data-i18n="navBack">Atrás</span></button>
   <div class="brand" id="brand" role="button" tabindex="0" onclick="navHome()" onkeydown="if(event.key==='Enter')navHome()">CTG App<small id="brandSub"></small></div>
   <button class="sr-btn hidden" id="srBtn" onclick="srOpen()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+  <button class="sr-btn hidden" id="ptBtn" onclick="ptStart()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10.5h-7.5L7.5 19v-3.5H5z"/><path d="M12 8v3.2M12 13v.1"/></svg></button>
   <button class="me-chip hidden" id="meChip" onclick="toggleUserMenu()" aria-haspopup="true"><span class="me-av" id="meAv"></span><span class="me-nm" id="meNm"></span></button>
 </div>
 <div class="umenu hidden" id="uMenu"><small data-i18n="lgAs"></small><b id="uName"></b><div class="lang um-lang" role="group" aria-label="Idioma / Language"><button id="langEs" onclick="setLang('es')">Español</button><button id="langEn" onclick="setLang('en')">English</button></div><button class="fb-menu" onclick="fbOpenMenu()" data-i18n="fbMenu"></button><button onclick="signOut()" data-i18n="lgOut"></button></div></div>
@@ -1275,19 +1293,19 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // ---------- v114: Tasks tab (data: sheet CG Task Request, the same rows the AppSheet app uses) ----------
   Object.assign(I18N.es, { tkTab: 'Tareas', landTaskD: 'Tus tareas y las del equipo', tkMine: 'Mis tareas', tkTeam: 'Equipo', tkRep: 'Se repiten', tkDone: 'Hechas', tkNew: '+ Nueva', tkSum: '{n} abiertas, {l} atrasadas', tkSum0: '{n} abiertas, ninguna atrasada', tkNone: 'No tienes tareas abiertas. ¡Buen trabajo!', tkNoneOf: '{p} no tiene tareas abiertas.', tkNoPerson: 'No estás en la lista de personas de las tareas. Aquí están las del equipo.',
     tkLate: 'Atrasadas', tkToday: 'Hoy', tkNext: 'Próximas', tkFrom: 'de {p}', tkFor: 'para {p}', tkMin: '{n} min', tkDueLate: 'Era para el {d}, {n} días tarde', tkDueLate1: 'Era para ayer', tkDueToday: 'Hoy', tkDueTom: 'Mañana, {d}', tkMark: 'Marcar hecho', tkMarkOpen: 'Abrir otra vez', tkIsDone: 'Tarea hecha', tkUndo: 'Deshacer', tkErr: 'No se pudieron cargar las tareas: ', tkRetry: 'Intentar otra vez',
-    lnSlow: 'Sin respuesta. Revisa la conexión.', leNone: 'Aún no has agregado enlaces personales.', leImp: 'Lo más importante', leImpS: 'Salen en Inicio para todos.', leImp0: 'Todavía nada. Toca la estrella de un enlace.', leStar: 'Mostrar en Inicio', leLess2: 'Quitar de Inicio', leStarH: 'Toca la estrella para mostrar un enlace en Inicio.', leThemes: 'Temas', leChg: 'Cambiar', leAddT: 'Agregar', leMineH: 'Tu propia lista, sale primero en Inicio. Lo que cambias aquí es solo para ti.', leAddH: 'Agregar a mis enlaces', leNew: 'Enlace nuevo', leWho: '¿Quién lo ve?', leMe: 'Solo yo', leAllB: 'Todos', leTeamT: 'Enlaces para todos', leTeamS: 'Los cambios aquí los ve todo el equipo.', leDelO: 'Borrar', leMine: 'Mis enlaces', leDelL: 'Borrar para todos', leSure: '¿Seguro? Toca otra vez', leMore: 'Descripción (opcional)', leLess: 'Quitar de mis enlaces', apT: 'Apps y enlaces', tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{l} de {n} tareas están atrasadas', tkTeamSum0: '{n} tareas abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkOk: '{n} a tiempo', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
+    lnSlow: 'Sin respuesta. Revisa la conexión.', leNone: 'Aún no has agregado enlaces personales.', leImp: 'Lo más importante', leImpS: 'Salen en Inicio para todos.', leImp0: 'Todavía nada. Toca la estrella de un enlace.', leStar: 'Mostrar en Inicio', leLess2: 'Quitar de Inicio', leStarH: 'Toca la estrella para mostrar un enlace en Inicio.', leThemes: 'Temas', leChg: 'Cambiar', leAddT: 'Agregar', leMineH: 'Tu propia lista, sale primero en Inicio. Lo que cambias aquí es solo para ti.', leAddH: 'Agregar a mis enlaces', leNew: 'Enlace nuevo', leWho: '¿Quién lo ve?', leMe: 'Solo yo', leAllB: 'Todos', leTeamT: 'Enlaces para todos', leTeamS: 'Los cambios aquí los ve todo el equipo.', leDelO: 'Borrar', leMine: 'Mis enlaces', leDelL: 'Borrar para todos', leSure: '¿Seguro? Toca otra vez', leMore: 'Descripción (opcional)', leLess: 'Quitar de mis enlaces', apT: 'Apps y enlaces', tkByP: 'Por persona', tkAllT: 'Todas las tareas', tkFindX: 'Cerrar búsqueda', tkFind: 'Buscar tarea, persona o lugar', tkFound: '{n} encontradas', tkFound1: '1 encontrada', tkFound0: 'No se encontró ninguna tarea.', tkShowAll: 'Mostrar todas las hechas', tkFindAll: 'Buscar en todas las hechas', tkMore: 'Mostrar más', tkDoneAll: '{n} tareas hechas', tkIsTask: 'Tarea para {p}', tkTeamSum: '{n} abiertas, {l} atrasadas', tkTeamSum0: '{n} abiertas, ninguna atrasada', tkL1: '1 atrasada', tkLN: '{n} atrasadas', tkNTod: '{n} hoy', tkNNext: '{n} después', tkSpan: 'Todas las abiertas, fecha: {a} al {b}.', tkSpan1: 'Todas las abiertas, fecha: {a}.', tkSpan0: 'Todas las abiertas.', tkAll: 'Todo el equipo', tkDoneSum: '{n} tareas hechas en 14 días', tkDoneOn: 'Hecha el {d}', tkDone0: 'Ninguna tarea hecha en 14 días.',
     tkPlace: 'Lugar', tkTime: 'Tiempo', tkBy: 'De', tkPerson: 'Para', tkDoneBtn: 'Hecho', tkEdit: 'Cambiar', tkSaving: 'Guardando…', tkSaved: 'Guardado', tkSent: 'Enviado a {p}', tkNoPlace: 'Sin lugar',
-    tkNewT: 'Nueva tarea', tkEditT: 'Cambiar tarea', tkKTask: 'Tarea', tkKFac: 'Facility', tkPhoto: 'Foto', tkPhotoNew: 'Cambiar foto', tkQWho: 'Enviar tarea a', tkQWhat: 'Qué hacer', tkQWhere: 'Lugar', tkQWhen: 'Fecha límite', tkQMin: 'Minutos', tkQBy: 'Solicitante', tkPkAdd: 'Buscar o escribir', tkPkFind: 'Buscar', tkPkNew: 'Añadir “{x}”', tkPkOk: 'Listo', tkCancel: 'Cancelar', tkHour: 'Hora', tkPri: 'Prioridad', tkSave: 'Guardar', tkMissing: 'Falta: {x}', tkTom: 'Mañana',
+    tkNewT: 'Nueva tarea', tkEditT: 'Cambiar tarea', tkKTask: 'Tarea', tkKFac: 'Facility', tkFiles: 'Fotos y videos', tkFilesAdd: 'Agregar fotos o videos', tkFileRm: 'Quitar', tkFileMax: 'Máximo 6 fotos o videos.', tkVidLong: 'El video puede durar 1 minuto como máximo. Este dura {n} segundos.', tkVidBig: 'El video es demasiado grande.', tkFileBad: 'No se pudo leer este archivo.', tkFileErr: 'Un archivo no se pudo enviar. Tócalo para intentar otra vez o quítalo con la X.', tkFileSend: 'Enviando archivos…', tkVidPlay: 'Ver video', tkFileN: 'Archivo {a} de {b}', ptBtn: 'Opinión', ptTap: 'Toca lo que quieres comentar', ptAll: 'Toda la pantalla', ptShot: 'Tomando la captura…', ptAgain: 'Elegir otra cosa', ptProblem: 'Problema', ptIdea: 'Idea', ptConfusing: 'Confuso', ptH: '¿Qué pasó o qué te gustaría?', ptHProblem: '¿Qué salió mal?', ptHIdea: '¿Qué lo haría mejor?', ptHConfusing: '¿Qué no quedó claro?', ptShotIn: 'La captura se envía con tu mensaje. Toca la X para quitarla.', ptNoShot: 'No se pudo tomar la captura. Puedes añadir una foto.', ptErr: 'No se pudo enviar. Tu texto sigue aquí, intenta de nuevo.', tkPhoto: 'Foto', tkPhotoNew: 'Cambiar foto', tkQWho: 'Enviar tarea a', tkQWhat: 'Qué hacer', tkQWhere: 'Lugar', tkQWhen: 'Fecha límite', tkQMin: 'Minutos', tkQBy: 'Solicitante', tkPkAdd: 'Buscar o escribir', tkPkFind: 'Buscar', tkPkNew: 'Añadir “{x}”', tkPkOk: 'Listo', tkCancel: 'Cancelar', tkHour: 'Hora', tkPri: 'Prioridad', tkSave: 'Guardar', tkMissing: 'Falta: {x}', tkTom: 'Mañana',
     tkFName: 'Trabajo', tkFWhat: 'Qué hay que hacer', tkFKind: 'Tipo', tkFM: 'Mantenimiento', tkFP: 'Proyecto', tkFMat: 'Materiales', tkFSent: 'Pedido enviado a Facilities',
     tkRNew: '+ Tarea que se repite', tkRT: 'Tarea que se repite', tkQFreq: 'Frecuencia', tkDaily: 'Cada día', tkWeekly: 'Cada semana', tkMonthly: 'Cada mes', tkQDays: 'Días', tkQDom: 'Día del mes', tkEom: 'Último día', tkQInt: 'Repetir cada', tkIntD: '{n} días', tkIntW: '{n} semanas', tkIntM: '{n} meses', tkIntD1: 'día', tkIntW1: 'semana', tkIntM1: 'mes', tkQStart: 'Empieza el', tkActive: 'Activa', tkPaused: 'Parada', tkRNext: 'Próxima: {d}', tkRNever: 'Falta cada cuánto se repite', tkEvD: 'cada día', tkEvDN: 'cada {n} días', tkEvW: 'cada {d}', tkEvWN: 'cada {n} semanas: {d}', tkEvM: 'cada mes, día {d}', tkEvMN: 'cada {n} meses, día {d}', tkEvEom: 'último', tkQState: 'Estado', tkChg: 'Alguien cambió esta tarea. La lista se cargó otra vez, inténtalo de nuevo.', tkHomeK: 'Mis tareas', tkHomeGo: 'Ver mis tareas', tkRHint: 'Se agrega sola a las tareas un día antes.' });
   Object.assign(I18N.en, { tkTab: 'Tasks', landTaskD: 'Your tasks and the team\'s', tkMine: 'My tasks', tkTeam: 'Team', tkRep: 'Repeating', tkDone: 'Done', tkNew: '+ New', tkSum: '{n} open, {l} late', tkSum0: '{n} open, none late', tkNone: 'You have no open tasks. Good work!', tkNoneOf: '{p} has no open tasks.', tkNoPerson: 'You are not on the list of people for tasks. Here are the team\'s tasks.',
     tkLate: 'Late', tkToday: 'Today', tkNext: 'Next', tkFrom: 'from {p}', tkFor: 'for {p}', tkMin: '{n} min', tkDueLate: 'Was due {d}, {n} days late', tkDueLate1: 'Was due yesterday', tkDueToday: 'Today', tkDueTom: 'Tomorrow, {d}', tkMark: 'Mark done', tkMarkOpen: 'Open again', tkIsDone: 'Task done', tkUndo: 'Undo', tkErr: 'Could not load the tasks: ', tkRetry: 'Try again',
-    lnSlow: 'No answer. Check your connection.', leNone: 'You haven’t added any personal links yet.', leImp: 'Most important', leImpS: 'These show on Home for everyone.', leImp0: 'Nothing yet. Tap the star of a link.', leStar: 'Show on Home', leLess2: 'Remove from Home', leStarH: 'Tap the star to show a link on Home.', leThemes: 'Themes', leChg: 'Change', leAddT: 'Add', leMineH: 'Your own list, first on Home. What you change here is only for you.', leAddH: 'Add to my links', leNew: 'New link', leWho: 'Who sees it?', leMe: 'Only me', leAllB: 'Everyone', leTeamT: 'Links for everyone', leTeamS: 'The whole team sees changes you make here.', leDelO: 'Delete', leMine: 'My links', leDelL: 'Delete for everyone', leSure: 'Sure? Tap again', leMore: 'Description (optional)', leLess: 'Remove from my links', apT: 'Apps and links', tkByP: 'By person', tkAllT: 'All tasks', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{l} of {n} tasks are late', tkTeamSum0: '{n} open tasks, none late', tkL1: '1 late', tkLN: '{n} late', tkOk: '{n} on time', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
+    lnSlow: 'No answer. Check your connection.', leNone: 'You haven’t added any personal links yet.', leImp: 'Most important', leImpS: 'These show on Home for everyone.', leImp0: 'Nothing yet. Tap the star of a link.', leStar: 'Show on Home', leLess2: 'Remove from Home', leStarH: 'Tap the star to show a link on Home.', leThemes: 'Themes', leChg: 'Change', leAddT: 'Add', leMineH: 'Your own list, first on Home. What you change here is only for you.', leAddH: 'Add to my links', leNew: 'New link', leWho: 'Who sees it?', leMe: 'Only me', leAllB: 'Everyone', leTeamT: 'Links for everyone', leTeamS: 'The whole team sees changes you make here.', leDelO: 'Delete', leMine: 'My links', leDelL: 'Delete for everyone', leSure: 'Sure? Tap again', leMore: 'Description (optional)', leLess: 'Remove from my links', apT: 'Apps and links', tkByP: 'By person', tkAllT: 'All tasks', tkFindX: 'Close search', tkFind: 'Search task, person or place', tkFound: '{n} found', tkFound1: '1 found', tkFound0: 'No task found.', tkShowAll: 'Show all done tasks', tkFindAll: 'Search in all done tasks', tkMore: 'Show more', tkDoneAll: '{n} tasks done', tkIsTask: 'Task for {p}', tkTeamSum: '{n} open, {l} late', tkTeamSum0: '{n} open, none late', tkL1: '1 late', tkLN: '{n} late', tkNTod: '{n} today', tkNNext: '{n} later', tkSpan: 'All open tasks, due {a} to {b}.', tkSpan1: 'All open tasks, due {a}.', tkSpan0: 'All open tasks.', tkAll: 'Whole team', tkDoneSum: '{n} tasks done in 14 days', tkDoneOn: 'Done {d}', tkDone0: 'No tasks done in 14 days.',
     tkPlace: 'Place', tkTime: 'Time', tkBy: 'From', tkPerson: 'For', tkDoneBtn: 'Done', tkEdit: 'Change', tkSaving: 'Saving…', tkSaved: 'Saved', tkSent: 'Sent to {p}', tkNoPlace: 'No place',
-    tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Facility', tkPhoto: 'Photo', tkPhotoNew: 'Change photo', tkQWho: 'Send task to', tkQWhat: 'What to do', tkQWhere: 'Place', tkQWhen: 'Due date', tkQMin: 'Minutes', tkQBy: 'Requester', tkPkAdd: 'Search or write', tkPkFind: 'Search', tkPkNew: 'Add “{x}”', tkPkOk: 'Done', tkCancel: 'Cancel', tkHour: 'Time', tkPri: 'Priority', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
+    tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Facility', tkFiles: 'Photos and videos', tkFilesAdd: 'Add photos or videos', tkFileRm: 'Remove', tkFileMax: '6 photos or videos at most.', tkVidLong: 'A video can be 1 minute at most. This one is {n} seconds.', tkVidBig: 'The video is too big.', tkFileBad: 'Could not read this file.', tkFileErr: 'A file could not be sent. Tap it to try again, or remove it with the X.', tkFileSend: 'Sending files…', tkVidPlay: 'Play video', tkFileN: 'File {a} of {b}', ptBtn: 'Feedback', ptTap: 'Tap what your feedback is about', ptAll: 'Whole screen', ptShot: 'Taking the screenshot…', ptAgain: 'Pick something else', ptProblem: 'Problem', ptIdea: 'Idea', ptConfusing: 'Confusing', ptH: 'What happened, or what would you like?', ptHProblem: 'What went wrong?', ptHIdea: 'What would make this better?', ptHConfusing: 'What was unclear?', ptShotIn: 'The screenshot is sent with your message. Tap the X to remove it.', ptNoShot: 'The screenshot could not be taken. You can add a photo.', ptErr: 'Could not send. Your text is still here, please try again.', tkPhoto: 'Photo', tkPhotoNew: 'Change photo', tkQWho: 'Send task to', tkQWhat: 'What to do', tkQWhere: 'Place', tkQWhen: 'Due date', tkQMin: 'Minutes', tkQBy: 'Requester', tkPkAdd: 'Search or write', tkPkFind: 'Search', tkPkNew: 'Add “{x}”', tkPkOk: 'Done', tkCancel: 'Cancel', tkHour: 'Time', tkPri: 'Priority', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
     tkFName: 'Job', tkFWhat: 'What to do', tkFKind: 'Type', tkFM: 'Maintenance', tkFP: 'Project', tkFMat: 'Materials', tkFSent: 'Request sent to Facilities',
     tkRNew: '+ Repeating task', tkRT: 'Repeating task', tkQFreq: 'How often', tkDaily: 'Every day', tkWeekly: 'Every week', tkMonthly: 'Every month', tkQDays: 'Days', tkQDom: 'Day of month', tkEom: 'Last day', tkQInt: 'Repeat every', tkIntD: '{n} days', tkIntW: '{n} weeks', tkIntM: '{n} months', tkIntD1: 'day', tkIntW1: 'week', tkIntM1: 'month', tkQStart: 'Starts on', tkActive: 'Active', tkPaused: 'Stopped', tkRNext: 'Next: {d}', tkRNever: 'How often it repeats is missing', tkEvD: 'every day', tkEvDN: 'every {n} days', tkEvW: 'every {d}', tkEvWN: 'every {n} weeks: {d}', tkEvM: 'every month, day {d}', tkEvMN: 'every {n} months, day {d}', tkEvEom: 'last', tkQState: 'Status', tkChg: 'Somebody changed this task. The list was loaded again, please try once more.', tkHomeK: 'My tasks', tkHomeGo: 'Open my tasks', tkRHint: 'It is added to the tasks one day before.' });
-  var TK = { d: null, t: 0, busy: false, cbs: [], fail: 0, view: '', who: '', img: {}, big: {}, undo: null, pend: {}, saveT: 0, pf: 0, tm: 'p', q: '', max: 40, old: null, oldB: false }, TF = null;
+  var TK = { vid: {}, d: null, t: 0, busy: false, cbs: [], fail: 0, view: '', who: '', img: {}, big: {}, undo: null, pend: {}, saveT: 0, pf: 0, tm: 'p', q: '', max: 40, old: null, oldB: false }, TF = null;
   var TK_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2.500-5-6-5 0 3 2.500 5 6 5z"/></svg>';
   var TK_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
   function tkEr(e) { var m = errMsg(e); return /changed in the meantime/.test(m) ? t('tkChg') : t('notSaved') + m; }
@@ -1298,7 +1316,8 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function tkGrp(x) { var n = x.due ? tkDays(TK.d.today, x.due) : 1; return n < 0 ? 0 : n === 0 ? 1 : 2; }
   function tkDue(x) {
     if (!x.due) return '';
-    var h = String(x.time || '').split(':'), tm = x.time ? ', ' + (h[0] % 12 || 12) + ':' + h[1] + (h[0] < 12 ? ' AM' : ' PM') : '';
+    var h = String(x.time || '').split(':'), tm = x.time && !/^0?0:00$/.test(x.time) ? // 0:00 comes from the repeating tasks and means no time
+      ', ' + (h[0] % 12 || 12) + ':' + h[1] + (h[0] < 12 ? ' AM' : ' PM') : '';
     var n = tkDays(TK.d.today, x.due), s = n < -1 ? t('tkDueLate', { d: tkFmt(x.due) + tm, n: -n }) : n === -1 ? t('tkDueLate1') : n === 0 ? t('tkDueToday') : n === 1 ? t('tkDueTom', { d: tkFmt(x.due) }) : tkFmt(x.due, true);
     return s + (n < -1 ? '' : tm);
   }
@@ -1350,7 +1369,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   document.addEventListener('visibilitychange', function () { tkFresh(60000); });
   setInterval(function () { tkFresh(300000); }, 60000);
-  function tkGo(v) { TK.view = v; TK.who = ''; TK.q = ''; showTab('task'); }
+  function tkGo(v) { TK.view = v; TK.who = ''; TK.q = ''; TK.s = false; showTab('task'); }
   function loadTasks() {
     renderTasks();
     tkFetch(false, function () { if (CUR_TAB === 'task') renderTasks(); landTasks(); }, function (e) { if (!TK.d) document.getElementById('taskView').innerHTML = '<div class="err">' + esc(t('tkErr') + errMsg(e)) + ' <button class="ln-btn" onclick="loadTasks()">' + esc(t('tkRetry')) + '</button></div>'; });
@@ -1358,7 +1377,12 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   // Search inside the lists Team and Done: every word must be in the task, the place or a name
   function tkHit(x) { var h = lsNorm([x.what, x.loc, x.to, x.by].join(' ')); return lsNorm(TK.q).split(/\s+/).filter(Boolean).every(function (w) { return h.indexOf(w) >= 0; }); }
   function tkNum(n) { return Number(n).toLocaleString('en-US'); }
-  function tkFindBox() { return '<div class="tk-fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tkS" class="ls-in" type="search" autocomplete="off" enterkeyhint="search" value="' + esc(TK.q) + '" placeholder="' + esc(t('tkFind')) + '" aria-label="' + esc(t('tkFind')) + '" oninput="TK.q=this.value;TK.max=40;tkListDraw()"></div>'; }
+  // Search in Team and Done: a symbol next to New; a tap puts the field in place of the title, so it never needs a row of its own
+  function tkFindBox() { return '<div class="tk-h tk-hs"><div class="tk-fb"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="tkS" class="ls-in" type="search" autocomplete="off" enterkeyhint="search" value="' + esc(TK.q) + '" placeholder="' + esc(t('tkFind')) + '" aria-label="' + esc(t('tkFind')) + '" oninput="TK.q=this.value;TK.max=40;tkListDraw()" onkeydown="if(event.key===\'Escape\')tkFindOn(false)"></div><button class="tk-si" aria-label="' + esc(t('tkFindX')) + '" onclick="tkFindOn(false)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>'; }
+  function tkFindOn(on) {
+    TK.s = on; TK.q = ''; TK.max = 40; renderTasks();
+    var e = document.getElementById('tkS') || document.querySelector('.tk-si'); if (e) e.focus({ preventScroll: true });
+  }
   function tkFoundP(n) { return '<p class="tk-fn" role="status">' + esc(n ? t(n === 1 ? 'tkFound1' : 'tkFound', { n: tkNum(n) }) : t('tkFound0')) + '</p>'; }
   function tkListDraw() { var e = document.getElementById('tkL'); if (e) { e.innerHTML = TK.view === 'done' ? tkDoneL() : tkTeamL(); tkPics(); } }
   // Finished tasks: the last 14 days, or all of them after "Show all"
@@ -1379,9 +1403,16 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     google.script.run.withSuccessHandler(function (d) { TK.oldB = false; TK.old = d; if (CUR_TAB === 'task' && TK.view === 'done') renderTasks(); })
       .withFailureHandler(function (e) { TK.oldB = false; tkListDraw(); toast(t('tkErr') + errMsg(e), 5000); }).getDoneTasks();
   }
-  function tkTm(v) { TK.tm = v; TK.q = ''; renderTasks(); }
-  function tkView(v) { TK.view = v; TK.who = ''; TK.q = ''; TK.max = 40; renderTasks(); window.scrollTo(0, 0); loadTasks(); }
-  function tkWho(p) { TK.who = p; TK.q = ''; renderTasks(); window.scrollTo(0, 0); }
+  function tkTm(v) { TK.tm = v; TK.q = ''; TK.s = false; renderTasks(); }
+  function tkView(v) { TK.view = v; TK.who = ''; TK.q = ''; TK.s = false; TK.max = 40; renderTasks(); window.scrollTo(0, 0); loadTasks(); }
+  function tkWho(p) { TK.who = p; TK.q = ''; TK.s = false; renderTasks(); window.scrollTo(0, 0); }
+  var TK_PLAY = '<svg class="tk-ply" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M9.5 7.5l7 4.5-7 4.5z"/></svg>';
+  // All pictures and videos of a task: the one in the picture cell first (o = 0: it is the still picture of a video), then the ones from the tab Task Files
+  function tkFilesOf(x) {
+    var f = x.files || [], v0 = f.filter(function (y) { return y.o === 0; })[0], a = [];
+    if (v0) a.push({ t: 'v', id: v0.id, path: x.pic || 'id:' + v0.id }); else if (x.pic) a.push({ t: 'p', pic: true, path: x.pic });
+    return a.concat(f.filter(function (y) { return y.o > 0; }).map(function (y) { return { t: y.t, id: y.id, path: 'id:' + y.id }; }));
+  }
   function tkPicBox(p) { return '<span class="tk-p"' + (p ? ' data-tkp="' + esc(p) + '"' : '') + '>' + (TK.img[p] ? '<img alt="" src="' + TK.img[p] + '">' : TK_LEAF) + '</span>'; }
   function tkDoneD(x) { // with the year if it was not this year
     if (x.doneDay.slice(0, 4) === TK.d.today.slice(0, 4)) return tkFmt(x.doneDay, true);
@@ -1389,9 +1420,9 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   function tkPriTag(x) { return x.pri ? '<span class="tk-pr" title="' + esc(t('tkPri') + ' ' + x.pri) + '" aria-label="' + esc(t('tkPri') + ' ' + x.pri) + '">P' + esc(x.pri) + '</span>' : ''; }
   function tkCard(x, showTo, isDone) {
-    var g = isDone ? 2 : tkGrp(x), meta = [x.loc || t('tkNoPlace')]; if (x.min && x.min !== '0') meta.push(t('tkMin', { n: x.min }));
+    var fs = tkFilesOf(x), g = isDone ? 2 : tkGrp(x), meta = [x.loc || t('tkNoPlace')]; if (x.min && x.min !== '0') meta.push(t('tkMin', { n: x.min }));
     meta.push(showTo ? t('tkFor', { p: x.to }) : t('tkFrom', { p: x.by }));
-    return '<div class="tk-c"><button class="tk-o" onclick="tkOpen(' + x.row + ')">' + tkPicBox(x.pic) + '<span class="tk-x"><b>' + esc(x.what) + '</b><small>' + tkPriTag(x) + esc(meta.join(' · ')) + '</small><i class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][g]) + '">' + esc(isDone ? (x.doneDay ? t('tkDoneOn', { d: tkDoneD(x) }) : t('tkDoneBtn')) : tkDue(x)) + '</i></span></button>' +
+    return '<div class="tk-c"><button class="tk-o" onclick="tkOpen(' + x.row + ')"><span class="tk-pw">' + tkPicBox(fs.length ? fs[0].path : '') + (fs.length && fs[0].t === 'v' ? TK_PLAY : '') + (fs.length > 1 ? '<em>+' + (fs.length - 1) + '</em>' : '') + '</span><span class="tk-x"><b>' + esc(x.what) + '</b><small>' + tkPriTag(x) + esc(meta.join(' · ')) + '</small><i class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][g]) + '">' + esc(isDone ? (x.doneDay ? t('tkDoneOn', { d: tkDoneD(x) }) : t('tkDoneBtn')) : tkDue(x)) + '</i></span></button>' +
       '<button class="tk-k' + (isDone ? ' on' : '') + '" aria-label="' + esc(t(isDone ? 'tkMarkOpen' : 'tkMark') + ': ' + x.what) + '" onclick="tkSetDone(' + x.row + ',' + !isDone + ')"><span>✓</span></button></div>';
   }
   function tkGroups(a, showTo) {
@@ -1400,7 +1431,12 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       return b.length ? '<div><h3 class="tk-g ' + ['tk-late', 'tk-today', 'tk-next'][i] + '">' + esc(t(k)) + ' <span>' + b.length + '</span></h3>' + b.map(function (x) { return tkCard(x, showTo); }).join('') + '</div>' : '';
     }).join('') + '</div>';
   }
-  function tkHead(title, sub, rep) { return '<div class="tk-h"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div><button class="tk-new" onclick="' + (rep ? 'tkRepForm(0)' : 'tkForm(0)') + '">' + esc(t('tkNew')) + '</button></div>'; }
+  function tkHead(title, sub, rep, find) { if (find && TK.s) return tkFindBox(); return '<div class="tk-h"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (find ? '<button class="tk-si" aria-label="' + esc(t('tkFind')) + '" title="' + esc(t('tkFind')) + '" onclick="tkFindOn(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>' : '') + '<button class="tk-new" onclick="' + (rep ? 'tkRepForm(0)' : 'tkForm(0)') + '">' + esc(t('tkNew')) + '</button></div>'; }
+  // What the Team page counts: every open task, with the first and the last due date
+  function tkSpan(a) {
+    var d = a.map(function (x) { return x.due; }).filter(Boolean).sort();
+    return !d.length ? t('tkSpan0') : t(d[0] === d[d.length - 1] ? 'tkSpan1' : 'tkSpan', { a: tkFmt(d[0]), b: tkFmt(d[d.length - 1]) });
+  }
   // Team: the persons with their numbers, or all open tasks (priority first, then date); a search always shows tasks
   function tkTeamL() {
     var a = tkOf(''), q = TK.q.trim();
@@ -1409,11 +1445,12 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       a.sort(function (x, y) { return (Number(x.pri) || 9) - (Number(y.pri) || 9) || ((x.due || '9') < (y.due || '9') ? -1 : (x.due || '9') > (y.due || '9') ? 1 : 0); });
       return (q ? tkFoundP(a.length) : '') + tkGroups(a, true);
     }
-      var by = {}; a.forEach(function (x) { var k = lsNorm(String(x.to || '?').trim()); by[k] = by[k] || { p: String(x.to || '?').trim(), l: 0, n: 0 }; by[k].n++; if (tkGrp(x) === 0) by[k].l++; });
+      var by = {}; a.forEach(function (x) { var k = lsNorm(String(x.to || '?').trim()); by[k] = by[k] || { p: String(x.to || '?').trim(), l: 0, d: 0, n: 0 }; by[k].n++; if (tkGrp(x) === 0) by[k].l++; if (tkGrp(x) === 1) by[k].d++; });
       var ps = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.l - x.l || y.n - x.n || (x.p < y.p ? -1 : 1); }), mx = Math.max.apply(null, ps.map(function (x) { return x.n; }).concat([1]));
     return (ps.length ? '<div class="tk-list">' + ps.map(function (x) {
-        var ok = x.n - x.l;
-        return '<button class="tk-r" data-p="' + esc(x.p) + '" onclick="tkWho(this.getAttribute(\'data-p\'))"><span class="l"><b>' + esc(x.p) + '</b><em>' + (x.l ? '<span class="tk-late">' + esc(x.l === 1 ? t('tkL1') : t('tkLN', { n: x.l })) + '</span>' : '') + (ok ? (x.l ? ', ' : '') + esc(t('tkOk', { n: ok })) : '') + ' ›</em></span><span class="tk-bar" aria-hidden="true"><span class="a" style="width:' + (x.l / mx * 100) + '%"></span><span class="b" style="width:' + (ok / mx * 100) + '%"></span></span></button>';
+        var nx = x.n - x.l - x.d, w = function (c, n) { return n ? '<span class="' + c + '" style="width:' + (n / mx * 100) + '%"></span>' : ''; };
+        var tx = [x.l ? '<span class="tk-late">' + esc(x.l === 1 ? t('tkL1') : t('tkLN', { n: x.l })) + '</span>' : '', x.d ? esc(t('tkNTod', { n: x.d })) : '', nx ? esc(t('tkNNext', { n: nx })) : ''].filter(Boolean).join(' · ');
+        return '<button class="tk-r" data-p="' + esc(x.p) + '" onclick="tkWho(this.getAttribute(\'data-p\'))"><span class="l"><b>' + esc(x.p) + '</b><em>' + tx + ' ›</em></span><span class="tk-bar" aria-hidden="true">' + w('a', x.l) + w('t', x.d) + w('b', nx) + '</span></button>';
       }).join('') + '</div>' : '');
   }
   function renderTasks() {
@@ -1433,14 +1470,14 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       h += a.length ? tkGroups(a, false) : '<div class="tk-ok">' + esc(v !== 'mine' ? t('tkNoneOf', { p: p }) : tkOn() ? t('tkNone') : t('tkNoPerson')) + '</div>';
     } else if (v === 'team') {
       a = tkOf(''); l = a.filter(function (x) { return tkGrp(x) === 0; }).length;
-      h += tkHead(t(l ? 'tkTeamSum' : 'tkTeamSum0', { l: l, n: a.length }), '') + tkFindBox() + '<div class="tk-tm" role="group">' + [['p', 'tkByP'], ['a', 'tkAllT']].map(function (x) { return '<button type="button" class="' + (TK.tm === x[0] ? 'on' : '') + '" aria-pressed="' + (TK.tm === x[0]) + '" onclick="tkTm(\'' + x[0] + '\')">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><div id="tkL">' + tkTeamL() + '</div>';
+      h += tkHead(t(l ? 'tkTeamSum' : 'tkTeamSum0', { l: l, n: a.length }), a.length ? tkSpan(a) : '', false, true) + '<div class="tk-tm" role="group">' + [['p', 'tkByP'], ['a', 'tkAllT']].map(function (x) { return '<button type="button" class="' + (TK.tm === x[0] ? 'on' : '') + '" aria-pressed="' + (TK.tm === x[0]) + '" onclick="tkTm(\'' + x[0] + '\')">' + esc(t(x[1])) + '</button>'; }).join('') + '</div><div id="tkL">' + tkTeamL() + '</div>';
     } else if (v === 'rep') {
       h += tkHead(t('tkRep'), t('tkRHint'), true) + '<div class="tk-list">' + TK.d.reps.slice().sort(function (x, y) { return (y.active - x.active) || ((x.next || '9') < (y.next || '9') ? -1 : 1); }).map(function (x) {
         return '<button class="tk-r" style="gap:3px" onclick="tkRepForm(' + x.row + ')"><b>' + esc(x.what) + '</b><small>' + esc([x.to, tkEvery(x), x.loc].filter(Boolean).join(' · ')) + '</small><em style="text-align:left" class="' + (x.active ? (x.next ? '' : 'tk-late') : 'tk-today') + '">' + esc(!x.active ? t('tkPaused') : x.next ? t('tkRNext', { d: tkFmt(x.next, true) }) : t('tkRNever')) + '</em></button>';
       }).join('') + '</div>';
     } else {
       a = tkDoneA();
-      h += tkHead(TK.old ? t('tkDoneAll', { n: tkNum(a.length) }) : a.length ? t('tkDoneSum', { n: tkNum(a.length) }) : t('tkDone'), a.length ? '' : t('tkDone0')) + tkFindBox() + '<div id="tkL">' + tkDoneL() + '</div>';
+      h += tkHead(TK.old ? t('tkDoneAll', { n: tkNum(a.length) }) : a.length ? t('tkDoneSum', { n: tkNum(a.length) }) : t('tkDone'), a.length ? '' : t('tkDone0'), false, true) + '<div id="tkL">' + tkDoneL() + '</div>';
     }
     el.innerHTML = h;
     tkPics();
@@ -1503,16 +1540,33 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function tkOpen(row) {
     var x = tkFind(row); if (!x) return;
     TF = null;
-    var isDone = TK.d.done.indexOf(x) >= 0, src = TK.big[x.pic] || TK.img[x.pic];
-    tkSheet(x.what, (x.pic ? '<img class="tk-big" id="tkBig" alt=""' + (src ? ' src="' + src + '"' : '') + '>' : '') + '<div class="tk-tiles"><div><small>' + esc(t('tkPlace')) + '</small><b>' + esc(x.loc || '–') + '</b></div><div><small>' + esc(t('tkTime')) + '</small><b>' + esc(x.min && x.min !== '0' ? t('tkMin', { n: x.min }) : '–') + '</b></div><div><small>' + esc(t('tkPri')) + '</small><b>' + esc(x.pri || '–') + '</b></div><div><small>' + esc(t('tkBy')) + '</small><b>' + esc(x.by || '–') + '</b></div></div><div style="font-weight:600" class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][tkGrp(x)]) + '">' + esc((isDone ? (x.doneDay ? t('tkDoneOn', { d: tkDoneD(x) }) : t('tkDoneBtn')) : tkDue(x)) + ' · ' + t('tkFor', { p: x.to })) + '</div>',
+    var isDone = TK.d.done.indexOf(x) >= 0, fs = tkFilesOf(x);
+    tkSheet(x.what, (fs.length ? '<div id="tkV"></div>' : '') + '<div class="tk-tiles"><div><small>' + esc(t('tkPlace')) + '</small><b>' + esc(x.loc || '–') + '</b></div><div><small>' + esc(t('tkTime')) + '</small><b>' + esc(x.min && x.min !== '0' ? t('tkMin', { n: x.min }) : '–') + '</b></div><div><small>' + esc(t('tkPri')) + '</small><b>' + esc(x.pri || '–') + '</b></div><div><small>' + esc(t('tkBy')) + '</small><b>' + esc(x.by || '–') + '</b></div></div><div style="font-weight:600" class="' + (isDone ? '' : ['tk-late', 'tk-today', ''][tkGrp(x)]) + '">' + esc((isDone ? (x.doneDay ? t('tkDoneOn', { d: tkDoneD(x) }) : t('tkDoneBtn')) : tkDue(x)) + ' · ' + t('tkFor', { p: x.to })) + '</div>',
       isDone ? '<button class="tk-go" onclick="tkSetDone(' + row + ',false)">' + esc(t('tkMarkOpen')) + '</button>' : '<button class="tk-2" onclick="tkForm(' + row + ')">' + esc(t('tkEdit')) + '</button><button class="tk-go" onclick="tkSetDone(' + row + ',true)">' + esc(t('tkDoneBtn')) + '</button>');
-    if (x.pic && !TK.big[x.pic]) google.script.run.withSuccessHandler(function (u) { if (!u) { var g = document.getElementById('tkBig'); if (g && !g.getAttribute('src')) g.remove(); return; } TK.big[x.pic] = u; var i = document.getElementById('tkBig'); if (i) i.src = u; }).withFailureHandler(function () {}).getTaskPhoto(x.pic);
+    if (fs.length) tkShow(row, 0);
+  }
+  // The pictures and videos in the opened task: one big, the others small below it
+  function tkShow(row, i, play) {
+    var x = tkFind(row), box = document.getElementById('tkV'); if (!x || !box) return;
+    var fs = tkFilesOf(x), f = fs[i], src = TK.big[f.path] || TK.img[f.path], own = f.t === 'v' && TK.vid[f.id];
+    box.innerHTML = (f.t === 'v' && play ? (own ? '<video class="tk-big" controls autoplay playsinline src="' + own + '"></video>' : '<iframe class="tk-big tk-vf" src="https://drive.google.com/file/d/' + esc(f.id) + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(t('tkVidPlay')) + '"></iframe>') :
+      f.t === 'v' ? '<button class="tk-vb" aria-label="' + esc(t('tkVidPlay')) + '" onclick="tkShow(' + row + ',' + i + ',true)">' + (src ? '<img class="tk-big" id="tkBig" alt="" src="' + src + '">' : '<span class="tk-big"></span>') + TK_PLAY + '</button>' :
+      '<img class="tk-big" id="tkBig" alt=""' + (src ? ' src="' + src + '"' : '') + '>') +
+      (fs.length > 1 ? '<div class="tk-vs">' + fs.map(function (y, k) { return '<button class="' + (k === i ? 'on' : '') + '" aria-label="' + esc(t('tkFileN', { a: k + 1, b: fs.length })) + '" aria-pressed="' + (k === i) + '" onclick="tkShow(' + row + ',' + k + ')"><span class="tk-pw">' + tkPicBox(y.path) + (y.t === 'v' ? TK_PLAY : '') + '</span></button>'; }).join('') + '</div>' : '');
+    tkPics();
+    if (TK.big[f.path] || (f.t === 'v' && f.path.indexOf('id:') === 0)) return; // the still picture of an extra video comes with the small pictures
+    google.script.run.withSuccessHandler(function (u) {
+      var g = document.getElementById('tkBig');
+      if (!u) { if (f.t === 'p' && g && !g.getAttribute('src')) g.remove(); return; }
+      TK.big[f.path] = u; if (g && box.isConnected && box.getAttribute('data-i') === row + '-' + i) g.src = u;
+    }).withFailureHandler(function () {}).getTaskPhoto(f.path);
+    box.setAttribute('data-i', row + '-' + i);
   }
   // ---- Forms: TF holds what is chosen; the window is drawn again after every tap, typed text is kept in TF ----
   function tkMe() { var r = ME; TK.d.people.forEach(function (p) { if (tkIs(p, ME)) r = p; }); return r; } // my name as it is written in the list
   function tkForm(row) {
     var x = row ? tkFind(row) : null;
-    TF = x ? { kind: 'task', row: row, sig: x.sig, by: x.by, to: x.to, what: x.what, loc: x.loc, due: x.due, min: x.min, time: x.time, pri: Number(x.pri) || 1, pic: x.pic } : { kind: 'task', row: 0, by: tkMe(), to: TK.who || '', what: '', loc: '', due: '', min: '', time: '', pri: 1, fkind: 'Maintenance' };
+    TF = x ? { kind: 'task', row: row, sig: x.sig, by: x.by, to: x.to, what: x.what, loc: x.loc, due: x.due, min: x.min, time: /^0?0:00$/.test(x.time) ? '' : x.time, pri: Number(x.pri) || 1, pic: x.pic, files: tkFilesOf(x) } : { kind: 'task', row: 0, files: [], by: tkMe(), to: TK.who || '', what: '', loc: '', due: '', min: '', time: '', pri: 1, fkind: 'Maintenance' };
     tkDraw(true);
   }
   function tkRepForm(row) {
@@ -1524,7 +1578,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function tkRow(k, label, req, body) { return '<div class="tk-row' + (TF.miss === k ? ' miss' : '') + '" id="tkq-' + k + '"><span class="tk-l">' + esc(label) + (req ? '<i aria-hidden="true">*</i>' : '') + '</span><div class="tk-v">' + body + '</div></div>'; }
   var TK_ARR = '<svg class="tk-ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>';
   // Dropdown that opens a list to choose from (tkPkOpen)
-  function tkDrop(k, label, req) {
+  function tkDropD(k, label, req) {
     var v = k === 'days' ? TF.days.map(tkDn).join(', ') : String(TF[k] || '');
     return tkRow(k, label, req, '<button type="button" class="tk-fld" aria-haspopup="dialog" aria-label="' + esc(label + ': ' + v) + '" onclick="tkPkOpen(\'' + k + '\')"><span>' + esc(v) + '</span>' + TK_ARR + '</button>');
   }
@@ -1545,6 +1599,106 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function tkStep(n) { var v = Math.max(0, Math.min(1440, (Number(TF.min) || 0) + n)); tkSet('min', String(v)); document.getElementById('tkMinI').value = v; }
   function tkPriQ() { return tkRow('pri', t('tkPri'), true, '<div class="tk-seg" role="group" aria-label="' + esc(t('tkPri')) + '">' + [1, 2, 3].map(function (n) { return '<button type="button" class="' + (TF.pri === n ? 'on' : '') + '" aria-pressed="' + (TF.pri === n) + '" data-pri="' + n + '" onclick="tkSet(\'pri\',' + n + ',1)">' + n + '</button>'; }).join('') + '</div>'); }
   function tkPhotoQ() { var u = TF.photo || TK.img[TF.pic]; return tkRow('photo', t('tkPhoto'), false, '<button type="button" class="tk-fld tk-foto" aria-label="' + esc(t(u ? 'tkPhotoNew' : 'tkPhoto')) + '" onclick="tkPickPhoto()">' + (u ? '<img alt="" src="' + u + '">' : TK_CAM) + '</button>'); }
+  // Pictures and videos of a task: every file is sent as soon as it is chosen, Save waits for the last one.
+  // TF.files: { k: number, t: 'p' or 'v', id, pic: the one in the picture cell, path, u: small picture, st: 'up' | 'err' | '', pr: %, raw: what is sent, poster: still picture of a video }
+  var TK_MAXF = 6, TK_MAXSEC = 65, TK_FK = 0;
+  function tkFilesQ() { return tkRow('files', t('tkFiles'), false, '<div class="tk-fs" id="tkFs">' + tkFilesH() + '</div>'); }
+  function tkFilesH() {
+    return TF.files.map(function (f) {
+      f.k = f.k || ++TK_FK; var u = f.u || TK.img[f.path];
+      return '<span class="tk-fi' + (f.st === 'err' ? ' err' : '') + '">' + (f.st === 'err' ? '<button type="button" class="tk-ft0" aria-label="' + esc(t('tkFileErr')) + '" onclick="tkFileGo(' + f.k + ')">' : '<span class="tk-ft0">') + (u ? '<img alt="" src="' + u + '">' : f.path ? tkPicBox(f.path) : '') + (f.t === 'v' ? TK_PLAY : '') + (f.st ? '<i id="tkfp' + f.k + '">' + (f.st === 'err' ? '!' : (f.pr || 0) + '%') + '</i>' : '') + (f.st === 'err' ? '</button>' : '</span>') +
+        '<button type="button" class="tk-fx" aria-label="' + esc(t('tkFileRm')) + '" onclick="tkFileRm(' + f.k + ')">×</button></span>';
+    }).join('') + (TF.files.length < TK_MAXF ? '<button type="button" class="tk-fa" aria-label="' + esc(t('tkFilesAdd')) + '" onclick="tkFilePick()">' + TK_CAM + '<b aria-hidden="true">+</b></button>' : '');
+  }
+  function tkFilesDraw() { var e = document.getElementById('tkFs'); if (e && TF && TF.files) { e.innerHTML = tkFilesH(); tkPics(); } }
+  function tkFilePick() {
+    var i = document.createElement('input'), F = TF; i.type = 'file'; i.accept = 'image/*,video/*'; i.multiple = true;
+    i.onchange = function () { tkFileAdd(F, i.files); };
+    i.click();
+  }
+  function tkFileSay(F, x) { if (TF === F) { F.err = x; tkDraw(); if (x) toast(x, 4500); } }
+  function tkFileAdd(F, list) {
+    var a = Array.prototype.slice.call(list || []), room = TK_MAXF - F.files.length;
+    F.err = ''; if (a.length > room) { tkFileSay(F, t('tkFileMax')); a = a.slice(0, Math.max(0, room)); }
+    a.forEach(function (file) {
+      var ty = file.type || ({ mov: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm' })[String(file.name).split('.').pop().toLowerCase()] || '', f = { k: ++TK_FK, t: /^video\//.test(ty) ? 'v' : 'p', st: 'up', pr: 0 };
+      F.files.push(f); F.touch = true;
+      function bad(x) { var j = F.files.indexOf(f); if (j >= 0) F.files.splice(j, 1); tkFileSay(F, x); tkFileNext(F); }
+      if (f.t === 'p') fbCompress(file, function (u) { if (!u) return bad(t('tkFileBad')); f.u = f.raw = u; tkFilesDraw(); tkFileSend(F, f); });
+      else if (file.size > 250 * 1048576) bad(t('tkVidBig'));
+      else tkVidLook(file, function (sec, still) {
+        if (sec > TK_MAXSEC) return bad(t('tkVidLong', { n: Math.round(sec) }));
+        f.u = f.poster = still || ''; f.raw = file; f.mime = ty; tkFilesDraw(); tkFileSend(F, f);
+      });
+    });
+    tkFilesDraw();
+  }
+  // Length and a still picture of a video ('' if this browser cannot show it; then Drive makes one later)
+  function tkVidLook(file, cb) {
+    var v = document.createElement('video'), u = URL.createObjectURL(file), fin = false, sec = 0;
+    function end(still) { if (fin) return; fin = true; clearTimeout(tm); URL.revokeObjectURL(u); v.removeAttribute('src'); cb(sec, still); }
+    var tm = setTimeout(function () { end(''); }, 9000);
+    v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onloadedmetadata = function () { sec = isFinite(v.duration) ? v.duration : 0; if (sec > TK_MAXSEC) return end(''); v.currentTime = Math.min(0.3, sec / 2); };
+    v.onseeked = function () {
+      try {
+        var k = Math.min(1, 1000 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+        c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        end(c.toDataURL('image/jpeg', 0.75));
+      } catch (e) { end(''); }
+    };
+    v.onerror = function () { end(''); };
+    v.src = u; v.load();
+  }
+  function tkFileGo(k) { var F = TF; F.files.forEach(function (f) { if (f.k === k && f.st === 'err') { f.st = 'up'; f.pr = 0; F.err = ''; tkDraw(); tkFileSend(F, f); } }); }
+  function tkFileSend(F, f) {
+    function gone() { return F.dead || F.files.indexOf(f) < 0; }
+    function ok(id) {
+      if (gone()) { tkDrop([id]); return; }
+      f.id = id; f.st = ''; if (f.u) TK.img['id:' + id] = f.u;
+      if (f.t === 'v') TK.vid[id] = URL.createObjectURL(f.raw); // Drive needs some minutes until it can play a new video; on this phone it plays at once
+      f.raw = null; if (TF === F) tkFilesDraw(); tkFileNext(F);
+    }
+    function err() { if (gone()) return; f.st = 'err'; if (TF === F) tkFilesDraw(); tkFileNext(F); }
+    function pr(n) { f.pr = n; var e = document.getElementById('tkfp' + f.k); if (e) e.textContent = n + '%'; }
+    if (f.t === 'p') { pr(30); google.script.run.withSuccessHandler(function (r) { ok(r.id); }).withFailureHandler(err).addTaskPhoto(f.raw.split(',')[1]); return; }
+    google.script.run.withSuccessHandler(function (r) { if (!gone()) tkUpload(F, f, r.url, 0, 0, pr, ok, err); }).withFailureHandler(err).startTaskVideo({ mime: f.mime, size: f.raw.size, origin: location.origin });
+  }
+  // Sends a video in pieces straight to Drive; after a break it asks Drive how much has arrived and goes on from there
+  function tkUpload(F, f, url, from, tries, pr, ok, err) {
+    var size = f.raw.size, to = Math.min(size, from + 8 * 1048576), x = new XMLHttpRequest(), ask = from < 0;
+    f.xhr = x; x.open('PUT', url);
+    x.setRequestHeader('Content-Range', ask ? 'bytes */' + size : 'bytes ' + from + '-' + (to - 1) + '/' + size);
+    x.timeout = 180000;
+    x.upload.onprogress = function (e) { if (!ask && e.lengthComputable) pr(Math.min(99, Math.round((from + e.loaded) / size * 100))); };
+    function again() { if (F.dead || F.files.indexOf(f) < 0) return; if (tries >= 6) return err(); setTimeout(function () { tkUpload(F, f, url, -1, tries + 1, pr, ok, err); }, 1000 * Math.pow(2, tries)); }
+    x.onload = function () {
+      if (x.status === 200 || x.status === 201) { var id = ''; try { id = JSON.parse(x.responseText).id; } catch (e) {} return id ? ok(id) : err(); }
+      if (x.status === 308) { var m = /-(\d+)$/.exec(x.getResponseHeader('Range') || ''); return tkUpload(F, f, url, m ? Number(m[1]) + 1 : ask ? 0 : to, ask ? tries : 0, pr, ok, err); }
+      if (x.status >= 500 || x.status === 429) return again();
+      err();
+    };
+    x.onerror = x.ontimeout = again;
+    x.send(ask ? null : f.raw.slice(from, to));
+  }
+  function tkFileNext(F) { // a file is through: go on with Save if it was waiting
+    if (!F.wait || F.dead || F.files.some(function (f) { return f.st === 'up'; })) return;
+    F.wait = false;
+    if (TF !== F) return;
+    if (F.files.some(function (f) { return f.st === 'err'; })) { F.err = t('tkFileErr'); tkDraw(); document.getElementById('tkF').scrollTop = 0; return; }
+    tkDraw(); tkSaveForm();
+  }
+  function tkFileRm(k) {
+    var F = TF;
+    F.files = F.files.filter(function (f) { if (f.k !== k) return true; if (f.xhr) f.xhr.abort(); if (f.id && !f.path) tkDrop([f.id]); return false; });
+    F.touch = true; F.err = ''; tkDraw(); tkFileNext(F);
+  }
+  function tkDrop(ids) { ids = ids.filter(Boolean); if (ids.length) google.script.run.withSuccessHandler(function () {}).withFailureHandler(function () {}).dropTaskFiles(ids); }
+  function tkFormGone() { // the form was closed without saving: stop sending, put new files into the trash
+    var F = TF; if (!F || !F.files || F.busy || F.dead) return;
+    F.dead = true; F.files.forEach(function (f) { if (f.xhr) f.xhr.abort(); });
+    tkDrop(F.files.filter(function (f) { return f.id && !f.path; }).map(function (f) { return f.id; }));
+  }
   // The list window of a dropdown: search, choose, or add an own text (only task and place)
   var PK = null;
   function tkPkOpen(k) {
@@ -1576,38 +1730,43 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     i.click();
   }
   function tkDraw(first) {
-    var F = TF, h = '', title, by = F.row ? '' : tkDrop('by', t('tkQBy'), true);
+    var F = TF, h = '', title, by = F.row ? '' : tkDropD('by', t('tkQBy'), true);
     if (F.kind === 'rep') {
       title = t('tkRT');
       var u = F.freq === 'Daily' ? 'D' : F.freq === 'Weekly' ? 'W' : 'M', dom = Array.apply(null, Array(31)).map(function (_, i) { return [i + 1, i + 1]; }).concat([['EOM', t('tkEom')]]);
-      h = by + tkDrop('to', t('tkQWho'), true) + tkDrop('what', t('tkQWhat'), true) + tkDrop('loc', t('tkQWhere')) + tkPhotoQ() + tkPriQ() +
+      h = by + tkDropD('to', t('tkQWho'), true) + tkDropD('what', t('tkQWhat'), true) + tkDropD('loc', t('tkQWhere')) + tkPhotoQ() + tkPriQ() +
         tkSel('freq', t('tkQFreq'), true, (F.freq ? [] : [['', '']]).concat([['Daily', t('tkDaily')], ['Weekly', t('tkWeekly')], ['Monthly', t('tkMonthly')]])) +
-        (F.freq === 'Weekly' ? tkDrop('days', t('tkQDays'), true) : '') + (F.freq === 'Monthly' ? tkSel('dom', t('tkQDom'), true, dom) : '') +
+        (F.freq === 'Weekly' ? tkDropD('days', t('tkQDays'), true) : '') + (F.freq === 'Monthly' ? tkSel('dom', t('tkQDom'), true, dom) : '') +
         (F.freq ? tkSel('int', t('tkQInt'), true, [1, 2, 3, 4].concat(F.int > 4 ? [F.int] : []).map(function (n) { return [n, n === 1 ? t('tkInt' + u + '1') : t('tkInt' + u, { n: n })]; }), true) : '') +
         tkInp('start', t('tkQStart'), true, 'date') + tkMinQ(false) + tkRow('active', t('tkQState'), true, '<div class="tk-selw"><select class="tk-fld" aria-label="' + esc(t('tkQState')) + '" onchange="tkSet(\'active\',this.value===\'1\')"><option value="1"' + (F.active ? ' selected' : '') + '>' + esc(t('tkActive')) + '</option><option value="0"' + (F.active ? '' : ' selected') + '>' + esc(t('tkPaused')) + '</option></select>' + TK_ARR + '</div>');
     } else {
       title = t(F.row ? 'tkEditT' : 'tkNewT');
       if (!F.row) h += '<div class="subtabs tk-kind">' + [['task', 'tkKTask'], ['fac', 'tkKFac']].map(function (x) { return '<button type="button" class="subtab' + (F.kind === x[0] ? ' on' : '') + '" aria-pressed="' + (F.kind === x[0]) + '" data-kind="' + x[0] + '" onclick="TF.miss=\'\';tkSet(\'kind\',\'' + x[0] + '\',1)">' + esc(t(x[1])) + '</button>'; }).join('') + '</div>';
       if (F.kind === 'fac') {
-        h += by + tkInp('name', t('tkFName'), true, 'text', 120) + tkDrop('loc', t('tkQWhere'), true) + tkInp('fwhat', t('tkFWhat'), true, 'area', 500) + tkPriQ() + tkInp('due', t('tkQWhen'), true, 'date') + tkSel('fkind', t('tkFKind'), true, [['Maintenance', t('tkFM')], ['Project', t('tkFP')]]) + tkPhotoQ() + tkInp('mat', t('tkFMat'), false, 'text', 300);
+        h += by + tkInp('name', t('tkFName'), true, 'text', 120) + tkDropD('loc', t('tkQWhere'), true) + tkInp('fwhat', t('tkFWhat'), true, 'area', 500) + tkPriQ() + tkInp('due', t('tkQWhen'), true, 'date') + tkSel('fkind', t('tkFKind'), true, [['Maintenance', t('tkFM')], ['Project', t('tkFP')]]) + tkPhotoQ() + tkInp('mat', t('tkFMat'), false, 'text', 300);
       } else {
-        h += by + tkDrop('to', t('tkQWho'), true) + tkDrop('what', t('tkQWhat'), true) + tkDrop('loc', t('tkQWhere')) + tkPhotoQ() + tkPriQ() + tkInp('due', t('tkQWhen'), true, 'date') + tkInp('time', t('tkHour'), false, 'time') + tkMinQ(true);
+        h += by + tkDropD('to', t('tkQWho'), true) + tkDropD('what', t('tkQWhat'), true) + tkDropD('loc', t('tkQWhere')) + tkFilesQ() + tkPriQ() + tkInp('due', t('tkQWhen'), true, 'date') + tkInp('time', t('tkHour'), false, 'time') + tkMinQ(true);
       }
     }
     if (F.err) h = '<div class="tk-err" role="alert">' + esc(F.err) + '</div>' + h;
-    var foot = '<button class="tk-2" onclick="closeLnForm()">' + esc(t('tkCancel')) + '</button><button class="tk-go" id="tkGoB" onclick="tkSaveForm()"' + (F.busy ? ' disabled' : '') + '>' + esc(F.busy ? t('tkSaving') : t('tkSave')) + '</button>', el = document.getElementById('tkF');
-    if (first || !el) { tkSheet(title, h, foot); return; }
-    var y = el.scrollTop; el.innerHTML = h; el.scrollTop = y; document.getElementById('tkFt').innerHTML = foot;
+    var foot = '<button class="tk-2" onclick="closeLnForm()">' + esc(t('tkCancel')) + '</button><button class="tk-go" id="tkGoB" onclick="tkSaveForm()"' + (F.busy || F.wait ? ' disabled' : '') + '>' + esc(F.busy ? t('tkSaving') : F.wait ? t('tkFileSend') : t('tkSave')) + '</button>', el = document.getElementById('tkF');
+    if (first || !el) { tkSheet(title, h, foot); tkPics(); return; }
+    var y = el.scrollTop; el.innerHTML = h; el.scrollTop = y; document.getElementById('tkFt').innerHTML = foot; tkPics();
   }
   function tkSaveForm() {
     var F = TF, miss = '', lab = { by: 'tkQBy', to: 'tkQWho', what: 'tkQWhat', due: 'tkQWhen', min: 'tkQMin', name: 'tkFName', fwhat: 'tkFWhat', loc: 'tkQWhere', freq: 'tkQFreq', days: 'tkQDays', start: 'tkQStart' };
-    if (!F || F.busy) return;
+    if (!F || F.busy || F.wait) return;
     (F.kind === 'fac' ? ['by', 'name', 'loc', 'fwhat', 'due'] : F.kind === 'rep' ? (F.row ? [] : ['by']).concat(['to', 'what', 'freq']).concat(F.freq === 'Weekly' ? ['days'] : [], ['start']) : (F.row ? [] : ['by']).concat(['to', 'what', 'due', 'min'])).forEach(function (k) { if (!miss && !(k === 'days' ? F.days.length : String(F[k] == null ? '' : F[k]).trim())) miss = k; });
     if (miss) { F.miss = miss; F.err = ''; tkDraw(); toast(t('tkMissing', { x: t(lab[miss]) }), 3000); var q = document.getElementById('tkq-' + miss); if (q) q.scrollIntoView({ block: 'center' }); return; }
+    if (F.kind === 'task' && F.files.some(function (f) { return f.st; })) { // still sending, or a file failed: try that one again
+      F.wait = true; F.err = ''; F.files.forEach(function (f) { if (f.st === 'err') { f.st = 'up'; f.pr = 0; tkFileSend(F, f); } });
+      tkDraw(); return;
+    }
     F.busy = true; F.err = ''; tkDraw();
     var it = F.kind === 'fac' ? { by: F.by, name: F.name, what: F.fwhat, loc: F.loc, due: F.due, pri: F.pri, kind: F.fkind, mat: F.mat, photo: F.photo }
       : F.kind === 'rep' ? { row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, min: F.min, pri: F.pri, freq: F.freq, int: F.int, days: F.days, dom: F.dom, start: F.start, active: F.active, photo: F.photo }
-      : { row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, due: F.due, min: F.min, time: F.time, pri: F.pri, photo: F.photo };
+      : { row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, due: F.due, min: F.min, time: F.time, pri: F.pri };
+    if (F.kind === 'task' && F.touch) { it.files = F.files.map(function (f) { return f.pic ? { pic: true } : { id: f.id }; }); if (F.files[0] && F.files[0].poster) it.poster = F.files[0].poster.split(',')[1]; }
     var js = JSON.stringify(it), s0 = Date.now(); // the same content keeps its id, so a second tap after a lost answer is not saved again
     if (js !== F.js) { F.js = js; F.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
     it.id = F.id;
@@ -1640,7 +1799,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     document.getElementById('lgEs').classList.toggle('on', LANG === 'es');
     document.getElementById('lgEn').classList.toggle('on', LANG === 'en');
     renderLanding(); updateChip();
-    var lq0 = document.getElementById('landQ'); if (lq0) { lq0.placeholder = t('landSearchPh'); lq0.setAttribute('aria-label', t('landSearchPh')); document.getElementById('srBtn').setAttribute('aria-label', t('srBtn')); document.getElementById('srBtn').title = t('srBtn'); document.getElementById('srX').setAttribute('aria-label', t('srX')); document.getElementById('brand').setAttribute('aria-label', 'CTG App, ' + t('home')); }
+    var lq0 = document.getElementById('landQ'); if (lq0) { lq0.placeholder = t('landSearchPh'); lq0.setAttribute('aria-label', t('landSearchPh')); document.getElementById('srBtn').setAttribute('aria-label', t('srBtn')); document.getElementById('srBtn').title = t('srBtn'); document.getElementById('ptBtn').setAttribute('aria-label', t('ptBtn')); document.getElementById('ptBtn').title = t('ptBtn'); document.getElementById('srX').setAttribute('aria-label', t('srX')); document.getElementById('brand').setAttribute('aria-label', 'CTG App, ' + t('home')); }
     if (S.review) setBrand(S.manager, t('scoring')); else setBrand('CTG App', '');
     updateSaveBar();
   }
@@ -1792,10 +1951,10 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     if (fbBlocked()) { if (++FB.tries < 3) FB.timer = setTimeout(fbAuto, 10000); return; }
     FB.shown = true; fbOpen(true);
   }
-  function fbOpenMenu() { document.getElementById('uMenu').classList.add('hidden'); fbOpen(false); }
+  function fbOpenMenu() { document.getElementById('uMenu').classList.add('hidden'); ptStart(); }
   function fbOpen(auto) {
     if (FB.open) return;
-    FB.open = true; FB.auto = !!auto; FB.cfg = null; FB.step = 0; FB.sc = {}; FB.use = ''; FB.note = ''; FB.ph = []; FB.busy = false; FB.err = '';
+    FB.open = true; FB.auto = !!auto; FB.cfg = null; FB.step = 0; FB.sc = {}; FB.use = ''; FB.note = ''; FB.ph = []; FB.busy = false; FB.err = ''; FB.pt = null;
     document.addEventListener('paste', fbPaste);
     fbLoad(function () { fbRender(); if (!auto) { var f = document.querySelector('#fbBox .chip'); if (f) f.focus(); } });
   }
@@ -1880,6 +2039,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     return h;
   }
   function fbRender() {
+    if (FB.open && FB.pt) { ptRender(); return; }
     var c = FB.cfg; if (!c || !FB.open) return;
     var box = document.getElementById('fbBox');
     if (!box) { box = document.createElement('div'); box.id = 'fbBox'; box.className = 'fb'; box.addEventListener('dragover', function (e) { e.preventDefault(); }); box.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files) fbAddFiles(e.dataTransfer.files); }); box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'fbT'); document.body.appendChild(box); }
@@ -1920,6 +2080,132 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   setTimeout(function () { if (ME) fbSchedule(); }, 0); // after the name is read
 
+  // ---------- Feedback button, same way as in the CRM: tap the thing, the app takes the screenshot, choose Problem / Idea / Confusing, write a line ----------
+  // The monthly questions above stay as they are. The answer goes to the same FEEDBACK tab: '[Problem] text' and 'Where: page > section > "thing"'.
+  var PT = null, PT_KINDS = ['Problem', 'Idea', 'Confusing'], PT_EV = ['mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend'], PT_LIBP = null;
+  function ptLib(cb) { // html2canvas makes the screenshot; loaded only when somebody gives feedback
+    if (window.html2canvas) { cb(true); return; }
+    if (PT_LIBP) { PT_LIBP.push(cb); return; }
+    PT_LIBP = [cb];
+    var x = document.createElement('script');
+    function end(ok) { var a = PT_LIBP; PT_LIBP = null; a.forEach(function (f) { f(ok); }); }
+    x.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'; x.integrity = 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'; x.crossOrigin = 'anonymous';
+    x.onload = function () { end(!!window.html2canvas); }; x.onerror = function () { x.remove(); end(false); };
+    document.head.appendChild(x);
+  }
+  function ptCut(x, n) { x = String(x || '').replace(/[›‹×]/g, '').replace(/\s+/g, ' ').trim(); return x.length > n ? x.slice(0, n - 1) + '…' : x; }
+  function ptName(e) {
+    if (e.tagName === 'SELECT') return ptCut(e.selectedOptions[0] ? e.selectedOptions[0].textContent : '', 60);
+    return ptCut(e.getAttribute('aria-label') || e.placeholder || e.innerText || e.title || e.alt, 60);
+  }
+  function ptTarget(e) {
+    if (!e || !e.closest || e.closest('[data-pt]')) return null;
+    var x = e.closest('button,a,input,select,textarea,h1,h2,h3,th,td,.chip,.stat-v,.stat-k') || e, i = 0;
+    while (x.parentElement && x !== document.body && !ptName(x) && i++ < 5) x = x.parentElement;
+    return x === document.body || x === document.documentElement ? null : x;
+  }
+  function ptWhere(e) { // page > open part of the page > section > "thing"
+    var v = null, out = [{ land: 'Home', start: 'Edit links', work: 'Work week', perf: 'Performance', task: 'Tasks', ask: 'Ask' }[CUR_TAB] || CUR_TAB];
+    Array.prototype.forEach.call(document.querySelectorAll('.subtab.on'), function (b) { if (b.offsetParent) v = v || ptCut(b.innerText, 40); });
+    if (v) out.push(v);
+    var n = e ? ptName(e) : '', a = e, h = null, i = 0;
+    while (a && a.parentElement && a !== document.body && !h && i++ < 12) { a = a.parentElement; if (a.closest('.bar,.tabs')) break; h = a.querySelector(':scope > h2, :scope > h3, :scope > div > h2, :scope > div > h3, :scope > .stat-k'); }
+    if (h && h !== e && !h.contains(e)) { h = ptCut(h.innerText, 40); if (h && h !== n && out.indexOf(h) < 0) out.push(h); }
+    out.push(e ? '"' + (n || e.tagName.toLowerCase()) + '"' : 'Whole screen');
+    return out.join(' > ');
+  }
+  function ptStart(keep) {
+    if (PT) return;
+    if (FB.open) fbClose();
+    document.getElementById('uMenu').classList.add('hidden');
+    ptLib(function () {});
+    var bar = document.createElement('div'), box = document.createElement('div'), p = PT = { bar: bar, box: box, keep: keep || {} };
+    bar.className = 'pt-bar'; box.className = 'pt-box'; bar.setAttribute('data-pt', ''); box.setAttribute('data-pt', '');
+    bar.innerHTML = '<b role="status">' + esc(t('ptTap')) + '</b><button class="w" type="button" data-ptb="all">' + esc(t('ptAll')) + '</button><button type="button" data-ptb="no">' + esc(t('lnCancel')) + '</button>';
+    document.documentElement.classList.add('pt-on');
+    document.body.appendChild(box); document.body.appendChild(bar);
+    var top = document.querySelector('.bar'); document.body.style.marginTop = Math.max(0, bar.offsetHeight - (top ? top.offsetHeight : 0)) + 'px'; // nothing of the page hides behind the bar
+    p.show = function (e) {
+      if (!e) { box.style.display = 'none'; return; }
+      var r = e.getBoundingClientRect(); box.style.cssText = 'display:block;left:' + (r.left - 3) + 'px;top:' + (r.top - 3) + 'px;width:' + (r.width + 6) + 'px;height:' + (r.height + 6) + 'px';
+    };
+    p.move = function (ev) { p.show(ptTarget(document.elementFromPoint(ev.clientX, ev.clientY))); };
+    p.hide = function () { p.show(null); };
+    p.block = function (ev) { if (ev.target.closest && ev.target.closest('[data-pt]')) return; ev.stopImmediatePropagation(); if (ev.type === 'mousedown') ev.preventDefault(); };
+    p.click = function (ev) {
+      var b = ev.target.closest && ev.target.closest('[data-ptb]');
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if (b) { if (b.getAttribute('data-ptb') === 'no') ptEnd(); else ptChosen(null); return; }
+      ptChosen(ptTarget(ev.target)); // an empty spot means the whole screen
+    };
+    p.key = function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopImmediatePropagation(); ptEnd(); } };
+    window.addEventListener('mousemove', p.move, true); window.addEventListener('scroll', p.hide, true); window.addEventListener('click', p.click, true); window.addEventListener('keydown', p.key, true);
+    PT_EV.forEach(function (n) { window.addEventListener(n, p.block, { capture: true, passive: false }); });
+  }
+  function ptOff(p) {
+    window.removeEventListener('mousemove', p.move, true); window.removeEventListener('scroll', p.hide, true); window.removeEventListener('click', p.click, true); window.removeEventListener('keydown', p.key, true);
+    PT_EV.forEach(function (n) { window.removeEventListener(n, p.block, true); });
+  }
+  function ptEnd() { var p = PT; if (!p) return; PT = null; ptOff(p); p.bar.remove(); p.box.remove(); document.body.style.marginTop = ''; document.documentElement.classList.remove('pt-on'); }
+  function ptChosen(e) {
+    var p = PT, where = ptWhere(e), rc = e ? e.getBoundingClientRect() : null, over = false;
+    if (p.busy) return;
+    p.busy = true; p.show(e); p.bar.querySelector('b').textContent = t('ptShot');
+    Array.prototype.forEach.call(p.bar.querySelectorAll('button'), function (b) { b.style.visibility = 'hidden'; });
+    function done(shot) {
+      if (over || PT !== p) return;
+      over = true; ptEnd();
+      FB.open = true; FB.auto = false; FB.step = 3; FB.sc = {}; FB.use = ''; FB.busy = false; FB.err = ''; FB.cfg = null; FB.note = p.keep.note || '';
+      FB.ph = (shot ? [shot] : []).concat(p.keep.ph || []).slice(0, FB_MAXPH);
+      FB.pt = { where: where, kind: p.keep.kind || '', shot: shot };
+      document.addEventListener('paste', fbPaste);
+      ptRender(); var f = document.querySelector('#fbBox .chip'); if (f) f.focus({ preventScroll: true });
+    }
+    setTimeout(function () { done(''); }, 12000);
+    ptLib(function (ok) { if (!ok) { done(''); return; } setTimeout(function () { ptShot(rc, done); }, 30); });
+  }
+  function ptShot(rc, cb) {
+    try {
+      var k = Math.min(1.5, FB_EDGE / Math.max(window.innerWidth, window.innerHeight));
+      window.html2canvas(document.body, {
+        x: window.pageXOffset, y: window.pageYOffset, width: window.innerWidth, height: window.innerHeight, scale: k, useCORS: true, logging: false, backgroundColor: getComputedStyle(document.body).backgroundColor,
+        ignoreElements: function (n) { return !!(n.hasAttribute && n.hasAttribute('data-pt')) || n.id === 'toast' || n.tagName === 'IFRAME'; },
+        onclone: function (d) { Array.prototype.forEach.call(d.querySelectorAll('style'), function (x) { x.textContent = x.textContent.replace(/color-mix\((?:[^()]|\([^()]*\))*\)/g, 'rgba(255,255,255,.16)'); }); } // this library does not know color-mix
+      }).then(function (cv) {
+        if (rc) { var g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = '#E8851A'; g.lineWidth = 4; g.strokeRect(rc.left * k - 3, rc.top * k - 3, rc.width * k + 6, rc.height * k + 6); }
+        var q = 0.78, u = cv.toDataURL('image/jpeg', q);
+        while (u.length > 1000000 && q > 0.3) { q -= 0.15; u = cv.toDataURL('image/jpeg', q); }
+        cb(u.length > 1000000 ? '' : u);
+      }).catch(function () { cb(''); });
+    } catch (e) { cb(''); }
+  }
+  function ptKind(k) { FB.pt.kind = k; FB.err = ''; ptRender(); var a = document.getElementById('fbTa'); if (a && !FB.note) a.focus({ preventScroll: true }); }
+  function ptAgain() { var p = FB.pt; ptStart({ kind: p.kind, note: FB.note, ph: FB.ph.filter(function (u) { return u !== p.shot; }) }); }
+  function ptReady() { return !FB.busy && !!FB.pt.kind && FB.note.trim().length >= 3; }
+  function ptType(v) { FB.note = v; var b = document.getElementById('ptGo'); if (b) b.disabled = !ptReady(); }
+  function ptRender() {
+    var box = document.getElementById('fbBox'), p = FB.pt;
+    if (!box) { box = document.createElement('div'); box.id = 'fbBox'; box.className = 'fb'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'fbT'); document.body.appendChild(box); }
+    var y = box.querySelector('.det-body') ? box.querySelector('.det-body').scrollTop : 0;
+    var h = '<div class="det-h"><div><h3 id="fbT">' + esc(t('fbTitle')) + '</h3></div><button class="det-x" aria-label="' + esc(t('fbClose')) + '" onclick="fbClose()">×</button></div><div class="det-body">';
+    if (FB.step === 4) h += '<div class="fb-done"><b>' + esc(t('fbThanks')) + '</b><span>' + esc(t('fbThanksSub')) + '</span></div><div class="fb-nav"><button type="button" class="tb-add" onclick="fbClose()">' + esc(t('fbClose')) + '</button></div>';
+    else {
+      h += '<div class="pt-w"><span>' + esc(p.where) + '</span><button type="button" class="fb-link" onclick="ptAgain()">' + esc(t('ptAgain')) + '</button></div>' +
+        '<div class="pt-k" role="group">' + PT_KINDS.map(function (k) { return '<button type="button" class="chip' + (p.kind === k ? ' on' : '') + '" aria-pressed="' + (p.kind === k) + '" onclick="ptKind(\'' + k + '\')">' + esc(t('pt' + k)) + '</button>'; }).join('') + '</div>' +
+        '<textarea class="fb-ta" id="fbTa" maxlength="500" aria-label="' + esc(t('ptH' + p.kind)) + '" placeholder="' + esc(t('ptH' + p.kind)) + '" oninput="ptType(this.value)">' + esc(FB.note) + '</textarea>' +
+        '<p class="fb-hint">' + esc(!p.shot ? t('ptNoShot') : FB.ph.indexOf(p.shot) >= 0 ? t('ptShotIn') : '') + '</p>' + fbPhHtml(false) + (FB.err ? '<p class="fb-err" role="alert">' + esc(FB.err) + '</p>' : '') +
+        '<div class="fb-nav"><button type="button" class="fb-link" onclick="fbClose()">' + esc(t('lnCancel')) + '</button><button type="button" class="tb-add" id="ptGo"' + (ptReady() ? '' : ' disabled') + ' onclick="ptSend()">' + esc(t(FB.busy ? 'fbSending' : 'fbSend')) + '</button></div>';
+    }
+    box.innerHTML = h + '</div>'; box.querySelector('.det-body').scrollTop = y;
+  }
+  function ptSend() {
+    if (!ptReady()) return;
+    var p = FB.pt; FB.busy = true; FB.err = ''; ptRender();
+    google.script.run.withSuccessHandler(function (r) { if (FB.pt !== p) return; FB.busy = false; if (r && r.ok) FB.step = 4; else FB.err = t('ptErr'); if (FB.open) ptRender(); })
+      .withFailureHandler(function () { if (FB.pt !== p) return; FB.busy = false; FB.err = t('ptErr'); if (FB.open) ptRender(); })
+      .submitFeedback({ language: LANG, scores: {}, segment: '', note: '[' + p.kind + '] ' + FB.note.trim() + '\nWhere: ' + p.where, photos: FB.ph.map(function (u) { return u.split(',')[1]; }) });
+  }
+
   // ---------- Welcome page (name), landing page, user menu ----------
   function showLogin() {
     document.getElementById('login').classList.remove('hidden');
@@ -1954,7 +2240,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     var chip = document.getElementById('meChip');
     var on = !!ME && !S.review;
     chip.classList.toggle('hidden', !on);
-    document.getElementById('srBtn').classList.toggle('hidden', !on);
+    document.getElementById('srBtn').classList.toggle('hidden', !on); document.getElementById('ptBtn').classList.toggle('hidden', !on);
     if (!on) srClose();
     if (!on) document.getElementById('uMenu').classList.add('hidden');
     document.getElementById('meAv').textContent = ME ? ME.charAt(0).toUpperCase() : '';
@@ -3695,6 +3981,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   }
   function closeLnForm() {
     var b = document.getElementById('lnBack');
+    if (b && TF) tkFormGone();
     if (b) { b.remove(); if (!DET && !SCD) { document.documentElement.style.overflow = ''; document.body.style.overflow = ''; } }
   }
   function lnAdr(u) { return String(u || '').trim().replace(/\/+$/, ''); } // same address with or without a slash at the end
