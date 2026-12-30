@@ -1268,7 +1268,7 @@ askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar m
       noteFew: 'Pocas horas esta semana (solo {h} h). Con tan pocas horas el % se dispara o se hunde y no es confiable.',
       noteHigh: '{p}% es muy alto: revisa si las cantidades o las horas se registraron bien.',
       cardOrders: 'Sacado de órdenes', cardPlanting: 'Finished planting', cardPlugs: 'Plug planting', cardLabels: 'Etiquetas',
-      ordersDesc: 'Todo el equipo: segundos por planta de la semana (miércoles y viernes, ponderado por plantas sacadas). Menos es mejor. Meta: {g} seg. Últimas 12 semanas.',
+      ordersDesc: 'Todo el equipo: segundos por planta de la semana (todos los días de orden, ponderado por plantas sacadas). Menos es mejor. Meta: {g} seg. Últimas 12 semanas.',
       teamRow: 'Equipo', unitsPicked: '{n} plantas sacadas',
       pctDesc: '% de la velocidad meta. Primera columna = últimos 28 días. Toca un número para ver el detalle. Punto amarillo = dato poco confiable.',
       avgHead: 'Últ. 4 sem', avgTip: 'Promedio ponderado por horas, últimos 28 días: {h} h',
@@ -1287,7 +1287,7 @@ askNew: 'Nueva pregunta', askMore: 'Mostrar {n} filas más', askLess: 'Mostrar m
       season: 'Semana {w}', notStarted: 'No ha comenzado', of10: 'de 10', daysLeft: 'días restantes',
       teamMillas: 'millas equipo', thisWeek: 'esta semana', ends: 'termina',
       people: '{n} personas', noPeople: 'No se encontraron personas en la pestaña DASH.',
-      goalWord: 'META', onPace: 'Al ritmo', ahead: '{n} adelante del ritmo', behind: '{n} atrás del ritmo',
+      goalWord: 'META', goalHit: 'Meta alcanzada', onPace: 'Al ritmo', ahead: '{n} adelante del ritmo', behind: '{n} atrás del ritmo',
       laneTitle: '{name}: {t} de {g} millas',
       keyEarned: 'Millas acumuladas', keyPace: 'Dónde deberían estar después de la semana {w}', keyGoal: 'Meta: 1,000 = 4 hr de PTO',
       confirmLeave: 'Tienes calificaciones sin guardar. ¿Salir sin guardar?',
@@ -1342,7 +1342,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       noteFew: 'Few hours this week (only {h} h). With so few hours the % spikes or collapses and is not reliable.',
       noteHigh: '{p}% is very high: check that the quantities and hours were recorded correctly.',
       cardOrders: 'Order pulling', cardPlanting: 'Finished planting', cardPlugs: 'Plug planting', cardLabels: 'Labels',
-      ordersDesc: 'Whole team: seconds per plant for the week (Wednesday and Friday, weighted by plants picked). Lower is better. Goal: {g} sec. Last 12 weeks.',
+      ordersDesc: 'Whole team: seconds per plant for the week (all order days, weighted by plants picked). Lower is better. Goal: {g} sec. Last 12 weeks.',
       teamRow: 'Team', unitsPicked: '{n} plants picked',
       pctDesc: '% of goal speed. First column = last 28 days. Tap a number for details. Yellow dot = unreliable.',
       avgHead: 'Last 4 wks', avgTip: 'Hours-weighted average, last 28 days: {h} h',
@@ -1361,7 +1361,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       season: 'Week {w}', notStarted: 'Not started yet', of10: 'of 10', daysLeft: 'days left',
       teamMillas: 'team millas', thisWeek: 'this week', ends: 'ends',
       people: '{n} people', noPeople: 'No people found on the DASH tab.',
-      goalWord: 'GOAL', onPace: 'On pace', ahead: '{n} ahead of pace', behind: '{n} behind pace',
+      goalWord: 'GOAL', goalHit: 'Goal reached', onPace: 'On pace', ahead: '{n} ahead of pace', behind: '{n} behind pace',
       laneTitle: '{name}: {t} of {g} millas',
       keyEarned: 'Millas earned', keyPace: 'Where they should be after week {w}', keyGoal: 'Goal: 1,000 = 4 hrs of PTO',
       confirmLeave: 'You have unsaved scores. Leave without saving?',
@@ -4506,7 +4506,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       var goal = p.goal || 1000;
       var paceVal = wk ? goal * wk / 10 : 0;
       var diff = (p.total - (Number(p.bonus) || 0)) - paceVal; // bonus is a real extra, not counted toward the pace
-      var status = !wk ? '' : (diff >= 0
+      var status = p.total >= goal ? '<span class="ahead">' + esc(t('goalHit')) + '</span>' : !wk ? '' : (diff >= 0
         ? '<span class="ahead">' + esc(diff === 0 ? t('onPace') : t('ahead', { n: fmt(diff) })) + '</span>'
         : '<span class="behind">' + esc(t('behind', { n: fmt(-diff) })) + '</span>');
       var rank = 1; // same score = same place (1, 1, 1, 4)
