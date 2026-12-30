@@ -1815,6 +1815,17 @@ function tkToday_() { return Utilities.formatDate(new Date(), TK_TZ, 'yyyy-MM-dd
 function tkSig_(r) { return [r[10], r[2], r[3]].join('|'); } // created + person + description of a Work Requests row
 function tkRepSig_(r) { return [r[0], r[10], r[5]].join('|'); } // description + person + start date of a repeating task
 
+// Like tkLocked_, but a form that was already saved (same id, the phone did not get the answer) is not saved a second time
+function tkOnce_(id, fn) {
+  var key = /^[a-z0-9]{8,40}$/.test(String(id || '')) ? 'tkid_' + id : '', cache = CacheService.getScriptCache();
+  tkLocked_(function () {
+    if (key && cache.get(key)) return;
+    fn();
+    SpreadsheetApp.flush();
+    if (key) cache.put(key, '1', 21600);
+  });
+}
+
 // Runs fn with the script lock, so two people cannot write at the same time
 function tkLocked_(fn) {
   var lock = LockService.getScriptLock();
@@ -1959,16 +1970,25 @@ function saveTask(it) {
   var to = tkText_(it.to, 40, true, 'person'), what = tkText_(it.what, 500, true, 'task'), loc = tkText_(it.loc, 300, false, 'place'), by = tkText_(it.by, 40, true, 'name');
   var due = tkDate_(it.due, 'date'), pri = tkPri_(it.pri), min = tkMin_(it.min), tm = String(it.time || '');
   if (tm && !/^([01]?\d|2[0-3]):[0-5]\d$/.test(tm)) throw new Error('Check the time.');
-  var pic = tkSavePhoto_(it.photo, 'Work Requests_Images'), row = Number(it.row) || 0;
-  tkLocked_(function () {
+  var row = Number(it.row) || 0;
+  tkOnce_(it.id, function () {
     var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), time = tm ? (tm.length === 4 ? '0' + tm : tm) + ':00' : '';
     var tail = [pri, tkCell_(sh, due), time, min];
-    if (!row) { tkAppend_(sh, ['', tkSafe_(by), tkSafe_(to), tkSafe_(what), pic, tkSafe_(loc)].concat(tail, [tkNow_(sh), false, ''])); return; }
+    if (!row) { var pic = tkSavePhoto_(it.photo, 'Work Requests_Images'); tkAppend_(sh, ['', tkSafe_(by), tkSafe_(to), tkSafe_(what), pic, tkSafe_(loc)].concat(tail, [tkNow_(sh), false, ''])); return; }
     var cur = row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 13).getDisplayValues()[0] : [];
     if (tkSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
-    tkWrite_(sh, row, 3, [tkSafe_(to), tkSafe_(what), pic || cur[4], tkSafe_(loc)].concat(tail));
+    tkWrite_(sh, row, 3, [tkSafe_(to), tkSafe_(what), tkSavePhoto_(it.photo, 'Work Requests_Images') || cur[4], tkSafe_(loc)].concat(tail));
   });
   return getTaskList();
+}
+
+function tkTomorrow_() { return new Date(Date.parse(tkToday_() + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10); }
+// Is one of these tasks ([description, person]) already in Work Requests for this day?
+function tkThere_(iso, list) {
+  var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), last = sh.getLastRow();
+  function key(what, who) { return String(what || '').trim().toLowerCase() + '|' + String(who || '').trim().toLowerCase(); }
+  var keys = list.map(function (x) { return key(x[0], x[1]); });
+  return last >= 2 && sh.getRange(2, 1, last - 1, 13).getDisplayValues().some(function (r) { return tkIso_(r[7]) === iso && keys.indexOf(key(r[3], r[2])) >= 0; });
 }
 
 // New repeating task (it.row = 0) or change of one. The daily script of the sheet adds it to the tasks the day before it is due.
@@ -1982,8 +2002,8 @@ function saveRepeatTask(it) {
   if (freq === 'Weekly' && !days.length) throw new Error('Missing: day of the week');
   var dom = freq === 'Monthly' ? String(it.dom || '') : '';
   if (freq === 'Monthly' && !/^([1-9]|[12]\d|3[01]|EOM)$/.test(dom)) throw new Error('Missing: day of the month');
-  var pic = tkSavePhoto_(it.photo, 'repeating tasks_Images'), row = Number(it.row) || 0;
-  tkLocked_(function () {
+  var row = Number(it.row) || 0;
+  tkOnce_(it.id, function () {
     var sh = tkTab_(TK_SHEET_ID, 'repeating tasks'), cur = [], active = it.active === true;
     if (row) {
       cur = row <= sh.getLastRow() && row > 3 ? sh.getRange(row, 1, 1, 19).getDisplayValues()[0] : [];
@@ -1992,11 +2012,15 @@ function saveRepeatTask(it) {
     // a start date in the future moves to the first day that fits the rule (every Thursday, starting tomorrow = next Thursday)
     if (start >= tkToday_()) start = tkNext_({ freq: freq, int: int, days: days, dom: dom, start: start, strict: true }, tkToday_()) || start;
     var next = active ? tkNext_({ freq: freq, int: int, days: days, dom: dom, start: start }, tkToday_()) : '', nx = next ? tkCell_(sh, next) : '';
+    var pic = tkSavePhoto_(it.photo, 'repeating tasks_Images') || cur[11] || '';
     var a = [tkSafe_(what), freq, int, days.join(' , '), dom === '' ? '' : (dom === 'EOM' ? dom : Number(dom)), tkCell_(sh, start), nx];
-    var b = [active, row ? cur[9] : tkSafe_(by), tkSafe_(to), pic || cur[11] || '', tkSafe_(loc), pri, nx];
+    var b = [active, row ? cur[9] : tkSafe_(by), tkSafe_(to), pic, tkSafe_(loc), pri, nx];
     var c = [min, tkNow_(sh), API_USER_ || tkSafe_(by)];
-    if (!row) { tkAppend_(sh, a.concat([''], b, [''], c)); return; }
-    tkWrite_(sh, row, 1, a); tkWrite_(sh, row, 9, b); tkWrite_(sh, row, 17, c); // Last_Added (H) and Specific Time (P) stay
+    // Due tomorrow: the daily script may already have run today, so the task is added here (the script does not add it again)
+    var add = next === tkTomorrow_() && !tkThere_(next, [[what, to], [cur[0], cur[10]]]);
+    if (!row) tkAppend_(sh, a.concat([add ? nx : ''], b, [''], c));
+    else { tkWrite_(sh, row, 1, a); if (add) tkWrite_(sh, row, 8, [nx]); tkWrite_(sh, row, 9, b); tkWrite_(sh, row, 17, c); } // Specific Time (P) stays
+    if (add) { var w = tkTab_(TK_SHEET_ID, 'Work Requests'); tkAppend_(w, ['', b[1], b[2], a[0], pic, b[4], pri, tkCell_(w, next), cur[15] || '', min, tkNow_(w), false, '']); }
   });
   return getTaskList();
 }
@@ -2006,12 +2030,12 @@ function saveFacilityTask(it) {
   it = it || {};
   var name = tkText_(it.name, 120, true, 'job'), what = tkText_(it.what, 500, true, 'what to do'), loc = tkText_(it.loc, 120, true, 'place'), by = tkText_(it.by, 40, true, 'name');
   var due = tkDate_(it.due, 'date'), pri = tkPri_(it.pri), kind = it.kind === 'Project' ? 'Project' : 'Maintenance', mat = tkText_(it.mat, 300, false, 'materials');
-  var pic = tkSavePhoto_(it.photo, 'Facilities Tasks_Images');
-  tkLocked_(function () {
+  tkOnce_(it.id, function () {
     var sh = tkTab_(TK_FAC_ID, 'Facilities Tasks'), h = sh.getRange(2, 1, 1, 16).getDisplayValues()[0];
     if (!/location/i.test(h[1]) || !/to be completed/i.test(h[5]) || !/finished/i.test(h[8]) || !/requested/i.test(h[15])) throw new Error('The columns of the Facilities sheet have changed. Nothing was saved.');
     var p = due.split('-').map(Number), jan = new Date(Date.UTC(p[0], 0, 1)), doy = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - jan.getTime()) / 86400000) + 1;
     var week = Math.floor((doy + jan.getUTCDay() - 1) / 7) + 1; // same number as WEEKNUM in AppSheet
+    var pic = tkSavePhoto_(it.photo, 'Facilities Tasks_Images');
     tkAppend_(sh, [tkSafe_(name), tkSafe_(loc), tkSafe_(what), pri, tkSafe_(by), tkCell_(sh, due), week, '', false, '', 'CTG', kind, pic, tkSafe_(mat), false, tkCell_(sh, tkToday_()), tkNow_(sh), '', '']);
   });
   return { ok: true };

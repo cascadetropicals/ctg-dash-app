@@ -1271,7 +1271,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     tkNewT: 'New task', tkEditT: 'Change task', tkKTask: 'Task', tkKFac: 'Facility', tkPhoto: 'Photo', tkPhotoNew: 'Change photo', tkQWho: 'Send task to', tkQWhat: 'What to do', tkQWhere: 'Place', tkQWhen: 'Due date', tkQMin: 'Minutes', tkQBy: 'Requester', tkPkAdd: 'Search or write', tkPkFind: 'Search', tkPkNew: 'Add “{x}”', tkPkOk: 'Done', tkCancel: 'Cancel', tkHour: 'Time', tkPri: 'Priority', tkSave: 'Save', tkMissing: 'Missing: {x}', tkTom: 'Tomorrow',
     tkFName: 'Job', tkFWhat: 'What to do', tkFKind: 'Type', tkFM: 'Maintenance', tkFP: 'Project', tkFMat: 'Materials', tkFSent: 'Request sent to Facilities',
     tkRNew: '+ Repeating task', tkRT: 'Repeating task', tkQFreq: 'How often', tkDaily: 'Every day', tkWeekly: 'Every week', tkMonthly: 'Every month', tkQDays: 'Days', tkQDom: 'Day of month', tkEom: 'Last day', tkQInt: 'Repeat every', tkIntD: '{n} days', tkIntW: '{n} weeks', tkIntM: '{n} months', tkIntD1: 'day', tkIntW1: 'week', tkIntM1: 'month', tkQStart: 'Starts on', tkActive: 'Active', tkPaused: 'Stopped', tkRNext: 'Next: {d}', tkRNever: 'How often it repeats is missing', tkEvD: 'every day', tkEvDN: 'every {n} days', tkEvW: 'every {d}', tkEvWN: 'every {n} weeks: {d}', tkEvM: 'every month, day {d}', tkEvMN: 'every {n} months, day {d}', tkEvEom: 'last', tkQState: 'Status', tkChg: 'Somebody changed this task. The list was loaded again, please try once more.', tkHomeK: 'My tasks', tkHomeGo: 'Open my tasks', tkRHint: 'It is added to the tasks one day before.' });
-  var TK = { d: null, t: 0, busy: false, cbs: [], fail: 0, view: '', who: '', img: {}, big: {}, undo: null, n: 0, tm: 'p', q: '', max: 40, old: null, oldB: false }, TF = null;
+  var TK = { d: null, t: 0, busy: false, cbs: [], fail: 0, view: '', who: '', img: {}, big: {}, undo: null, pend: {}, saveT: 0, pf: 0, tm: 'p', q: '', max: 40, old: null, oldB: false }, TF = null;
   var TK_LEAF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2.500-5-6-5 0 3 2.500 5 6 5z"/></svg>';
   var TK_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
   function tkEr(e) { var m = errMsg(e); return /changed in the meantime/.test(m) ? t('tkChg') : t('notSaved') + m; }
@@ -1282,18 +1282,42 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
   function tkGrp(x) { var n = x.due ? tkDays(TK.d.today, x.due) : 1; return n < 0 ? 0 : n === 0 ? 1 : 2; }
   function tkDue(x) {
     if (!x.due) return '';
-    var n = tkDays(TK.d.today, x.due), s = n < -1 ? t('tkDueLate', { d: tkFmt(x.due), n: -n }) : n === -1 ? t('tkDueLate1') : n === 0 ? t('tkDueToday') : n === 1 ? t('tkDueTom', { d: tkFmt(x.due) }) : tkFmt(x.due, true);
-    return s + (x.time ? ', ' + x.time : '');
+    var h = String(x.time || '').split(':'), tm = x.time ? ', ' + (h[0] % 12 || 12) + ':' + h[1] + (h[0] < 12 ? ' AM' : ' PM') : '';
+    var n = tkDays(TK.d.today, x.due), s = n < -1 ? t('tkDueLate', { d: tkFmt(x.due) + tm, n: -n }) : n === -1 ? t('tkDueLate1') : n === 0 ? t('tkDueToday') : n === 1 ? t('tkDueTom', { d: tkFmt(x.due) }) : tkFmt(x.due, true);
+    return s + (n < -1 ? '' : tm);
   }
   function tkOf(p) { return TK.d.open.filter(function (x) { return !p || tkIs(x.to, p); }).sort(function (a, b) { return (a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : (Number(a.pri) || 9) - (Number(b.pri) || 9); }); }
   function tkFetch(force, ok, err) {
     if (TK.d && !force && Date.now() - TK.t < 60000) { if (ok) ok(); return; }
     TK.cbs.push([ok, err]);
-    if (TK.busy) return;
-    TK.busy = true;
-    var n = TK.n;
-    google.script.run.withSuccessHandler(function (d) { TK.busy = false; if (n === TK.n || !TK.d) { TK.d = d; TK.t = Date.now(); } var c = TK.cbs; TK.cbs = []; c.forEach(function (x) { if (x[0]) x[0](); }); })
-      .withFailureHandler(function (e) { TK.busy = false; var c = TK.cbs; TK.cbs = []; c.forEach(function (x) { if (x[1]) x[1](e); }); }).getTaskList();
+    var s = Date.now();
+    if (TK.busy && s - TK.busy < 45000) return; // a request that got lost must not block the list for good
+    TK.busy = s;
+    google.script.run.withSuccessHandler(function (d) {
+      if (TK.busy !== s) return; // a newer request is on its way
+      TK.busy = 0;
+      if (s < TK.saveT) { tkFetch(true); return; } // something was saved while this list was on its way: load it again
+      tkTake(d, s);
+      var c = TK.cbs; TK.cbs = []; c.forEach(function (x) { if (x[0]) x[0](); });
+    }).withFailureHandler(function (e) { if (TK.busy !== s) return; TK.busy = 0; var c = TK.cbs; TK.cbs = []; c.forEach(function (x) { if (x[1]) x[1](e); }); }).getTaskList();
+  }
+  // New list from the server (asked for at time s). Taps on "done" that this list cannot know yet are applied again
+  function tkTake(d, s) {
+    TK.d = d; TK.t = Date.now();
+    Object.keys(TK.pend).forEach(function (row) {
+      var p = TK.pend[row];
+      if (p.t && p.t < s) { delete TK.pend[row]; return; }
+      tkMove(p.x, p.on);
+    });
+  }
+  // Moves a task between the open and the finished list
+  function tkMove(x, on) {
+    var from = on ? TK.d.open : TK.d.done, to = on ? TK.d.done : TK.d.open;
+    function at(l) { for (var i = 0; i < l.length; i++) if (l[i].row === x.row) return i; return -1; }
+    var i = at(from), y = x;
+    if (i >= 0) { if (from[i].sig !== x.sig) return; y = from.splice(i, 1)[0]; }
+    if (at(to) >= 0) return;
+    if (on) { y.doneDay = TK.d.today; to.unshift(y); } else to.push(y);
   }
   function tkOn() { return TK.d.people.some(function (p) { return tkIs(p, ME); }); }
   function landTasks() { // Home: my open and late tasks
@@ -1303,6 +1327,13 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     el.innerHTML = '<div class="stat-card"><div class="stat-k">' + esc(t('tkHomeK')) + '</div><div class="stat-v' + (l ? ' tk-late' : '') + '">' + esc(t(l ? 'tkSum' : 'tkSum0', { n: a.length, l: l })) + '</div><button class="stat-go" onclick="tkGo(\'mine\')">' + esc(t('tkHomeGo')) + ' ›</button></div>';
   }
   function landTasksLoad() { if (ME) tkFetch(false, function () { TK.fail = 0; landTasks(); }, function () { if (++TK.fail <= 3) setTimeout(landTasksLoad, 4000 * TK.fail); }); }
+  // The list stays fresh on a phone that is left open: when it is opened again, and every 5 minutes
+  function tkFresh(age) {
+    if (document.hidden || !TK.d || Date.now() - TK.t < age || (CUR_TAB !== 'task' && CUR_TAB !== 'land')) return;
+    tkFetch(true, function () { if (CUR_TAB === 'task') renderTasks(); landTasks(); });
+  }
+  document.addEventListener('visibilitychange', function () { tkFresh(60000); });
+  setInterval(function () { tkFresh(300000); }, 60000);
   function tkGo(v) { TK.view = v; TK.who = ''; TK.q = ''; showTab('task'); }
   function loadTasks() {
     renderTasks();
@@ -1362,7 +1393,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
       a.sort(function (x, y) { return (Number(x.pri) || 9) - (Number(y.pri) || 9) || ((x.due || '9') < (y.due || '9') ? -1 : (x.due || '9') > (y.due || '9') ? 1 : 0); });
       return (q ? tkFoundP(a.length) : '') + tkGroups(a, true);
     }
-      var by = {}; a.forEach(function (x) { var k = x.to || '?'; by[k] = by[k] || { p: k, l: 0, n: 0 }; by[k].n++; if (tkGrp(x) === 0) by[k].l++; });
+      var by = {}; a.forEach(function (x) { var k = lsNorm(String(x.to || '?').trim()); by[k] = by[k] || { p: String(x.to || '?').trim(), l: 0, n: 0 }; by[k].n++; if (tkGrp(x) === 0) by[k].l++; });
       var ps = Object.keys(by).map(function (k) { return by[k]; }).sort(function (x, y) { return y.l - x.l || y.n - x.n || (x.p < y.p ? -1 : 1); }), mx = Math.max.apply(null, ps.map(function (x) { return x.n; }).concat([1]));
     return (ps.length ? '<div class="tk-list">' + ps.map(function (x) {
         var ok = x.n - x.l;
@@ -1411,26 +1442,34 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     if (!need.length) return;
     need = need.slice(0, 8); TK.pb = true;
     google.script.run.withSuccessHandler(function (r) {
-      TK.pb = false;
+      TK.pb = false; TK.pf = 0;
       need.forEach(function (p) { TK.img[p] = r[p] || ''; });
       Array.prototype.forEach.call(document.querySelectorAll('[data-tkp]'), function (e) { var u = TK.img[e.getAttribute('data-tkp')]; if (u && !e.querySelector('img')) e.innerHTML = '<img alt="" src="' + u + '">'; });
       tkPics();
-    }).withFailureHandler(function () { TK.pb = false; need.forEach(function (p) { TK.img[p] = ''; }); }).getTaskPhotos(need);
+    }).withFailureHandler(function () { TK.pb = false; if (++TK.pf <= 3) setTimeout(tkPics, 4000 * TK.pf); }).getTaskPhotos(need);
   }
   function tkFind(row) { var r = null; TK.d.open.concat(TK.d.done).forEach(function (x) { if (x.row === row) r = x; });
     if (!r && TK.old) TK.old.forEach(function (x) { if (x.row === row) { r = x; TK.d.done.push(x); } }); // an older finished task joins the list, so it can be opened again
     return r; }
   function tkSetDone(row, on) {
-    var x = tkFind(row); if (!x || x.wait) return;
-    var from = on ? TK.d.open : TK.d.done, to = on ? TK.d.done : TK.d.open, i = from.indexOf(x); if (i < 0) return;
+    var x = tkFind(row); if (!x || (on ? TK.d.done : TK.d.open).indexOf(x) >= 0) return;
     if (document.getElementById('lnBack')) closeLnForm();
-    from.splice(i, 1); if (on) { x.doneDay = TK.d.today; to.unshift(x); } else to.push(x);
-    x.wait = true; TK.n++;
+    tkMove(x, on);
+    var p = TK.pend[row], run = p && p.run;
+    TK.pend[row] = { x: x, on: on, run: run, t: 0 };
     renderTasks(); landTasks(); tkUndoBar(on ? row : 0);
-    google.script.run.withSuccessHandler(function () { x.wait = false; if (x.again) { x.again = false; tkSetDone(row, !on); } }).withFailureHandler(function (e) {
-      x.wait = false; x.again = false; TK.old = null; tkUndoBar(0); toast(tkEr(e), 5000);
-      TK.n++; tkFetch(true, function () { renderTasks(); landTasks(); }, function () { var k = to.indexOf(x); if (k >= 0) { to.splice(k, 1); from.push(x); } renderTasks(); landTasks(); });
-    }).setTaskDone(row, x.sig, on);
+    if (!run) tkSend(row); // else the answer of the first tap sends the newest state
+  }
+  function tkSend(row) {
+    var p = TK.pend[row], on = p.on; p.run = true;
+    google.script.run.withSuccessHandler(function () {
+      p = TK.pend[row]; p.run = false;
+      if (p.on !== on) tkSend(row); else p.t = Date.now();
+    }).withFailureHandler(function (e) {
+      var x = TK.pend[row].x; delete TK.pend[row]; TK.old = null; tkUndoBar(0); toast(tkEr(e), 5000);
+      function draw() { renderTasks(); landTasks(); }
+      tkMove(x, !on); draw(); tkFetch(true, draw, draw);
+    }).setTaskDone(row, p.x.sig, on);
   }
   function tkUndoBar(row) {
     var b = document.getElementById('tkUndo'); if (b) b.remove();
@@ -1439,7 +1478,7 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     document.body.insertAdjacentHTML('beforeend', '<div class="tk-undo" id="tkUndo" role="status">' + esc(t('tkIsDone')) + '<button onclick="tkUndoIt(' + row + ')">' + esc(t('tkUndo')) + '</button></div>');
     TK.undo = setTimeout(function () { var z = document.getElementById('tkUndo'); if (z) z.remove(); }, 7000);
   }
-  function tkUndoIt(row) { tkUndoBar(0); var x = tkFind(row); if (!x) return; if (x.wait) { x.again = true; return; } tkSetDone(row, false); }
+  function tkUndoIt(row) { tkUndoBar(0); tkSetDone(row, false); }
   function tkSheet(title, body, foot) { // window on top of the page; same id as the Start forms, so Back and Home close it
     closeLnForm();
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
@@ -1550,14 +1589,18 @@ askNew: 'New question', askMore: 'Show {n} more rows', askLess: 'Show fewer', as
     (F.kind === 'fac' ? ['by', 'name', 'loc', 'fwhat', 'due'] : F.kind === 'rep' ? (F.row ? [] : ['by']).concat(['to', 'what', 'freq']).concat(F.freq === 'Weekly' ? ['days'] : [], ['start']) : (F.row ? [] : ['by']).concat(['to', 'what', 'due', 'min'])).forEach(function (k) { if (!miss && !(k === 'days' ? F.days.length : String(F[k] == null ? '' : F[k]).trim())) miss = k; });
     if (miss) { F.miss = miss; F.err = ''; tkDraw(); toast(t('tkMissing', { x: t(lab[miss]) }), 3000); var q = document.getElementById('tkq-' + miss); if (q) q.scrollIntoView({ block: 'center' }); return; }
     F.busy = true; F.err = ''; tkDraw();
+    var it = F.kind === 'fac' ? { by: F.by, name: F.name, what: F.fwhat, loc: F.loc, due: F.due, pri: F.pri, kind: F.fkind, mat: F.mat, photo: F.photo }
+      : F.kind === 'rep' ? { row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, min: F.min, pri: F.pri, freq: F.freq, int: F.int, days: F.days, dom: F.dom, start: F.start, active: F.active, photo: F.photo }
+      : { row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, due: F.due, min: F.min, time: F.time, pri: F.pri, photo: F.photo };
+    var js = JSON.stringify(it), s0 = Date.now(); // the same content keeps its id, so a second tap after a lost answer is not saved again
+    if (js !== F.js) { F.js = js; F.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
+    it.id = F.id;
     var run = google.script.run.withSuccessHandler(function (d) {
-      if (F.kind !== 'fac') { TK.n++; TK.d = d; TK.t = Date.now(); }
+      if (F.kind !== 'fac') { TK.saveT = Date.now(); tkTake(d, s0); }
       if (TF === F) { TF = null; closeLnForm(); }
       renderTasks(); landTasks(); toast(F.kind === 'fac' ? t('tkFSent') : F.row || F.kind === 'rep' ? t('tkSaved') : t('tkSent', { p: F.to }), 3000);
-    }).withFailureHandler(function (e) { F.busy = false; F.err = tkEr(e); if (/changed in the meantime/.test(errMsg(e))) { TK.n++; tkFetch(true, function () { renderTasks(); }); }; if (TF === F && document.getElementById('tkF')) { tkDraw(); document.getElementById('tkF').scrollTop = 0; } else toast(F.err, 5000); });
-    if (F.kind === 'fac') run.saveFacilityTask({ by: F.by, name: F.name, what: F.fwhat, loc: F.loc, due: F.due, pri: F.pri, kind: F.fkind, mat: F.mat, photo: F.photo });
-    else if (F.kind === 'rep') run.saveRepeatTask({ row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, min: F.min, pri: F.pri, freq: F.freq, int: F.int, days: F.days, dom: F.dom, start: F.start, active: F.active, photo: F.photo });
-    else run.saveTask({ row: F.row, sig: F.sig, by: F.by || ME, to: F.to, what: F.what, loc: F.loc, due: F.due, min: F.min, time: F.time, pri: F.pri, photo: F.photo });
+    }).withFailureHandler(function (e) { F.busy = false; F.err = tkEr(e); if (/changed in the meantime/.test(errMsg(e))) tkFetch(true, function () { renderTasks(); }); if (TF === F && document.getElementById('tkF')) { tkDraw(); document.getElementById('tkF').scrollTop = 0; } else toast(F.err, 5000); });
+    if (F.kind === 'fac') run.saveFacilityTask(it); else if (F.kind === 'rep') run.saveRepeatTask(it); else run.saveTask(it);
   }
   var TAB_HIST = [], CUR_TAB = 'land', PM_SEC = 'perf'; // PM_SEC: which part of the Performance tab shows (perf or mil) // tabs visited before (the Back button goes to the last one)
   var LANG = 'es';
