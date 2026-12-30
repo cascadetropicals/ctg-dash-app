@@ -1696,7 +1696,7 @@ function deleteTimeBlock(id, by) {
 var WW_LABELS_ON = true;
 
 var FEEDBACK_CONFIG = {
-  app: 'CTG App', version: 'v131', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
+  app: 'CTG App', version: 'v133', tab: 'FEEDBACK', mailTo: 'cttechsupportdev@gmail.com',
   centralId: '1yAnIV-9kSs0bNdCszVfXqQInZZMVT9tjtexDld_p3Ek', // Tech Projects workbook: the ONE central FEEDBACK tab for all apps
   scale: 5, maxText: 500, maxNote: 1000, maxPerRound: 300, maxPhotos: 3, maxPhotoChars: 1100000, maxPhotosPerRound: 150, photoFolder: 'App feedback photos',
   low: { en: 'Strongly disagree', es: 'Muy en desacuerdo' }, high: { en: 'Strongly agree', es: 'Muy de acuerdo' },
@@ -1893,12 +1893,15 @@ function tkWrite_(sh, row, col, values) {
 // All other files are in the tab 'Task Files', one row per file. Column A = when the task was created + its picture cell, that is the link to the task.
 // Order 0 = this video belongs to the still picture in the picture cell. The files are in the Drive folder Work Requests_Images. Videos can be opened by anyone who has the link, pictures cannot.
 var TK_FILES = { tab: 'Task Files', max: 6, folder: 'Work Requests_Images', maxVideo: 250 * 1024 * 1024 };
+// Repeating tasks have the key 'R|' + their picture cell. The daily script copies that cell into every new task, so the new task finds the same files (nothing is copied).
+// Type 'None' = this one task has no extra files, although its repeating task has some.
 function tkFileKey_(r) { return r[10] + '|' + r[4]; }
+function tkFilesOf_(m, r) { return m[tkFileKey_(r)] || (r[4] ? m['R|' + r[4]] : null) || []; }
 function tkFilesTab_(ss, make) {
   var sh = ss.getSheetByName(TK_FILES.tab);
   if (sh || !make) return sh;
   sh = ss.insertSheet(TK_FILES.tab, ss.getNumSheets());
-  sh.getRange(1, 1, 3, 1).setValues([['Extra pictures and videos of the tasks, one row per file. Written by the CTG App, please do not edit by hand.'], ['The first picture of a task is not here, it is in the picture column of Work Requests.'], ['Task key = created time + picture of the task. Order 0 = the picture in Work Requests is the preview of this video.']]);
+  sh.getRange(1, 1, 3, 1).setValues([['Extra pictures and videos of the tasks, one row per file. Written by the CTG App, please do not edit by hand.'], ['The first picture of a task is not here, it is in the picture column of Work Requests or repeating tasks.'], ['Task key = created time + picture of the task (R = repeating task). Order 0 = the picture in the picture column is the preview of this video.']]);
   sh.getRange(1, 1).setFontWeight('bold');
   sh.getRange(4, 1, 1, 8).setValues([['Task key', 'Task', 'Type', 'Drive file id', 'Link', 'Order', 'Added by', 'Added at (Pacific)']]).setFontWeight('bold');
   sh.setFrozenRows(4);
@@ -1907,7 +1910,7 @@ function tkFilesTab_(ss, make) {
 // { task key: [{ id, t: 'p' picture or 'v' video, o: order }] }
 function tkFilesMap_(ss) {
   var sh = tkFilesTab_(ss, false), last = sh ? sh.getLastRow() : 0, m = {};
-  if (last > 4) sh.getRange(5, 1, last - 4, 6).getDisplayValues().forEach(function (r) { if (r[0] && r[3]) (m[r[0]] = m[r[0]] || []).push({ id: r[3], t: r[2] === 'Video' ? 'v' : 'p', o: Number(r[5]) || 0 }); });
+  if (last > 4) sh.getRange(5, 1, last - 4, 6).getDisplayValues().forEach(function (r) { if (r[0] && r[2] === 'None') m[r[0]] = m[r[0]] || []; else if (r[0] && r[3]) (m[r[0]] = m[r[0]] || []).push({ id: r[3], t: r[2] === 'Video' ? 'v' : 'p', o: Number(r[5]) || 0 }); });
   Object.keys(m).forEach(function (k) { m[k].sort(function (a, b) { return a.o - b.o; }); });
   return m;
 }
@@ -1945,6 +1948,8 @@ function dropTaskFiles(ids) {
   var ss = SpreadsheetApp.openById(TK_SHEET_ID), m = tkFilesMap_(ss), used = {}, sh = ss.getSheetByName('Work Requests'), last = sh.getLastRow(), n = 0;
   Object.keys(m).forEach(function (k) { m[k].forEach(function (f) { used[f.id] = true; }); });
   var pics = last >= 2 ? sh.getRange(2, 5, last - 1, 1).getDisplayValues().map(function (r) { return r[0]; }) : [];
+  var rs = ss.getSheetByName('repeating tasks'), rl = rs ? rs.getLastRow() : 0;
+  if (rl >= 4) pics = pics.concat(rs.getRange(4, 12, rl - 3, 1).getDisplayValues().map(function (r) { return r[0]; }));
   (ids || []).slice(0, 12).forEach(function (id) {
     try {
       var f = tkFile_(id);
@@ -2003,7 +2008,7 @@ function getTaskList() {
     var isDone = String(r[11]).toUpperCase() === 'TRUE', doneDay = isDone ? tkIso_(r[12]) : '';
     if (i > rows.length - 400) { usedTo[r[2]] = (usedTo[r[2]] || 0) + 1; usedLoc[r[5]] = (usedLoc[r[5]] || 0) + 1; usedWhat[r[3]] = (usedWhat[r[3]] || 0) + 1; }
     if (isDone && doneDay < from) return;
-    (isDone ? done : open).push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: doneDay, doneAt: r[12], files: files[tkFileKey_(r)] || [] });
+    (isDone ? done : open).push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: doneDay, doneAt: r[12], files: tkFilesOf_(files, r) });
   });
   done.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
   var dd = tkTab_(TK_SHEET_ID, 'DD Table').getDataRange().getDisplayValues().slice(1);
@@ -2017,7 +2022,7 @@ function getTaskList() {
   var reps = [], rsh = ss.getSheetByName('repeating tasks');
   if (rsh) rsh.getDataRange().getDisplayValues().forEach(function (r, i) {
     if (i < 3 || !String(r[0]).trim()) return;
-    var act = String(r[8]).toUpperCase() === 'TRUE', o = { row: i + 1, sig: tkRepSig_(r), what: r[0], freq: r[1], int: Number(r[2]) || 1, days: String(r[3]).split(',').map(function (s) { return s.trim().toUpperCase(); }).filter(String), dom: r[4], start: tkIso_(r[5]), active: act, by: r[9], to: r[10], pic: r[11], loc: r[12], pri: r[13], min: r[16] };
+    var act = String(r[8]).toUpperCase() === 'TRUE', o = { row: i + 1, sig: tkRepSig_(r), what: r[0], freq: r[1], int: Number(r[2]) || 1, days: String(r[3]).split(',').map(function (s) { return s.trim().toUpperCase(); }).filter(String), dom: r[4], start: tkIso_(r[5]), active: act, by: r[9], to: r[10], pic: r[11], files: r[11] ? files['R|' + r[11]] || [] : [], loc: r[12], pri: r[13], min: r[16] };
     o.next = act ? tkNext_(o, today) : '';
     reps.push(o);
   });
@@ -2029,7 +2034,7 @@ function getDoneTasks() {
   var sh = tkTab_(TK_SHEET_ID, 'Work Requests'), last = sh.getLastRow(), out = [], files = tkFilesMap_(sh.getParent());
   (last >= 2 ? sh.getRange(2, 1, last - 1, 13).getDisplayValues() : []).forEach(function (r, i) {
     if (String(r[11]).toUpperCase() !== 'TRUE' || (!String(r[3]).trim() && !String(r[4]).trim())) return;
-    out.push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: tkIso_(r[12]), doneAt: r[12], files: files[tkFileKey_(r)] || [] });
+    out.push({ row: i + 2, sig: tkSig_(r), by: r[1], to: r[2], what: r[3], pic: r[4], loc: r[5], pri: r[6], due: tkIso_(r[7]), time: String(r[8]).replace(/^(\d{1,2}:\d{2}).*$/, '$1'), min: r[9], doneDay: tkIso_(r[12]), doneAt: r[12], files: tkFilesOf_(files, r) });
   });
   return out.sort(function (a, b) { return a.doneDay < b.doneDay ? 1 : a.doneDay > b.doneDay ? -1 : b.row - a.row; });
 }
@@ -2119,8 +2124,9 @@ function saveTask(it) {
     }
     var cur = row <= sh.getLastRow() ? sh.getRange(row, 1, 1, 13).getDisplayValues()[0] : [];
     if (tkSig_(cur) !== String(it.sig)) throw new Error(TK_CHANGED);
-    var key = tkFileKey_(cur), old = tkFilesMap_(sh.getParent())[key] || [], ch = it.files ? tkPlanFiles_(it.files, it.poster, cur[4], old) : { pic: tkSavePhoto_(it.photo, TK_FILES.folder) || cur[4], rows: old.map(function (o) { return [o.t === 'v' ? 'Video' : 'Picture', o.id, 'https://drive.google.com/file/d/' + o.id + '/view', o.o]; }) };
+    var key = tkFileKey_(cur), fm = tkFilesMap_(sh.getParent()), old = tkFilesOf_(fm, cur), ch = it.files ? tkPlanFiles_(it.files, it.poster, cur[4], old) : { pic: tkSavePhoto_(it.photo, TK_FILES.folder) || cur[4], rows: old.map(function (o) { return [o.t === 'v' ? 'Video' : 'Picture', o.id, 'https://drive.google.com/file/d/' + o.id + '/view', o.o]; }) };
     tkWrite_(sh, row, 3, [tkSafe_(to), tkSafe_(what), ch.pic, tkSafe_(loc)].concat(tail));
+    if (!ch.rows.length && ch.pic && fm['R|' + ch.pic]) ch.rows = [['None', '', '', 0]];
     if (it.files || ch.pic !== cur[4]) tkWriteFiles_(sh.getParent(), key, cur[10] + '|' + ch.pic, what, by, ch.rows);
   });
   return getTaskList();
@@ -2156,7 +2162,12 @@ function saveRepeatTask(it) {
     // a start date in the future moves to the first day that fits the rule (every Thursday, starting tomorrow = next Thursday)
     if (start >= tkToday_()) start = tkNext_({ freq: freq, int: int, days: days, dom: dom, start: start, strict: true }, tkToday_()) || start;
     var next = active ? tkNext_({ freq: freq, int: int, days: days, dom: dom, start: start }, tkToday_()) : '', nx = next ? tkCell_(sh, next) : '';
-    var pic = tkSavePhoto_(it.photo, 'repeating tasks_Images') || cur[11] || '';
+    var ss = sh.getParent(), pic0 = cur[11] || '', fk = null, pic;
+    if (it.files) { // like in saveTask: the first picture stays in the picture cell, the others go to Task Files
+      fk = tkPlanFiles_(it.files, it.poster, pic0, pic0 ? tkFilesMap_(ss)['R|' + pic0] || [] : []);
+      if (fk.rows.length && !fk.pic) throw new Error('The video has no preview picture yet. Please try again in a few minutes, or put a photo first.');
+      pic = fk.pic;
+    } else pic = tkSavePhoto_(it.photo, 'repeating tasks_Images') || pic0;
     var a = [tkSafe_(what), freq, int, days.join(' , '), dom === '' ? '' : (dom === 'EOM' ? dom : Number(dom)), tkCell_(sh, start), nx];
     var b = [active, row ? cur[9] : tkSafe_(by), tkSafe_(to), pic, tkSafe_(loc), pri, nx];
     var c = [min, tkNow_(sh), API_USER_ || tkSafe_(by)];
@@ -2164,6 +2175,8 @@ function saveRepeatTask(it) {
     var add = next === tkTomorrow_() && !tkThere_(next, [[what, to], [cur[0], cur[10]]]);
     if (!row) tkAppend_(sh, a.concat([add ? nx : ''], b, [''], c));
     else { tkWrite_(sh, row, 1, a); if (add) tkWrite_(sh, row, 8, [nx]); tkWrite_(sh, row, 9, b); tkWrite_(sh, row, 17, c); } // Specific Time (P) stays
+    // With another first picture the old rows stay: tasks that were already made still use them
+    if (fk && pic) tkWriteFiles_(ss, 'R|' + pic, 'R|' + pic, what, by, fk.rows);
     if (add) { var w = tkTab_(TK_SHEET_ID, 'Work Requests'); tkAppend_(w, ['', b[1], b[2], a[0], pic, b[4], pri, tkCell_(w, next), cur[15] || '', min, tkNow_(w), false, '']); }
   });
   return getTaskList();
