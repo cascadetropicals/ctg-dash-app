@@ -810,12 +810,13 @@ function startFavs(person) {
 function getLinks(person) {
   var sh = SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('START links');
   if (!sh) return { links: [], missing: true, people: [], favs: [], themes: [] };
+  var mt = {}; // names of the links in My links (a link that is not in START links belongs to this person alone)
   var rows = startRows_(sh);
   var links = rows.map(function (r) {
     return { row: r.row, theme: r.theme, title: r.title, link: r.link, desc: r.desc, descEn: r.descEn, order: r.order, feat: r.feat, featOrd: r.featOrd, icon: r.icon };
   });
   var themes = startThemeState_(rows).map(function (e) { return { name: e.name, nameEn: e.nameEn, icon: e.icon }; });
-  return { links: links, missing: false, people: startPeople(), favs: startFavs(person), themes: themes, myTop: startMyTop_(person) };
+  return { links: links, missing: false, people: startPeople(), favs: startFavs(person), themes: themes, myTop: startMyTop_(person, mt), myTitles: mt };
 }
 
 function startSafe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; } // keeps text that starts with = + - @ from becoming a formula
@@ -968,6 +969,7 @@ function deleteLink(row, origTitle, origLink, person) {
     var cur = sh.getRange(row, 1, 1, 7).getDisplayValues()[0];
     if (String(cur[1]).trim() !== String(origTitle || '').trim() || String(cur[2]).trim() !== String(origLink || '').trim()) throw new Error('This link was changed in the meantime. Reload and try again.');
     sh.deleteRow(row);
+    startMyForget_([String(origLink || '').trim()]);
   });
 }
 
@@ -1042,7 +1044,7 @@ function startFeatSheet_(create) {
 }
 
 // Links of one person in order, or null when the person has no own list yet
-function startMyTop_(person) {
+function startMyTop_(person, titles) {
   person = String(person || '').trim().toLowerCase();
   if (!person) return null;
   var sh = startFeatSheet_(false);
@@ -1052,6 +1054,7 @@ function startMyTop_(person) {
     if (String(r[0]).trim().toLowerCase() !== person) return;
     any = true;
     var link = String(r[2]).trim();
+    if (link && titles) titles[link] = String(r[1]).trim();
     if (link) mine.push({ link: link, ord: Number(r[3]) || 0, i: i });
   });
   if (!any) return null;
@@ -1094,6 +1097,14 @@ function setMyTop(person, items) {
   return getLinks(canon);
 }
 
+// Links that were deleted for everyone also leave every My links list
+function startMyForget_(links) {
+  var sh = startFeatSheet_(false);
+  if (!sh || sh.getLastRow() < 5) return;
+  var v = sh.getRange(5, 3, sh.getLastRow() - 4, 1).getDisplayValues();
+  for (var i = v.length - 1; i >= 0; i--) { var u = String(v[i][0]).trim(); if (u && links.indexOf(u) >= 0) sh.deleteRow(i + 5); }
+}
+
 // A link got a new address: the personal Most important rows and (v113) the favorites that point to the old address follow it
 function startFeatRelink_(oldLink, newLink) {
   [startFeatSheet_(false), SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName('START favorites')].forEach(function (sh) {
@@ -1113,7 +1124,9 @@ function deleteTheme(name, person) {
     entries.forEach(function (e) { if (e.name.toLowerCase() === name.toLowerCase()) found = true; else keep.push(e); });
     if (!found) throw new Error('This theme was changed in the meantime. Reload and try again.');
     var del = rows.filter(function (r) { return r.theme.toLowerCase() === name.toLowerCase(); }).map(function (r) { return r.row; }).sort(function (a, b) { return b - a; });
+    var gone = rows.filter(function (r) { return del.indexOf(r.row) >= 0; }).map(function (r) { return r.link; });
     del.forEach(function (r) { sh.deleteRow(r); });
+    startMyForget_(gone.filter(function (u) { return !rows.some(function (r) { return r.link === u && del.indexOf(r.row) < 0; }); }));
     startThemeWrite_(keep);
   });
 }
